@@ -10,7 +10,8 @@
    selettore (shared/js/grade-info.js). `passi` (facoltativo) dice come cambia la prova dentro il grado (regola comune: ladder.js).
    `maestro` (la Leggenda) è il grado che si apre con un patto.
    `logo` (di app e gruppi) è il nome del file in shared/loghi/.
-   `nuova: true` mostra l'etichetta «Nuova» (toglila dopo qualche settimana). */
+   `pubblicata` (AAAA-MM-GG) fa comparire «Nuova» per 30 giorni.
+   Per `breve` e `pubblicata` valgono le regole del README del nucleo. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.gruppi = [
@@ -27,6 +28,7 @@ LogicaLab.apps = [
     livello: 1,
     title: 'Star Battle: trova gli errori',
     breve: 'Trova errori',
+    pubblicata: '2026-12-13',
     description: 'Osserva uno schema Star Battle già completo e individua le stelle che violano le regole.',
     icon: '⭐',
     fasce: {
@@ -73,7 +75,8 @@ LogicaLab.apps = [
     gruppo: 'star-battle',
     livello: 2,
     title: 'Star Battle: le ultime stelle',
-    breve: 'Ultime stelle',
+    breve: 'Completa lo schema',
+    pubblicata: '2026-12-14',
     description: 'Lo schema è quasi finito: trova dove vanno le ultime stelle (da 1 a 4).',
     icon: '🌟',
     fasce: {
@@ -120,7 +123,8 @@ LogicaLab.apps = [
     gruppo: 'hashi',
     livello: 1,
     title: 'Hashi: trova gli errori',
-    breve: 'Errori, 1 ponte',
+    breve: 'Trova errori, 1 ponte',
+    pubblicata: '2026-12-17',
     description: 'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
     icon: '🌉',
     fasce: {
@@ -165,7 +169,8 @@ LogicaLab.apps = [
     gruppo: 'hashi',
     livello: 2,
     title: 'Hashi (2 ponti): trova gli errori',
-    breve: 'Errori, 2 ponti',
+    breve: 'Trova errori, 2 ponti',
+    pubblicata: '2026-12-17',
     description: 'Come l\'altro Hashi, ma tra due isole ci può essere anche un ponte doppio: individua cosa non rispetta le regole.',
     icon: '🏝️',
     fasce: {
@@ -202,7 +207,6 @@ LogicaLab.apps = [
     },
     passi: 'Dentro il grado gli errori diventano più sottili e gli schemi più grandi. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/hashi-errori-2-ponti/',
-    nuova: true,
     status: 'ready'
   },
   {
@@ -211,10 +215,10 @@ LogicaLab.apps = [
     gruppo: 'hashi',
     livello: 3,
     title: 'Hashi (2 ponti): l\'apertura',
-    breve: 'Apertura',
+    breve: 'Trova prime mosse',
+    pubblicata: '2026-12-25',
     description: 'Parti dalle sole isole e traccia i ponti che sono già certi. Poi fermati: non serve risolvere tutto.',
     icon: '🧭',
-    nuova: true,
     fasce: {
       base: {
         livello: 'esploratore', significato: 'Isole piene',
@@ -258,6 +262,7 @@ LogicaLab.apps = [
     livello: 1,
     title: 'Sudoku: trova gli errori',
     breve: 'Trova errori',
+    pubblicata: '2026-12-20',
     description: 'Osserva un Sudoku 6 × 6 già completo e individua i numeri che non vanno: cambiati o scambiati di posto.',
     icon: '🔢',
     fasce: {
@@ -293,7 +298,6 @@ LogicaLab.apps = [
     },
     passi: 'Dentro il grado compaiono tipi di errore nuovi, dai numeri cambiati agli scambi dentro una riga, una colonna o un riquadro. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/sudoku-errori/',
-    nuova: true,
     status: 'ready'
   },
   {
@@ -302,7 +306,8 @@ LogicaLab.apps = [
     gruppo: 'sudoku',
     livello: 2,
     title: 'Sudoku: puzzle delle regioni',
-    breve: 'Regioni',
+    breve: 'Completa lo schema',
+    pubblicata: '2026-12-20',
     description: 'Un Sudoku 6 × 6 tagliato in sei regioni: rimetti ogni pezzo al suo posto, senza ripetere numeri in righe e colonne.',
     icon: '🧩',
     fasce: {
@@ -338,7 +343,6 @@ LogicaLab.apps = [
     },
     passi: 'Dentro il grado gli indizi diminuiscono. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più semplici.',
     path: 'apps/sudoku-regioni/',
-    nuova: true,
     status: 'ready'
   }
 ];

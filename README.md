@@ -27,6 +27,7 @@ logica-lab/
 │       ├── apps.js             registro dei gruppi e delle app (una voce per app)
 │       ├── home.js             costruisce la Home: gruppi, schede, progressi, «Da riprendere»
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
+│       ├── home.test.js        «Nuova» e date di pubblicazione: `node shared/js/home.test.js`
 │       ├── header.js           header e footer condivisi
 │       ├── layout.js           regole richiudibili (aperte solo la prima volta), «Cambia schema» evidenziato a fine schema e scorrimento al messaggio su schermi stretti
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
@@ -79,7 +80,7 @@ logica-lab/
 
 1. Copia `apps/star-battle-errori/` con un nuovo nome.
 2. Nel nuovo `index.html` cambia `data-app` (deve coincidere con l'`id` nel registro) e il titolo.
-3. Aggiungi una voce in `shared/js/apps.js`, con `gruppo` (id di un gruppo esistente) e `livello` (1 = più semplice; decide l'ordine nel gruppo). Per un nuovo tipo di puzzle aggiungi prima il gruppo in `LogicaLab.gruppi`. `nuova: true` mostra l'etichetta «Nuova» nella Home.
+3. Aggiungi una voce in `shared/js/apps.js`, con `gruppo` (id di un gruppo esistente) e `livello` (1 = più semplice; decide l'ordine nel gruppo). Per un nuovo tipo di puzzle aggiungi prima il gruppo in `LogicaLab.gruppi`. `breve` è il nome sul tassello e `pubblicata` (AAAA-MM-GG) fa comparire «Nuova» per 30 giorni: le regole sono nel README del nucleo.
 4. Usa `LogicaLab.progress.record(id, risolto)` per i progressi.
 5. Se lo schema è una griglia, supporta le coordinate (vedi sotto): carica `coords.js`, aggiungi `LogicaLab.coords.field` alle impostazioni locali, chiama `LogicaLab.coords.mount(...)` a fine disegno e fai nominare le celle nei testi con `LogicaLab.coords.names(...)`.
 
