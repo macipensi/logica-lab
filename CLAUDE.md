@@ -26,7 +26,7 @@ Tutti sotto `github.com/prof-pedrelli/`, clonati uno accanto all'altro.
 - **Ciò che arriva su `main` di `nucleo` va subito online in tutte le suite.** Prima si prova in ognuna. Un cambiamento incompatibile va in `v2/`. [C: parti comuni solo nel nucleo]
 - La Home (`home.js`, `home.css`) è usata da tutte e tre le suite. `apps.js`: `gruppo`, `livello` (ordine), `breve`, `pubblicata`, `status`.
 - Ogni suite ha chiavi di salvataggio proprie (`suite.js` → `chiave`): non cambiarle.
-- `circuiti/shared/core/` (`levels`, `messages`, `tiles-core`, `session`) si aggiorna con `node tools/sync-core.js`. Al 27 dicembre `session.js` differisce dal nucleo; gli altri tre solo per la riga d'intestazione. [?] Riallineare solo su richiesta dell'utente. [C]
+- `circuiti/shared/core/` (`levels`, `messages`, `tiles-core`, `session`) si aggiorna con `node tools/sync-core.js`. Al 27 dicembre i quattro file coincidono con il nucleo, intestazione a parte: finché Circuiti non rifà la copia, `--check` li segnala tutti come diversi. Senza `--check` lo script scrive in `circuiti`. La nuova copia va fatta dal progetto Circuiti, insieme a `core.test.js`, che cerca ancora la vecchia intestazione. Riallineare solo su richiesta dell'utente. [C]
 - Formati letti anche fuori dalle app: codice lezione `LL1`, resoconto `LLR1`, dati `LLD1` (`docs/`). Ogni app nuova ha una sigla in `activity-code.js`. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
 - Le misure per prova esistono solo in Logica Lab.
 
@@ -95,10 +95,8 @@ for t in $(git ls-files '*.test.js'); do (cd "$(dirname "$t")" && node "$(basena
 - Colori del tema Caldo e loghi: provvisori.
 
 **Documenti non aggiornati** (verificare sul codice)
-- `README.md`: elenca ancora in `shared/` file passati al nucleo; dice che basta aprire `index.html`.
-- `nucleo/README.md`: dice che `circuiti` non usa il nucleo.
-- Riassunto di Logica Lab in `metaprogetto01`: stessa cosa, «Circuiti non lo carica».
-- `tools/sync-core.js`: l'intestazione che scrive indica ancora Logica Lab come originale.
+- `nucleo/README.md`, «Chi lo usa»: dice «Circuiti non ancora», ma ne carica la home.
+- Riassunto di Logica Lab in `metaprogetto01`: «Circuiti non lo carica», ma ne carica la home.
 
 ## Prossimi passi possibili
 Nessuno è stato fissato: chiedere all'utente.
