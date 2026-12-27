@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.60.0',
+      versione: '1.60.1',
       data: '2026-12-27',
       novita: [
-        'Nella Home i nomi delle app dicono che cosa si fa.',
-        'L\'etichetta «Nuova» resta per 30 giorni e poi sparisce da sola.'
+        'A sinistra, il titolo «Lezione» ha le strisce del colore della tua sessione.',
+        'Se cambi il colore o il tema, cambiano insieme.'
       ],
       storia: [
+        { versione: '1.60.0', data: '2026-12-27', novita: [
+        'Nella Home i nomi delle app dicono che cosa si fa.',
+        'L\'etichetta «Nuova» resta per 30 giorni e poi sparisce da sola.'
+      ] },
         { versione: '1.59.0', data: '2026-12-27', novita: [
         'Nuova Home: ogni serie è una fila di riquadri, con il nome breve delle app.',
         'La descrizione di un\'app compare passandoci sopra.'

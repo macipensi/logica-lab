@@ -11,6 +11,8 @@ const base = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v
 const themes = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'themes.css'), 'utf8');
 const suite = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'temi-suite.css'), 'utf8');
 
+const avatar = fs.readFileSync(path.join(__dirname, 'avatar.css'), 'utf8');
+
 /* ---------- lettura dei token ---------- */
 function tokensOf(block) {
   const out = {};
@@ -137,7 +139,10 @@ COLORI.forEach(id => TEMI.forEach(tema => {
     Object.assign(t, blocksFor(themes, new RegExp('^:root\\[data-sessione="' + id + '"\\]')));
     if (tema === 'scuro') Object.assign(t, blocksFor(themes, new RegExp('^:root\\[data-tema="scuro"\\]\\[data-sessione="' + id + '"\\]')));
   }
-  [
+  /* Strisce dell'intestazione «Lezione» (avatar.css): una è --sess, l'altra --lez-striscia. In alto contrasto non ci sono. */
+  const strisce = tema === 'contrasto' ? [] : [['--sess-on', '--lez-striscia', 4.5, 'titolo «Lezione» sulla seconda striscia']];
+  Object.assign(t, blocksFor(avatar, /^:root$/), blocksFor(avatar, new RegExp('^:root\\[data-tema="' + tema + '"\\]$')));
+  strisce.concat([
     ['--sess-on', '--sess', 4.5, 'testo sull\'intestazione e sulle tessere risolte'],
     ['--text', '--sess-soft', 4.5, 'testo sulle tessere esaminate'],
     ['--sess', '--bg', 3, 'cornice sul fondo della pagina'],
@@ -145,7 +150,7 @@ COLORI.forEach(id => TEMI.forEach(tema => {
     ['--sess', '--surface', 3, 'bordo di fascia e tessere sulle schede'],
     ['--sess', '--sess-soft', 3, 'bordo delle tessere esaminate'],
     ['--sess', '--surface-2', 3, 'riempimento della barra dei minuti sul suo fondo']
-  ].forEach(([fg, bg, soglia, desc]) => {
+  ]).forEach(([fg, bg, soglia, desc]) => {
     controlli++;
     const r = ratio(resolve(t[fg], t), resolve(t[bg], t));
     if (r + 1e-9 < soglia) { falliti++; console.log('✗ sessione ' + id + ' / ' + tema + ' — ' + desc + ': ' + r.toFixed(2) + ':1 (serve ' + soglia + ')'); }

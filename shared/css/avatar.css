@@ -25,14 +25,23 @@
 .av-ask p { margin: 0; font-weight: 700; }
 
 /* Zona 2 della colonna sinistra, «Lezione»: fascia, elenco delle sessioni, poi «Concludi attività» e avatar affiancati.
-   La fascia è grigio-blu, chiara o scura secondo il tema, per non confondersi con il colore della sessione. */
+   Con una sessione in corso la fascia ha strisce diagonali nel colore della sessione; senza sessione (o in pausa)
+   e in alto contrasto è grigio-blu (--lez). La seconda striscia va verso il nero dove il testo è bianco (Chiaro e Caldo)
+   e verso il bianco dove è scuro (Scuro): così il titolo si legge su entrambe (contrasto.test.js). */
 :root { --lez: #d9e2ec; --lez-on: #1f2d3d; }
 :root[data-tema="caldo"] { --lez: #dbe1e4; --lez-on: #22303c; }
 :root[data-tema="scuro"] { --lez: #33415a; --lez-on: #eef2f8; }
 :root[data-tema="contrasto"] { --lez: #14161c; --lez-on: #ffffff; }
+:root { --lez-striscia: color-mix(in srgb, var(--sess) 80%, #000000); }
+:root[data-tema="scuro"] { --lez-striscia: color-mix(in srgb, var(--sess) 80%, #ffffff); }
 .lesson-box { display: flex; flex-direction: column; gap: .4rem; }
 .lesson-box[hidden] { display: none; }
 .lesson-box__band { background: var(--lez); color: var(--lez-on); border-radius: var(--radius-sm); padding: .35rem .65rem .4rem; line-height: 1.25; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .6rem; }
+@supports (color: color-mix(in srgb, red 80%, white)) {
+  :root[data-sessione]:not([data-tema="contrasto"]) .lesson-box__band {
+    background: repeating-linear-gradient(45deg, var(--sess) 0 14px, var(--lez-striscia) 14px 28px); color: var(--sess-on);
+  }
+}
 .lesson-box__title { flex: 1 0 100%; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; }
 .lesson-box__code { font-size: 1rem; font-weight: 600; }
 .lesson-box__code[hidden], .lesson-box__sessions[hidden] { display: none; }
