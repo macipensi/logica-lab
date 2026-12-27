@@ -3,7 +3,7 @@
    L'hub (index.html) e l'header condiviso leggono da questo elenco.
 
    Gruppi: ogni app appartiene a UN solo gruppo (campo `gruppo` = id del gruppo) e ha un `livello`
-   (1 = più semplice) che decide l'ordine dentro il gruppo. Spostare un'app in un altro gruppo
+   (1 = più semplice) che decide l'ordine dentro il gruppo. `breve` è il nome sul tassello della Home. Spostare un'app in un altro gruppo
    significa cambiare una parola. `fasce` dice quale livello interno dell'app corrisponde a ciascun grado di
    difficoltà (Passeggiata, Sfida, Impresa, Leggenda: vedi levels.js; qui le chiavi sono base, intermedio, avanzato,
    maestro) e che cosa significa per quell'app: `significato` è la frase breve, `dettagli` le righe della scheda sotto il
@@ -26,6 +26,7 @@ LogicaLab.apps = [
     gruppo: 'star-battle',
     livello: 1,
     title: 'Star Battle: trova gli errori',
+    breve: 'Trova errori',
     description: 'Osserva uno schema Star Battle già completo e individua le stelle che violano le regole.',
     icon: '⭐',
     fasce: {
@@ -72,6 +73,7 @@ LogicaLab.apps = [
     gruppo: 'star-battle',
     livello: 2,
     title: 'Star Battle: le ultime stelle',
+    breve: 'Ultime stelle',
     description: 'Lo schema è quasi finito: trova dove vanno le ultime stelle (da 1 a 4).',
     icon: '🌟',
     fasce: {
@@ -118,6 +120,7 @@ LogicaLab.apps = [
     gruppo: 'hashi',
     livello: 1,
     title: 'Hashi: trova gli errori',
+    breve: 'Errori, 1 ponte',
     description: 'Osserva uno schema Hashi già disegnato, con un solo ponte tra le isole, e individua cosa non rispetta le regole.',
     icon: '🌉',
     fasce: {
@@ -162,6 +165,7 @@ LogicaLab.apps = [
     gruppo: 'hashi',
     livello: 2,
     title: 'Hashi (2 ponti): trova gli errori',
+    breve: 'Errori, 2 ponti',
     description: 'Come l\'altro Hashi, ma tra due isole ci può essere anche un ponte doppio: individua cosa non rispetta le regole.',
     icon: '🏝️',
     fasce: {
@@ -207,6 +211,7 @@ LogicaLab.apps = [
     gruppo: 'hashi',
     livello: 3,
     title: 'Hashi (2 ponti): l\'apertura',
+    breve: 'Apertura',
     description: 'Parti dalle sole isole e traccia i ponti che sono già certi. Poi fermati: non serve risolvere tutto.',
     icon: '🧭',
     nuova: true,
@@ -252,6 +257,7 @@ LogicaLab.apps = [
     gruppo: 'sudoku',
     livello: 1,
     title: 'Sudoku: trova gli errori',
+    breve: 'Trova errori',
     description: 'Osserva un Sudoku 6 × 6 già completo e individua i numeri che non vanno: cambiati o scambiati di posto.',
     icon: '🔢',
     fasce: {
@@ -296,6 +302,7 @@ LogicaLab.apps = [
     gruppo: 'sudoku',
     livello: 2,
     title: 'Sudoku: puzzle delle regioni',
+    breve: 'Regioni',
     description: 'Un Sudoku 6 × 6 tagliato in sei regioni: rimetti ogni pezzo al suo posto, senza ripetere numeri in righe e colonne.',
     icon: '🧩',
     fasce: {

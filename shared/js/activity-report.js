@@ -226,7 +226,7 @@ LogicaLab.activityReport = (function () {
   }
 
   /* ---------- Home: attività chiuse e non ancora cancellate ---------- */
-  function mountHome(prima) {
+  function mountHome(gruppi) {
     const chiuse = A().list().filter(x => x.closedAt && A().sessionIds(x.id).length).sort((a, b) => b.startedAt - a.startedAt);
     if (!chiuse.length) return;
     const box = el('section', 'card stack');
@@ -246,7 +246,7 @@ LogicaLab.activityReport = (function () {
       ul.appendChild(li);
     });
     box.appendChild(ul);
-    prima.parentNode.insertBefore(box, prima);
+    gruppi.parentNode.insertBefore(box, gruppi.nextSibling);   // sotto le file delle serie
   }
 
   function confermaAttivazione() {

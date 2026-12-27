@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.58.0',
-      data: '2026-12-26',
+      versione: '1.59.0',
+      data: '2026-12-27',
       novita: [
-        'In «Concludi attività» e nella Home c\'è «Copia i dati della lezione», per il modulo del docente.'
+        'Nuova Home: ogni serie è una fila di riquadri, con il nome breve delle app.',
+        'La descrizione di un\'app compare passandoci sopra.'
       ],
       storia: [
+        { versione: '1.58.0', data: '2026-12-26', novita: [
+        'In «Concludi attività» e nella Home c\'è «Copia i dati della lezione», per il modulo del docente.'
+      ] },
         { versione: '1.57.0', data: '2026-12-26', novita: [
         'La colonna a sinistra è un riquadro solo: in alto la sessione, sotto la lezione.',
         'Nella zona «Lezione» ci sono l\'orario di inizio e l\'elenco delle sessioni fatte.'
