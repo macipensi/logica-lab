@@ -95,7 +95,6 @@ for t in $(git ls-files '*.test.js'); do (cd "$(dirname "$t")" && node "$(basena
 - Colori del tema Caldo e loghi: provvisori.
 
 **Documenti non aggiornati** (verificare sul codice)
-- `README.md`: dice che basta aprire `index.html`, senza avvisare che serve la rete.
 - `nucleo/README.md`, «Chi lo usa»: dice «Circuiti non ancora», ma ne carica la home.
 - Riassunto di Logica Lab in `metaprogetto01`: «Circuiti non lo carica», ma ne carica la home.
 

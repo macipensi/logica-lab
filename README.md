@@ -12,17 +12,27 @@ logica-lab/
 ├── netlify.toml                publish = "."  (nessun build)
 ├── .nojekyll                   file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll
 ├── shared/                     pezzi comuni alle app di questa suite; quelli comuni a tutte le suite stanno nel repo nucleo (v1/)
+│   ├── avatar/                 immagini degli avatar (PNG)
+│   ├── vendor/                 libreria esterna per i QR, con la sua licenza
 │   ├── loghi/                  loghi provvisori della suite, delle famiglie e delle app (SVG): per cambiarne uno basta sostituire il suo file
 │   ├── css/hashi.css           stili comuni delle app Hashi (schema in SVG, isole, ponti)
+│   ├── css/avatar.css          avatar nella scheda della sessione
 │   ├── css/sudoku.css          stili comuni delle app Sudoku (griglia, riquadri, segni, aiuto colori, tastierino)
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
 │   └── js/
 │       ├── consegna.js         testo da copiare a fine lezione e sua lettura (test: `node shared/js/consegna.test.js`)
+│       ├── activity.js         l'«attività» della modalità lezione, aperta da un codice lezione (test: `node shared/js/activity.test.js`)
+│       ├── activity-code.js    codice del resoconto `LLR1`, quello nel QR (test: `node shared/js/activity-code.test.js`)
+│       ├── activity-report.js  finestra «Concludi attività» (test: `node shared/js/activity-report.test.js`)
+│       ├── lesson-code.js      codice lezione `LL1` (test: `node shared/js/lesson-code.test.js`)
+│       ├── ladder.js           passo dentro il grado di difficoltà, che si regola da solo (test: `node shared/js/ladder.test.js`)
+│       ├── replay.js           «Rifai questa prova»
 │       ├── misure.js           riepilogo per prova, solo sul dispositivo (test: `node shared/js/misure.test.js`)
 │       ├── apps.js             registro dei gruppi e delle app (una voce per app)
+│       ├── suite.js            identità della suite, letta dal nucleo: va caricato per primo; `chiave` non va cambiata
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
 │       ├── home.test.js        «Nuova» e date di pubblicazione: `node shared/js/home.test.js`
-│       ├── *.test.js di file del nucleo: levels, session, session-text, tiles, time-bar (serve `nucleo` clonato accanto)
+│       ├── *.test.js di file del nucleo: levels, session, session-sound, session-text, tema (settings.js), tiles, time-bar (serve `nucleo` clonato accanto)
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
@@ -141,7 +151,7 @@ Il motore lavora su una geometria `n`, `br × bc` (6×6 con riquadri 2×3; il 9�
 
 ## Prova in locale
 
-Gli script sono classici (non moduli), quindi basta aprire `index.html`. In alternativa:
+Gli script sono classici (non moduli), quindi basta aprire `index.html`. Serve però la rete: le pagine caricano il nucleo pubblicato. In alternativa:
 
 ```
 python3 -m http.server 8000
