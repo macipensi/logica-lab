@@ -83,7 +83,7 @@ for t in $(git ls-files '*.test.js'); do (cd "$(dirname "$t")" && node "$(basena
 
 (Lo stesso ciclo vale in `labirinti`.)
 
-- **Le pagine caricano il nucleo pubblicato, non quello locale**, e senza rete non funzionano. Per provare una modifica del nucleo prima di `main` ho usato Playwright, deviando `https://prof-pedrelli.github.io/nucleo/` sulla cartella locale. Nel repo non c'è uno script per farlo.
+- **Le pagine caricano il nucleo pubblicato, non quello locale**, e senza rete non funzionano. Per provare una modifica del nucleo prima di `main` c'è `node strumenti/prova.js`, nel repo `nucleo`: apre le pagine delle tre suite con il nucleo locale e ne lancia i test. Serve Playwright.
 - A ogni rilascio: `shared/js/version.js`.
 
 ## Problemi aperti
@@ -93,10 +93,6 @@ for t in $(git ls-files '*.test.js'); do (cd "$(dirname "$t")" && node "$(basena
 - Ramo `rifai-prova` («Rifai questa prova» in tutte le app, 23 dicembre): non unito e ora in conflitto con `main`. Oggi la funzione c'è solo nei Sudoku. [?] perché sia rimasto indietro: chiedere prima di toccarlo.
 - Consegna dei dati: da provare con il modulo vero e sui PC di scuola.
 - Colori del tema Caldo e loghi: provvisori.
-
-**Documenti non aggiornati** (verificare sul codice)
-- `nucleo/README.md`, «Chi lo usa»: dice «Circuiti non ancora», ma ne carica la home.
-- Riassunto di Logica Lab in `metaprogetto01`: «Circuiti non lo carica», ma ne carica la home.
 
 ## Prossimi passi possibili
 Nessuno è stato fissato: chiedere all'utente.
