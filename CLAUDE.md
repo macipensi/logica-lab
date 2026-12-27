@@ -26,7 +26,7 @@ Tutti sotto `github.com/prof-pedrelli/`, clonati uno accanto all'altro.
 - **Ciò che arriva su `main` di `nucleo` va subito online in tutte le suite.** Prima si prova in ognuna. Un cambiamento incompatibile va in `v2/`. [C: parti comuni solo nel nucleo]
 - La Home (`home.js`, `home.css`) è usata da tutte e tre le suite. `apps.js`: `gruppo`, `livello` (ordine), `breve`, `pubblicata`, `status`.
 - Ogni suite ha chiavi di salvataggio proprie (`suite.js` → `chiave`): non cambiarle.
-- `circuiti/shared/core/` (`levels`, `messages`, `tiles-core`, `session`) si aggiorna con `node tools/sync-core.js`. Al 27 dicembre i quattro file coincidono con il nucleo, intestazione a parte: finché Circuiti non rifà la copia, `--check` li segnala tutti come diversi. Senza `--check` lo script scrive in `circuiti`. La nuova copia va fatta dal progetto Circuiti, insieme a `core.test.js`, che cerca ancora la vecchia intestazione. Riallineare solo su richiesta dell'utente. [C]
+- `circuiti/shared/core/` (`levels`, `messages`, `tiles-core`, `session`) si aggiorna con `node tools/sync-core.js`. Al 27 dicembre le copie sono aggiornate e `--check` dà «Nucleo sincronizzato». Senza `--check` lo script scrive in `circuiti`: la copia va fatta dal progetto Circuiti. Riallineare solo su richiesta dell'utente. [C]
 - Formati letti anche fuori dalle app: codice lezione `LL1`, resoconto `LLR1`, dati `LLD1` (`docs/`). Ogni app nuova ha una sigla in `activity-code.js`. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
 - Le misure per prova esistono solo in Logica Lab.
 
