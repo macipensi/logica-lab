@@ -1,6 +1,6 @@
 # CLAUDE.md – Logica Lab
 
-Aggiornato il 27 dicembre 2026 (suite 1.60.1 su `main`). Qui c'è solo ciò che non si ricava da `README.md`, `docs/` e dal README del repo `nucleo`: **leggili prima**.
+Aggiornato il 27 dicembre 2026 (suite 1.61.0 su `main`). Qui c'è solo ciò che non si ricava da `README.md`, `docs/` e dal README del repo `nucleo`: **leggili prima**.
 Lingua: con l'utente e nei testi delle app, italiano.
 
 Legenda: **[C]** confermato dall'utente · **[P]** proposta o scelta di Claude · **[?]** non sicuro o non verificato.

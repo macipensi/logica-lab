@@ -12,6 +12,8 @@ LogicaLab.lesson = (function () {
   const SESSIONS_KEY = 'logicalab.sessions.v2';     // lo scrive session.js: qui si legge soltanto
   const MIN = 60 * 1000, ORA = 60 * MIN;
   const DURATA = ORA, MASSIMO = 2 * ORA, AVVISO = 10 * MIN, FERMO = 10 * MIN;
+  const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 
   function parse(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
   function get(k) { try { return parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -86,6 +88,11 @@ LogicaLab.lesson = (function () {
     mie = mie.slice().sort((x, y) => (x.startedAt || 0) - (y.startedAt || 0));
     return { startedAt: inizio, code: codice, sessions: mie.map(s => ({ id: s.id, title: String(s.title || '').trim() || 'Senza nome' })) };
   }
+  /* Il giorno di un istante, secondo l'orologio del computer: «domenica 27 dicembre» o, in breve, «dom 27 dic». */
+  function dayText(ts, breve) {
+    const d = new Date(ts), taglia = t => (breve ? t.slice(0, 3) : t);
+    return taglia(GIORNI[d.getDay()]) + ' ' + d.getDate() + ' ' + taglia(MESI[d.getMonth()]);
+  }
   /* La sessione fa parte della lezione in corso? */
   function contains(id, now) {
     const st = sync(now);
@@ -127,5 +134,5 @@ LogicaLab.lesson = (function () {
 
   if (typeof document !== 'undefined') sync();
 
-  return { sync, type, avatar, setAvatar, size, setSize, info, contains, touch, needsCheck, takeOffer, extend, conclude };
+  return { sync, type, avatar, setAvatar, size, setSize, info, dayText, contains, touch, needsCheck, takeOffer, extend, conclude };
 })();

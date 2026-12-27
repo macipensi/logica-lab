@@ -89,5 +89,10 @@ ok(L.lesson.size() === 'piccolo', 'la misura passa alla lezione ufficiale');
 attivita = null; sessione(L);
 ok(L.lesson.size() === 'normale', 'lezione nuova, misura normale');
 
+const giorno = (m, g, h = 12) => new Date(2026, m, g, h).getTime();   // il nome della lezione senza codice
+ok(L.lesson.dayText(giorno(11, 27)) === 'domenica 27 dicembre' && L.lesson.dayText(giorno(11, 27), true) === 'dom 27 dic', 'giorno intero e breve');
+ok(L.lesson.dayText(giorno(8, 2)) === 'mercoledì 2 settembre' && L.lesson.dayText(giorno(8, 2), true) === 'mer 2 set', 'niente zero davanti al giorno');
+ok(L.lesson.dayText(giorno(4, 1, 0)) === 'venerdì 1 maggio' && L.lesson.dayText(giorno(4, 1, 0) - 1) === 'giovedì 30 aprile', 'il giorno cambia a mezzanotte, ora del computer');
+
 console.log(errori ? errori + ' da correggere' : 'OK: lezione di default e avatar');
 process.exit(errori ? 1 : 0);

@@ -1,5 +1,5 @@
 /* Logica Lab – la lezione sullo schermo: nella colonna sinistra, sotto la sessione, la zona «Lezione»:
-   fascia (codice e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
+   fascia (nome o codice, giorno e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
    Nelle pagine senza la colonna della sessione «Concludi attività» sta nell'intestazione.
    Va caricato dopo header.js e prima delle app. */
 (function () {
@@ -24,6 +24,17 @@
 
   /* Lo spazio «Lezione» sta in .tiles-extra, che il nucleo mette sotto la scheda della sessione. */
   let spazio = null, visto = '';
+  let quando = null;                                     // riga sotto il nome: { lunga, breve }
+  /* La data è intera; se la riga andrebbe a capo si usa quella breve. */
+  function adattaData() {
+    if (!spazio || !quando) return;
+    const riga = spazio.querySelector('.lesson-box__start');
+    riga.textContent = quando.lunga;
+    riga.title = '';
+    if (quando.breve === quando.lunga || riga.offsetHeight < 1.6 * parseFloat(getComputedStyle(riga).lineHeight)) return;
+    riga.textContent = quando.breve;
+    riga.title = quando.lunga;
+  }
   function disegna() {
     const casa = document.querySelector('.tiles-extra');
     if (!casa) return;                                   // nucleo senza lo spazio, o pagina senza colonna
@@ -38,6 +49,7 @@
       fondo.append(el('div', 'lesson-box__side'), el('div', 'lesson-box__avatars'));
       spazio.append(fascia, elenco, fondo);
       casa.appendChild(spazio);
+      if (window.ResizeObserver) new ResizeObserver(adattaData).observe(fascia);   // finestra o testo di un'altra misura
       visto = '';
     }
     const c = L.type();
@@ -57,10 +69,14 @@
     spazio.classList.toggle('lesson-box--piccolo', dim === 'piccolo');
     const codice = info && info.code && LL.lessonCode ? LL.lessonCode.parse(info.code) : null;
     const nome = spazio.querySelector('.lesson-box__code');
-    nome.hidden = !(codice && codice.ok);
-    nome.textContent = nome.hidden ? '' : codice.classe + ' \u00b7 ' + codice.lezione;
-    nome.title = nome.hidden ? '' : info.code;
-    spazio.querySelector('.lesson-box__start').textContent = info ? 'Iniziata alle ' + S.clockText(info.startedAt) : '';
+    const conCodice = !!(codice && codice.ok), senzaCodice = !!info && c === 'default';
+    nome.hidden = !conCodice && !senzaCodice;
+    nome.textContent = conCodice ? codice.classe + ' \u00b7 ' + codice.lezione : senzaCodice ? 'Lezione di oggi' : '';
+    nome.title = conCodice ? info.code : '';
+    const inizio = info ? 'Iniziata alle ' + S.clockText(info.startedAt) : '';
+    const conGiorno = breve => (senzaCodice ? L.dayText(info.startedAt, breve) + ' \u00b7 ' : '') + inizio;
+    quando = { lunga: conGiorno(false), breve: conGiorno(true) };
+    adattaData();
     const lista = spazio.querySelector('.lesson-box__list');
     lista.textContent = '';
     (info ? info.sessions : []).forEach(function (s) {
