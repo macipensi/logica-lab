@@ -8,28 +8,21 @@ Set di web app didattiche per allenarsi a ragionare (puzzle logici). HTML + CSS 
 
 ```
 logica-lab/
-├── index.html                  hub: app raggruppate per tipo di puzzle (costruito da home.js)
+├── index.html                  hub: app raggruppate per tipo di puzzle (costruito da home.js, nel nucleo)
 ├── netlify.toml                publish = "."  (nessun build)
 ├── .nojekyll                   file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll
-├── shared/                     pezzi comuni a tutte le app
+├── shared/                     pezzi comuni alle app di questa suite; quelli comuni a tutte le suite stanno nel repo nucleo (v1/)
 │   ├── loghi/                  loghi provvisori della suite, delle famiglie e delle app (SVG): per cambiarne uno basta sostituire il suo file
-│   ├── css/base.css            variabili, bottoni, schede, feedback, header
-│   ├── css/home.css            stili della Home (gruppi, schede, etichette)
 │   ├── css/hashi.css           stili comuni delle app Hashi (schema in SVG, isole, ponti)
 │   ├── css/sudoku.css          stili comuni delle app Sudoku (griglia, riquadri, segni, aiuto colori, tastierino)
-│   ├── css/temi-suite.css      i colori dei temi di «Personalizza» (riusabile nelle altre suite)
-│   ├── css/themes.css          collega i temi alle variabili; alto contrasto, daltonismo, caratteri, spaziatura
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
-│   ├── fonts/                  Atkinson Hyperlegible e OpenDyslexic (licenza OFL) incorporati, funzionano offline
 │   └── js/
 │       ├── consegna.js         testo da copiare a fine lezione e sua lettura (test: `node shared/js/consegna.test.js`)
 │       ├── misure.js           riepilogo per prova, solo sul dispositivo (test: `node shared/js/misure.test.js`)
 │       ├── apps.js             registro dei gruppi e delle app (una voce per app)
-│       ├── home.js             costruisce la Home: gruppi, schede, progressi, «Da riprendere»
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
 │       ├── home.test.js        «Nuova» e date di pubblicazione: `node shared/js/home.test.js`
-│       ├── header.js           header e footer condivisi
-│       ├── layout.js           regole richiudibili (aperte solo la prima volta), «Cambia schema» evidenziato a fine schema e scorrimento al messaggio su schermi stretti
+│       ├── *.test.js di file del nucleo: levels, session, session-text, tiles, time-bar (serve `nucleo` clonato accanto)
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
@@ -39,22 +32,9 @@ logica-lab/
 │       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
 │       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, anche non interattiva, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
 │       ├── sudoku-regioni.js   motore del «Puzzle delle regioni» (disposizioni valide dei pezzi, scelta degli indizi, controllo, aiuti); funziona anche in Node
-│       ├── levels.js           fasce di livello comuni (Base, Intermedio, Avanzato, Maestro), suggerimento «su/giù» e patto d'ingresso a Maestro; le app dichiarano la corrispondenza in `apps.js` (campo `fasce`) (test: `node shared/js/levels.test.js`)
-│       ├── level-hints.js      grado di difficoltà suggerito nelle pagine di gioco (avviso gentile se si forza un grado, suggerimento a fine schema; la Leggenda chiusa si descrive nella scheda del grado); come layout.js, nessun codice nelle app: serve `data-app`, `#level` e `#feedback`
-│       ├── grade-info.js      scheda richiudibile sotto il selettore del grado di difficoltà (descrizione del grado scelto per quella app, da `apps.js`); come layout.js, nessun codice nelle app
-│       ├── actions-zone.js    fascia destra: il pulsante «N errori» (grigio «? errori» senza segni, poi «1 errore», «2 errori»…) che conta i segni sullo schema; come layout.js, nessun codice nelle app
-│       ├── tiles-core.js       percorso a tessere, solo logica (`build()`, `frase()`): fa parte del nucleo comune
-│       ├── time-bar.js         barra sottile dell'allenamento a minuti nella scheda della sessione (testata in time-bar.test.js, va caricato prima di tiles.js; stili `.time-bar` in base.css)
-│       ├── tiles.js            percorso a tessere: la sessione come fila di tappe, scheda sempre presente, a sinistra dello schema (colonna in più di `.play-layout--3`, classe `play-layout--tiles`) e sopra lo schema sotto gli 860 px (✓ risolto, ✓ su fondo tenue = risolto con un aiuto, ○ esaminato, ▶ con bordo spesso = in corso, tratteggio vuoto = da fare, due tessere vuote che sfumano = la fila continua; il numero sta sempre sotto la tessera); la logica sta in tiles-core.js (testata in tiles.test.js, va caricato prima); si ridisegna da sola con l'evento `logicalab:session`; `data-default-count` sull'elemento dà una fila fissa (es. 20) quando non c'è un obiettivo
-│       ├── messages.js         i testi del «bot gentile» in due toni (guidata, libera), in un solo posto
-│       ├── session.js          sessioni di allenamento: più sessioni sul dispositivo, una per scheda del browser; in pausa dopo 40 minuti, cancellate 4 ore dopo l'ultima attività (test: `node shared/js/session.test.js`)
 │       ├── default-lesson.js   la lezione sempre presente e il suo avatar: senza codice dura 1 ora, prorogabile a 2 (test: `node shared/js/default-lesson.test.js`)
 │       ├── default-lesson-ui.js  «Concludi attività», spazio «Lezione» con l'avatar sotto la scheda della sessione, avviso «+1 ora» e scheda «Avatar» di «Personalizza»
-│       ├── avatar.js           scelta dell'avatar nella scheda «Nuova sessione» (si aggancia alla scheda del nucleo; immagini in shared/avatar/)
-│       ├── session-ui.js       interfaccia delle sessioni: avviso nella scheda della sessione, a sinistra (sessione in pausa da riprendere, obiettivo raggiunto), la scheda a cinque linguette «Il mio allenamento di oggi» (avvio e modifica), finestra «Tutte le sessioni»; scrive `data-sessione` su `<html>` finché c'è una sessione
-│       ├── session-text.js     tutti i testi della scheda, in due voci (`uno` = tu, `coppia` = voi), bottoni rapidi e frasi «Cosa voglio allenare» (test: `node shared/js/session-text.test.js`)
-│       ├── certificate.js      resoconto di allenamento e Traguardi, esportabili in PNG o PDF (legge la sessione; si apre da solo, senza passare dalla conclusione)
-│       └── progress.js         progressi in localStorage (tentati / risolti)
+│       └── avatar.js           scelta dell'avatar nella scheda «Nuova sessione» (si aggancia alla scheda del nucleo; immagini in shared/avatar/)
 ├── docente/                    pagine per l’insegnante, non collegate alla Home: codice lezione (index.html) e dati delle prove (dati.html)
 └── apps/
     ├── star-battle-errori/     una cartella per app
@@ -274,7 +254,13 @@ Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.
 
 ## Nucleo comune con le altre suite
 
-`levels.js`, `messages.js`, `tiles-core.js` e `session.js` contengono solo logica (niente interfaccia; `session.js` salva in `localStorage` e si aspetta che la suite definisca `LogicaLab.apps` e `LogicaLab.sessionUI`) e sono il **nucleo comune**: l'origine è qui. Per portarli in `circuiti` (cartella accanto a questa) si usa `node tools/sync-core.js`, che li copia in `circuiti/shared/core/` con l'intestazione «non modificare qui»; `node tools/sync-core.js --check` verifica che le copie siano uguali. Nelle altre suite il nucleo non si modifica a mano.
+L'unica origine delle parti comuni è il repo [`nucleo`](https://github.com/prof-pedrelli/nucleo), cartella `v1/`: si modificano solo là.
+
+- **Logica Lab e Labirinti** le caricano dal nucleo pubblicato, senza copie.
+- **Circuiti** carica dal nucleo solo la home (`home.js`, `home.css`). Le sue app 01 e 02 usano copie di quattro file, in `circuiti/shared/core/`: `levels.js`, `messages.js`, `tiles-core.js` e `session.js`. Contengono solo logica, niente interfaccia; `session.js` salva in `localStorage` e si aspetta che la suite definisca `LogicaLab.apps` e `LogicaLab.sessionUI`.
+
+Qui resta solo lo script che fa quelle copie, `tools/sync-core.js`: legge `nucleo/v1/js/` e scrive in `circuiti/shared/core/` (i tre repo vanno clonati uno accanto all'altro), con un'intestazione che dice di non modificarle.
+`node tools/sync-core.js --check` non scrive: dice se le copie, intestazione compresa, sono uguali.
 
 ## Carico ed esercizi
 

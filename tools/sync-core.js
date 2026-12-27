@@ -1,4 +1,4 @@
-/* Copia il NUCLEO COMUNE di Logica Lab in un'altra suite (per ora: circuiti).
+/* Copia quattro file del NUCLEO COMUNE (repo nucleo, v1/js/) in un'altra suite (per ora: circuiti).
    Uso:
      node tools/sync-core.js [cartella-di-circuiti]           copia i file in <circuiti>/shared/core/
      node tools/sync-core.js [cartella-di-circuiti] --check   non scrive: dice se le copie sono uguali (esce con errore se no)
@@ -16,8 +16,8 @@ const src = path.join(__dirname, '..', '..', 'nucleo', 'v1', 'js');
 const out = path.join(dest, 'shared', 'core');
 
 const intestazione = nome =>
-  '/* FILE COPIATO DA LOGICA LAB (shared/js/' + nome + '): non modificarlo qui.\n' +
-  '   Per cambiarlo, modifica l\'originale in Logica Lab e poi esegui «node tools/sync-core.js». */\n';
+  '/* FILE COPIATO DAL NUCLEO (v1/js/' + nome + ', repo nucleo): non modificarlo qui.\n' +
+  '   Per cambiarlo, modifica l\'originale nel nucleo e poi esegui, da logica-lab, «node tools/sync-core.js». */\n';
 
 if (!fs.existsSync(dest)) { console.error('Cartella non trovata: ' + dest); process.exit(2); }
 let diversi = 0;
