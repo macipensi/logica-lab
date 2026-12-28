@@ -34,9 +34,9 @@
     s.setAttribute('role', 'img');
     s.setAttribute('aria-label', 'Lezione con la chiave');
     s.title = 'Lezione con la chiave';
-    /* Una chiave da lucchetto: testa larga e forata, spalla, lama seghettata con la punta. */
+    /* Una chiave da lucchetto: testa larga e forata, spalla, lama a tacche disuguali con la punta. */
     s.innerHTML = '<svg viewBox="0 0 48 22" aria-hidden="true" fill="currentColor" fill-rule="evenodd">' +
-      '<path d="M6 1h7q2.2 0 3.3 1.8L18.5 6H43.5L47 9.5 44 12.8H42L39.8 16 37.3 12.8H35.5L33 16.5 30.3 12.8H28.5L26 16 23.5 13.2 21.5 16H18.5L16.3 19.2Q15.2 21 13 21H6Q1 21 1 16V6Q1 1 6 1Z' +
+      '<path d="M6 1h7q2.2 0 3.3 1.8L18.5 5.5H43L47 9.8 42.6 14.6H41.2L38.6 11.6H37.2L34 15.8H32.8L30.8 13.6H29.6L27.8 16.4H26.6L23.8 12.4H22.6L20.4 16.5H18.5L16.3 19.2Q15.2 21 13 21H6Q1 21 1 16V6Q1 1 6 1Z' +
       'M6.5 8.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z"/></svg>';
     return s;
   }
@@ -46,6 +46,12 @@
   /* Lo spazio «Lezione» sta in .tiles-extra, che il nucleo mette sotto la scheda della sessione. */
   let spazio = null, visto = '';
   let quando = null;                                     // riga sotto il nome: { lunga, breve }
+  /* Il segno della chiave sta all'altezza del nome, su una o più righe. */
+  function allineaChiave() {
+    const nome = spazio.querySelector('.lesson-box__code').getBoundingClientRect();
+    const alto = spazio.querySelector('.lesson-box__band').getBoundingClientRect().top;
+    spazio.querySelector('.lesson-box__key').style.top = (nome.top + nome.bottom) / 2 - alto + 'px';
+  }
   /* La data è intera; se la riga andrebbe a capo si usa quella breve. */
   function adattaData() {
     if (!spazio || !quando) return;
@@ -70,7 +76,7 @@
       fondo.append(el('div', 'lesson-box__side'), el('div', 'lesson-box__avatars'));
       spazio.append(fascia, elenco, fondo);
       casa.appendChild(spazio);
-      if (window.ResizeObserver) new ResizeObserver(adattaData).observe(fascia);   // finestra o testo di un'altra misura
+      if (window.ResizeObserver) new ResizeObserver(() => { adattaData(); allineaChiave(); }).observe(fascia);   // finestra o testo di un'altra misura
       visto = '';
     }
     const c = L.type();
@@ -95,6 +101,7 @@
     const conGiorno = breve => (info ? L.dayText(info.startedAt, breve) + ' \u00b7 ' : '') + inizio;
     quando = { lunga: conGiorno(false), breve: conGiorno(true) };
     adattaData();
+    allineaChiave();
     const lista = spazio.querySelector('.lesson-box__list');
     lista.textContent = '';
     (info ? info.sessions : []).forEach(function (s) {
