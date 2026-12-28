@@ -25,8 +25,7 @@ logica-lab/
 │       ├── activity-code.js    codice del resoconto `LLR1`, quello nel QR (test: `node shared/js/activity-code.test.js`)
 │       ├── activity-report.js  finestra «Concludi lezione» (test: `node shared/js/activity-report.test.js`)
 │       ├── lesson-key.js       chiave di lezione `2B-K7M4P` (test: `node shared/js/lesson-key.test.js`)
-│       ├── lesson-key-ui.js    riquadro in «Impostazioni», rientro e «È tuo questo allenamento?» (test: `node shared/js/lesson-key-ui.test.js`)
-│       ├── lesson-key-ui.js    chiave in «Impostazioni», rientro dopo una chiusura, «È tuo questo allenamento?»
+│       ├── lesson-key-ui.js    chiave in «Impostazioni», rientro dopo una chiusura, «È tuo questo allenamento?» (test: `node shared/js/lesson-key-ui.test.js`)
 │       ├── ladder.js           passo dentro il grado di difficoltà, che si regola da solo (test: `node shared/js/ladder.test.js`)
 │       ├── replay.js           «Rifai questa prova»
 │       ├── misure.js           riepilogo per prova, solo sul dispositivo (test: `node shared/js/misure.test.js`)
