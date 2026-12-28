@@ -18,7 +18,7 @@ LogicaLab.version = (function () {
       data: '2026-12-28',
       novita: [
         'Il titolo della lezione è lo stesso con e senza chiave: «Lezione di oggi», con il giorno.',
-        'Con la chiave c\'è anche la classe.'
+        'Con la chiave ci sono anche la classe e il disegno di una chiave.'
       ],
       storia: [
         { versione: '1.62.0', data: '2026-12-28', novita: [

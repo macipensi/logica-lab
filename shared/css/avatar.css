@@ -42,6 +42,11 @@
     background: repeating-linear-gradient(45deg, var(--sess) 0 14px, var(--lez-striscia) 14px 28px); color: var(--sess-on);
   }
 }
+/* Il segno della chiave: a destra, a metà altezza; il testo non ci passa sotto. */
+.lesson-box__key { display: none; }
+.lesson-box__band--chiave { position: relative; padding-right: 2.6rem; }
+.lesson-box__band--chiave .lesson-box__key { display: block; position: absolute; right: .6rem; top: 50%; width: 1.5rem; height: 1.5rem; transform: translateY(-50%); }
+.lesson-box__key svg { display: block; width: 100%; height: 100%; }
 .lesson-box__title { flex: 1 0 100%; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; line-height: 1.2; }
 .lesson-box__code { font-size: 1rem; font-weight: 600; }
 .lesson-box__code[hidden], .lesson-box__sessions[hidden] { display: none; }

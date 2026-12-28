@@ -1,5 +1,5 @@
 /* Logica Lab – la lezione sullo schermo: nella colonna sinistra, sotto la sessione, la zona «Lezione»:
-   fascia (nome, con la chiave anche la classe; giorno e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
+   fascia (nome, con la chiave anche la classe e il segno di una chiave; giorno e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
    Nelle pagine senza la colonna della sessione «Concludi attività» sta nell'intestazione.
    Va caricato dopo header.js e prima delle app. */
 (function () {
@@ -28,6 +28,17 @@
     nav.insertBefore(concludi, nav.querySelector('#ll-open-settings'));
   }
 
+  /* Il segno della lezione con la chiave: nel colore del titolo, a destra nella fascia. */
+  function segnoChiave() {
+    const s = el('span', 'lesson-box__key');
+    s.setAttribute('role', 'img');
+    s.setAttribute('aria-label', 'Lezione con la chiave');
+    s.title = 'Lezione con la chiave';
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="7.5" cy="16.5" r="4.5"/><path d="M10.8 13.2 20.5 3.5M16 8l3.5 3.5M19 5l2.5 2.5"/></svg>';
+    return s;
+  }
+
   function chiudiAvviso() { if (avviso) avviso.remove(); avviso = null; disegna(); }
 
   /* Lo spazio «Lezione» sta in .tiles-extra, che il nucleo mette sotto la scheda della sessione. */
@@ -50,7 +61,7 @@
       spazio = el('section', 'lesson-box');
       spazio.setAttribute('aria-label', 'Lezione');
       const fascia = el('div', 'lesson-box__band');
-      fascia.append(el('span', 'lesson-box__title', 'Lezione'), el('strong', 'lesson-box__code'), el('small', 'lesson-box__start'));
+      fascia.append(el('span', 'lesson-box__title', 'Lezione'), el('strong', 'lesson-box__code'), el('small', 'lesson-box__start'), segnoChiave());
       const elenco = el('div', 'lesson-box__sessions');
       elenco.append(el('p', 'lesson-box__label', 'Sessioni della lezione'), el('ol', 'lesson-box__list'));
       const fondo = el('div', 'lesson-box__foot');
@@ -74,8 +85,9 @@
     spazio.hidden = !c && !avviso;                       // senza avatar nessuna figura: restano titolo e pulsante
     spazio.classList.toggle('lesson-box--offerta', !!avviso);
     spazio.classList.toggle('lesson-box--piccolo', dim === 'piccolo');
-    const nome = spazio.querySelector('.lesson-box__code');
+    const nome = spazio.querySelector('.lesson-box__code'), fascia = spazio.querySelector('.lesson-box__band');
     nome.hidden = !info;
+    fascia.classList.toggle('lesson-box__band--chiave', c === 'ufficiale');
     nome.textContent = info ? 'Lezione di oggi' + (info.classe ? ' \u00b7 ' + info.classe : '') : '';
     const inizio = info ? 'Iniziata alle ' + S.clockText(info.startedAt) : '';
     const conGiorno = breve => (info ? L.dayText(info.startedAt, breve) + ' \u00b7 ' : '') + inizio;
