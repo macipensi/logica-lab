@@ -1,5 +1,5 @@
 /* Logica Lab – la lezione sullo schermo: nella colonna sinistra, sotto la sessione, la zona «Lezione»:
-   fascia (nome o classe, giorno e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
+   fascia (nome, con la chiave anche la classe; giorno e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
    Nelle pagine senza la colonna della sessione «Concludi attività» sta nell'intestazione.
    Va caricato dopo header.js e prima delle app. */
 (function () {
@@ -75,11 +75,10 @@
     spazio.classList.toggle('lesson-box--offerta', !!avviso);
     spazio.classList.toggle('lesson-box--piccolo', dim === 'piccolo');
     const nome = spazio.querySelector('.lesson-box__code');
-    const senzaChiave = c === 'default';
     nome.hidden = !info;
-    nome.textContent = !info ? '' : senzaChiave ? 'Lezione di oggi' : info.classe;
+    nome.textContent = info ? 'Lezione di oggi' + (info.classe ? ' \u00b7 ' + info.classe : '') : '';
     const inizio = info ? 'Iniziata alle ' + S.clockText(info.startedAt) : '';
-    const conGiorno = breve => (senzaChiave ? L.dayText(info.startedAt, breve) + ' \u00b7 ' : '') + inizio;
+    const conGiorno = breve => (info ? L.dayText(info.startedAt, breve) + ' \u00b7 ' : '') + inizio;
     quando = { lunga: conGiorno(false), breve: conGiorno(true) };
     adattaData();
     const lista = spazio.querySelector('.lesson-box__list');
