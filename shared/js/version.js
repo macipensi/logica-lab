@@ -14,13 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.61.0',
-      data: '2026-12-27',
+      versione: '1.62.0',
+      data: '2026-12-28',
       novita: [
-        'A sinistra, la lezione ha un nome: «Lezione di oggi», con il giorno.',
-        'Se hai inserito il codice della lezione, al posto del nome c\'è il codice.'
+        'Il codice lezione ora si chiama chiave di lezione ed è molto più corto.',
+        'Se il computer si spegne, rientri nella lezione scrivendo di nuovo la chiave.',
+        'Anche senza chiave, «Concludi attività» ti fa salvare il resoconto e poi cancella tutto.'
       ],
       storia: [
+        { versione: '1.61.0', data: '2026-12-27', novita: [
+        'A sinistra, la lezione ha un nome: «Lezione di oggi», con il giorno.',
+        'Se hai inserito il codice della lezione, al posto del nome c\'è il codice.'
+      ] },
         { versione: '1.60.1', data: '2026-12-27', novita: [
         'A sinistra, il titolo «Lezione» ha le strisce del colore della tua sessione.',
         'Se cambi il colore o il tema, cambiano insieme.'

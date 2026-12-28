@@ -12,7 +12,7 @@ Spazi e a capo aggiunti incollando vanno ignorati.
 
 | Campo | Contenuto |
 |---|---|
-| codice | codice lezione (`LL1-…`), o `-` se manca |
+| codice | chiave di lezione (`2B-K7M4P`), o `-` se manca. Nei testi fatti prima della suite 1.62.0 c'è il codice lezione (`LL1-…`): si leggono entrambi |
 | numero | casuale, uguale per tutte le copie della stessa lezione su quel computer: tra due testi con lo stesso numero si tiene quello con più tentativi |
 | AAMMGG | giorno dell'ultimo tentativo |
 | finestra | larghezza × altezza |

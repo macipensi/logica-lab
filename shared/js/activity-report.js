@@ -1,9 +1,8 @@
-/* Logica Lab – «Concludi attività» (solo modalità lezione, non fa parte del nucleo comune).
+/* Logica Lab – «Concludi attività», con o senza chiave di lezione (non fa parte del nucleo comune).
    L'attività è tutta la lezione; concludere una sessione (session-ui.js) è un'altra cosa.
    - open(id): finestra in tre passi: 1. il percorso, sessione per sessione in ordine di tempo (niente punti né posizioni);
      2. salvare il resoconto: immagine PNG con il QR, oppure «Copia codice» (activity-code.js); 3. conferma e cancellazione.
-   - Nella Home, le attività chiuse e non ancora cancellate si possono salvare da qui.
-   - Il pulsante «Concludi attività» lo mette header.js, quando un'attività è aperta.
+   - Il pulsante «Concludi attività» lo mette header.js, quando un'attività è aperta (o default-lesson-ui.js, se comincia dopo).
    Va caricato dopo session-ui.js, certificate.js, vendor/qrcode.js e activity-code.js, prima di header.js. */
 window.LogicaLab = window.LogicaLab || {};
 
@@ -39,8 +38,7 @@ LogicaLab.activityReport = (function () {
       }));
     return {
       sessioni: sessioni,
-      risolte: sessioni.reduce((n, x) => n + x.conti.risolte, 0),
-      scadenza: sessioni.reduce((t, x) => Math.max(t, x.sum.expiresAt), 0)
+      risolte: sessioni.reduce((n, x) => n + x.conti.risolte, 0)
     };
   }
   function titolo(sum) { return (LogicaLab.sessionText && LogicaLab.sessionText.titleLabel(sum)) || 'Sessione'; }
@@ -98,7 +96,7 @@ LogicaLab.activityReport = (function () {
     scrivi('◆  LOGICA LAB', 80, 110, 34, '700', '#3b5bdb');
     scrivi('Resoconto della lezione', 80, 180, 56, '700', '#1f2430');
     scrivi(dati.nome || '………………………………', 80, 250, 44, '700', '#2c46b0');
-    scrivi('Classe ' + dati.classe + ' · ' + new Date(dati.inizio).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) +
+    scrivi((dati.classe ? 'Classe ' + dati.classe + ' · ' : '') + new Date(dati.inizio).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) +
       ' · ' + plural(blocchi.length, 'sessione', 'sessioni') + ' · ' + plural(dati.percorso.risolte, 'prova risolta', 'prove risolte'), 80, 300, 30, '400', '#5a6275');
     let y = 390;
     blocchi.forEach(function (b) {
@@ -225,37 +223,14 @@ LogicaLab.activityReport = (function () {
     vai(1);
   }
 
-  /* ---------- Home: attività chiuse e non ancora cancellate ---------- */
-  function mountHome(gruppi) {
-    const chiuse = A().list().filter(x => x.closedAt && A().sessionIds(x.id).length).sort((a, b) => b.startedAt - a.startedAt);
-    if (!chiuse.length) return;
-    const box = el('section', 'card stack');
-    box.setAttribute('aria-labelledby', 'att-chiuse-h');
-    const h = el('h2', '', 'Attività chiuse');
-    h.id = 'att-chiuse-h';
-    box.append(h, el('p', 'ses-note', 'Sono lezioni precedenti su questo computer. Se è la tua, puoi ancora salvare il resoconto.'));
-    const ul = el('ul', 'ses-list ses-others');
-    chiuse.forEach(function (x) {
-      const p = percorso(x.id), chi = A().who(x.id);
-      const li = el('li');
-      li.appendChild(el('div', 'home-sessions__name', (chi.name || 'Senza nome') + ' · classe ' + x.classe + ' · iniziata alle ' + S().clockText(x.startedAt)));
-      li.appendChild(el('div', 'ses-note', plural(p.sessioni.length, 'sessione', 'sessioni') + ' · si cancella da sola verso le ' + S().clockText(p.scadenza)));
-      const r = el('div', 'row ses-others__row');
-      r.appendChild(btn('Salva il resoconto', 'btn', () => open(x.id)));
-      li.appendChild(r);
-      ul.appendChild(li);
-    });
-    box.appendChild(ul);
-    gruppi.parentNode.insertBefore(box, gruppi.nextSibling);   // sotto le file delle serie
-  }
-
+  /* ---------- Conferme dopo il ricaricamento ---------- */
   function confermaAttivazione() {
     let attivata = false;
     try { attivata = sessionStorage.getItem('logicalab.activity.started') === '1'; sessionStorage.removeItem('logicalab.activity.started'); } catch (e) { /* ignora */ }
     if (!attivata || !A().current()) return;
     const box = el('div', 'stack');
-    box.appendChild(el('p', '', 'Da adesso le sessioni su questo computer fanno parte dell\u2019attività della lezione. Alla fine della lezione usa «Concludi attività», in alto.'));
-    const d = LogicaLab.ui.dialog('Modalità lezione attiva', box);
+    box.appendChild(el('p', '', 'Da adesso le sessioni su questo computer fanno parte della lezione. Tieni la chiave: serve per rientrare se il computer o il browser si chiude. Alla fine della lezione usa «Concludi attività».'));
+    const d = LogicaLab.ui.dialog('Sei nella lezione', box);
     box.appendChild(btn('Ho capito', 'btn btn--primary', () => d.close()));
   }
 
@@ -270,8 +245,6 @@ LogicaLab.activityReport = (function () {
   }
 
   if (typeof document !== 'undefined' && LogicaLab.ui) {
-    const gruppi = document.getElementById('gruppi');
-    if (gruppi) mountHome(gruppi);
     confermaCancellazione();
     confermaAttivazione();
   }

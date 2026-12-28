@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Codice lezione · Logica Lab</title>
+  <title>Chiave di lezione · Logica Lab</title>
   <link rel="icon" type="image/svg+xml" href="../shared/loghi/logo-logica-lab.svg">
   <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/base.css">
   <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/temi-suite.css">
@@ -16,8 +16,9 @@
 <body data-root="../">
   <main class="container stack">
     <section>
-      <h1>Prepara il codice lezione</h1>
-      <p>Pagina per l'insegnante. Il codice si pubblica su Classroom: gli studenti lo copiano e lo incollano in «Impostazioni» → «Codice lezione».</p>
+      <h1>Crea la chiave di lezione</h1>
+      <p>Pagina per l'insegnante. Crea la chiave all'inizio della lezione, poi proiettala o scrivila alla lavagna. Gli studenti la scrivono in «Impostazioni» → «Chiave di lezione».</p>
+      <p>Per entrare c'è un'ora di tempo dalla creazione. Per ogni studente la lezione dura 1 ora da quando entra e si può prolungare a 2. Se il computer o il browser si chiude, si rientra con la stessa chiave.</p>
     </section>
 
     <form class="card stack" id="form">
@@ -30,27 +31,16 @@
           <label for="sezione">Sezione</label>
           <select id="sezione" class="btn"></select>
         </div>
-        <div class="field">
-          <label for="data">Giorno della lezione</label>
-          <input id="data" class="text-input" type="date" required>
-        </div>
-        <div class="field">
-          <label for="minuti">Durata in minuti</label>
-          <input id="minuti" class="text-input" type="number" min="15" max="240" step="5" value="60" required>
-        </div>
-        <div class="field">
-          <label for="lezione">Lezione del giorno</label>
-          <select id="lezione" class="btn"></select>
-        </div>
+        <button type="submit" class="btn btn--primary">Crea la chiave</button>
       </div>
-      <p class="field__help">Se la stessa classe fa due lezioni nello stesso giorno, scegli A per la prima e B per la seconda.</p>
     </form>
 
-    <section class="card stack" aria-labelledby="h-codice">
-      <h2 id="h-codice">Codice</h2>
-      <output class="docente-codice" id="codice" for="anno sezione data minuti lezione"></output>
+    <section class="card stack" aria-labelledby="h-chiave">
+      <h2 id="h-chiave">Chiave di lezione</h2>
+      <output class="docente-chiave" id="chiave" for="anno sezione"></output>
+      <p class="docente-fino" id="fino" role="status"></p>
       <div class="row">
-        <button type="button" class="btn btn--primary" id="copia">Copia codice</button>
+        <button type="button" class="btn" id="copia" hidden>Copia la chiave</button>
         <span id="esito" role="status"></span>
       </div>
     </section>
@@ -59,7 +49,7 @@
   <script src="https://prof-pedrelli.github.io/nucleo/v1/js/ui.js"></script>
   <script src="../shared/js/version.js"></script>
   <script src="https://prof-pedrelli.github.io/nucleo/v1/js/header.js"></script>
-  <script src="../shared/js/lesson-code.js"></script>
+  <script src="../shared/js/lesson-key.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

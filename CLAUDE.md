@@ -1,6 +1,6 @@
 # CLAUDE.md – Logica Lab
 
-Aggiornato il 27 dicembre 2026 (suite 1.61.0 su `main`). Qui c'è solo ciò che non si ricava da `README.md`, `docs/` e dal README del repo `nucleo`: **leggili prima**.
+Aggiornato il 28 dicembre 2026 (suite 1.62.0). Qui c'è solo ciò che non si ricava da `README.md`, `docs/` e dal README del repo `nucleo`: **leggili prima**.
 Lingua: con l'utente e nei testi delle app, italiano.
 
 Legenda: **[C]** confermato dall'utente · **[P]** proposta o scelta di Claude · **[?]** non sicuro o non verificato.
@@ -27,7 +27,7 @@ Tutti sotto `github.com/prof-pedrelli/`, clonati uno accanto all'altro.
 - La Home (`home.js`, `home.css`) è usata da tutte e tre le suite. `apps.js`: `gruppo`, `livello` (ordine), `breve`, `pubblicata`, `status`.
 - Ogni suite ha chiavi di salvataggio proprie (`suite.js` → `chiave`): non cambiarle.
 - `circuiti/shared/core/` (`levels`, `messages`, `tiles-core`, `session`) si aggiorna con `node tools/sync-core.js`. Al 27 dicembre le copie sono aggiornate e `--check` dà «Nucleo sincronizzato». Senza `--check` lo script scrive in `circuiti`: la copia va fatta dal progetto Circuiti. Riallineare solo su richiesta dell'utente. [C]
-- Formati letti anche fuori dalle app: codice lezione `LL1`, resoconto `LLR1`, dati `LLD1` (`docs/`). Ogni app nuova ha una sigla in `activity-code.js`. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
+- Formati letti anche fuori dalle app: chiave di lezione (`2B-K7M4P`, prima codice `LL1`), resoconto `LLR1`, dati `LLD1` (`docs/`). Ogni app nuova ha una sigla in `activity-code.js`. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
 - Le misure per prova esistono solo in Logica Lab.
 
 ## Preferenze dell'utente [C]
@@ -58,8 +58,14 @@ Il «come» è nel README.
 - Comandi all'imperativo, rivolti all'app («Annulla», «Fornisci aiuto»). [C]
 - Spiegazione che indica un punto: l'app mostra come trovarlo, senza cambiare le scelte salvate. Vale per tutte le suite. [C]
 
+**Lezione (28 dicembre 2026)**
+- Con o senza chiave è identica: solo le sue sessioni, stessa chiusura che cancella tutto, 1 ora prorogabile a 2. [C]
+- La chiave contiene l'ora di creazione e vale 1 ora per il primo ingresso; niente firma digitale. [C]
+- Dopo una chiusura involontaria: con la chiave si rientra solo riscrivendola, senza si riprende. [C]
+- «È tuo questo allenamento?», 10 minuti di fermo dopo la scadenza, 5 minuti di tolleranza sull'orologio: [P], accettati.
+
 **Privacy (computer condivisi)**
-- Nessun account né server; sessioni cancellate dopo 4 ore; nessun elenco di nomi usati. [C: conservazione breve]
+- Nessun account né server; sessioni cancellate con la lezione; nessun elenco di nomi usati. [C: conservazione breve]
 - Misure e resoconti senza nomi; l'app non invia nulla in rete. [C]
 
 **Comuni alle suite**

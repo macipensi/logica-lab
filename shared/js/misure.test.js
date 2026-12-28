@@ -80,7 +80,7 @@ assert.ok(!JSON.stringify(M.leggi().prove).includes('lez'));   // nessun segno d
 /* Rifacimento: tentativo a sé; la partita in corso non cambia */
 let rifacendo = false, lezione = 1;
 ctx.LogicaLab.replay = { active: () => rifacendo };
-ctx.LogicaLab.lesson = { sync: () => ({ def: { startedAt: lezione } }) };
+ctx.LogicaLab.activity = { current: () => ({ id: 'L' + lezione, code: null }) };
 const partita = conto();
 M.prova('sudoku-errori', { level: 'base', step: 0, seed: 1, n: 6 }, partita);
 const idPartita = partita.mid;
@@ -103,7 +103,7 @@ M.conto(partita);
 assert.strictEqual(riga().ripresa, true);
 assert.strictEqual(M.leggi().prove.length, 1);          // lezione nuova: resta solo la prova sullo schermo
 delete ctx.LogicaLab.replay;
-delete ctx.LogicaLab.lesson;
+delete ctx.LogicaLab.activity;
 
 /* Scadenza a 7 giorni e cancellazione */
 const GIORNO = 24 * 60 * 60 * 1000;
@@ -118,29 +118,28 @@ assert.strictEqual(M.leggi().prove.length, 0);
 
 /* Una lezione alla volta */
 let def = null;
-ctx.LogicaLab.lesson = { sync: () => ({ def: def }) };
-const t0 = Date.now();
+ctx.LogicaLab.activity = { current: () => def };
 const nuova = seed => { const c = conto(); M.prova('sudoku-errori', { level: 'esploratore', step: 0, seed: seed, n: 6 }, c); return c; };
 nuova(1);                                                   // prima che la lezione parta
-def = { startedAt: 1, endsAt: t0 + 3600000 };
+def = { id: 'UNO', code: null };
 const due_ = nuova(2);
 assert.strictEqual(M.leggi().prove.length, 2);              // stessa lezione
 const num = M.leggi().lezione.num;
 def = null;
 nuova(3);                                                   // dopo la fine: è della prossima
 assert.strictEqual(M.leggi().prove.filter(p => p.dopo).length, 1);
-def = { startedAt: 2, endsAt: t0 + 3600000 };
+def = { id: 'DUE', code: null };
 nuova(4);
 assert.strictEqual(M.leggi().prove.map(p => p.schema.split('-s')[1]).join(), '3,4');
 assert.notStrictEqual(M.leggi().lezione.num, num);
-/* Il codice inserito a lezione in corso subentra: non cancella */
-ctx.LogicaLab.activity = { current: () => ({ code: 'LL1-2B-261226-60-A-XX' }) };
-ctx.LogicaLab.lesson = { sync: () => ({ off: { id: 'ABC' } }) };
+/* La chiave inserita a lezione in corso, con «è il mio»: non cancella */
+def = { id: 'TRE', code: '2B-K7M4P', da: 'DUE' };
 nuova(5);
 assert.strictEqual(M.leggi().prove.length, 3);
-assert.strictEqual(M.leggi().lezione.codice, 'LL1-2B-261226-60-A-XX');
-/* Un altro codice: lezione nuova */
-ctx.LogicaLab.activity = { current: () => ({ code: 'LL1-3C-261226-60-B-XX' }) };
+assert.strictEqual(ultima().primoIncontro, false);
+assert.strictEqual(M.leggi().lezione.codice, '2B-K7M4P');
+/* Un'altra chiave: lezione nuova */
+def = { id: 'QUATTRO', code: '3C-K7M4P' };
 nuova(6);
 assert.strictEqual(M.leggi().prove.length, 1);
 

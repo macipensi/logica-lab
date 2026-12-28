@@ -17,16 +17,18 @@ const ctx = {
 };
 ctx.window = ctx;
 vm.createContext(ctx);
-['apps.js', 'levels.js', 'lesson-code.js', 'activity.js', 'progress.js', 'session.js', 'activity-report.js'].forEach(f =>
+['apps.js', 'levels.js', 'lesson-key.js', 'activity.js', 'progress.js', 'session.js', 'default-lesson.js', 'activity-code.js', 'activity-report.js'].forEach(f =>
   vm.runInContext(fs.readFileSync((require('fs').existsSync(path.join(__dirname, f)) ? path.join(__dirname, f) : path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', f)), 'utf8'), ctx, { filename: f }));
-const L = ctx.LogicaLab, C = L.lessonCode, R = L.activityReport;
+const L = ctx.LogicaLab, C = L.lessonKey, R = L.activityReport;
 
 let errori = 0, prove = 0;
 function ok(cond, msg) { prove++; if (!cond) { errori++; console.log('✗ ' + msg); } }
 const rec = (level, solved, helped) => L.session.record({ app: 'hashi-errori', appTitle: 'Hashi', level: level, solved: solved, helped: !!helped });
 
 L.session.start({ name: 'Fuori' }); rec('Passeggiata', true);
-const id = L.activity.start(C.build({ classe: '2B', data: C.giorno(Date.now()), minuti: 60, lezione: 'A' })).activity.id;
+const libera = L.activity.currentId();
+ok(R.percorso(libera).risolte === 1 && L.activityCode.parse(R.codice(libera)).codiceLezione === '', 'senza chiave: stesso percorso, resoconto senza chiave');
+const id = L.activity.start(C.build('2B'), false).activity.id;
 const s1 = L.session.start({ name: 'Ada' });
 rec('Sfida', true); rec('Passeggiata', true, true); rec('Sfida', false);
 L.session.conclude(s1);
@@ -41,10 +43,9 @@ ok(c.gradi.join() === 'Passeggiata,Sfida', 'gradi nell\'ordine della scala');
 ok(p.risolte === 2, 'totale risolte');
 ok(R.righe(p.sessioni[1])[0] === 'Nessuna prova conclusa', 'sessione senza prove');
 
-L.activity.close();
-ok(R.percorso(id).sessioni.length === 2, 'si legge anche da chiusa');
+ok(/^2B-/.test(L.activityCode.parse(R.codice(id)).codiceLezione), 'nel resoconto c\'è la chiave');
 L.activity.remove(id);
-ok(R.percorso(id).sessioni.length === 0 && L.session.list().length === 1, 'cancellata: resta solo la sessione di fuori');
+ok(R.percorso(id).sessioni.length === 0 && L.session.list().length === 0, 'cancellata');
 
 console.log(errori ? errori + ' errori su ' + prove : 'OK: ' + prove + ' controlli sul percorso dell\'attività');
 process.exit(errori ? 1 : 0);

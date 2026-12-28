@@ -42,7 +42,11 @@ const x = C.raccogli(incollato);
 assert.deepStrictEqual([x.resoconti.length, x.doppi, x.rotti], [1, 1, 1]);
 assert.strictEqual(C.leggi(testo.replace('1840520252', '1840520253')), null);
 
-const csv = M.tabella(r.prove, r.guasti, [['lezione', 'codice lezione']]).trim().split('\r\n');
+/* Lezioni con il codice di prima e con la chiave: si leggono insieme */
+const conCodice = c => C.testo(Object.assign({}, db, { lezione: Object.assign({}, db.lezione, { codice: c }) }));
+assert.deepStrictEqual(Array.from(C.raccogli(conCodice('LL1-2B-261223-60-A-PA') + '\n' + conCodice('2B-K7M4P')).resoconti, x => x.codice), ['LL1-2B-261223-60-A-PA', '2B-K7M4P']);
+
+const csv = M.tabella(r.prove, r.guasti, [['lezione', 'chiave di lezione']]).trim().split('\r\n');
 assert.strictEqual(csv.length, 3);
 assert.ok(csv.every(l => l.split(';').length === csv[0].split(';').length));
 

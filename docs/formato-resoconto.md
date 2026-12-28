@@ -9,14 +9,14 @@ Contiene solo dati della lezione: **nessun nome, titolo o testo scritto dagli st
 Blocchi separati da `*`:
 
 ```
-LLR1*ATTIVITÀ*CODICE-LEZIONE*SESSIONE*SESSIONE*…*CONTROLLO
+LLR1*ATTIVITÀ*CHIAVE*SESSIONE*SESSIONE*…*CONTROLLO
 ```
 
 | Blocco | Contenuto |
 |---|---|
 | `LLR1` | versione del formato |
 | attività | 8 caratteri, diversi per ogni attività |
-| codice lezione | `LL1-2B-261223-60-A-PA` (vedi sotto): contiene classe, **data**, durata e lezione del giorno |
+| chiave di lezione | `2B-K7M4P` (vedi sotto), o `-` se la lezione è senza chiave. Nei resoconti fatti prima della suite 1.62.0 c'è il codice lezione `LL1-2B-261223-60-A-PA` |
 | sessione | `ID:prova+prova+…`, in ordine di inizio. Senza prove: `ID:` |
 | controllo | 4 caratteri, per scoprire un codice tagliato o copiato male |
 
@@ -43,9 +43,11 @@ Sul testo che precede l'ultimo `*`: `h = 0`, poi per ogni carattere `h = (h * 31
 
 Scopre gli errori di copia; **non è una firma**: chi conosce il formato può preparare un codice falso.
 
-## Codice lezione
+## Chiave di lezione
 
-`LL1-CLASSE-AAMMGG-MINUTI-LEZIONE-XX`: versione, classe (1–3 e una lettera), giorno, durata in minuti (15–240), lettera della lezione del giorno, due caratteri di controllo (`shared/js/lesson-code.js`).
+`CLASSE-TTTTX` (`shared/js/lesson-key.js`): classe (1–3 e una lettera), minuto di creazione in 4 caratteri, un carattere di controllo. Il minuto è contato dal 1970, modulo 2^20: si ripete ogni 728 giorni, quindi per avere la data si prende il valore più vicino all'inizio della prima sessione (il suo ID comincia con i millisecondi).
+
+Prima della suite 1.62.0: `LL1-CLASSE-AAMMGG-MINUTI-LEZIONE-XX`, cioè versione, classe, giorno, durata in minuti, lettera della lezione del giorno, due caratteri di controllo.
 
 ## QR
 
