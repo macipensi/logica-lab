@@ -34,8 +34,10 @@
     s.setAttribute('role', 'img');
     s.setAttribute('aria-label', 'Lezione con la chiave');
     s.title = 'Lezione con la chiave';
-    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="7.5" cy="16.5" r="4.5"/><path d="M10.8 13.2 20.5 3.5M16 8l3.5 3.5M19 5l2.5 2.5"/></svg>';
+    /* Una chiave da lucchetto: testa larga e forata, spalla, lama seghettata con la punta. */
+    s.innerHTML = '<svg viewBox="0 0 48 22" aria-hidden="true" fill="currentColor" fill-rule="evenodd">' +
+      '<path d="M6 1h7q2.2 0 3.3 1.8L18.5 6H43.5L47 9.5 44 12.8H42L39.8 16 37.3 12.8H35.5L33 16.5 30.3 12.8H28.5L26 16 23.5 13.2 21.5 16H18.5L16.3 19.2Q15.2 21 13 21H6Q1 21 1 16V6Q1 1 6 1Z' +
+      'M6.5 8.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z"/></svg>';
     return s;
   }
 
