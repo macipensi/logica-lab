@@ -1,8 +1,8 @@
-/* Logica Lab – «Concludi attività», con o senza chiave di lezione (non fa parte del nucleo comune).
+/* Logica Lab – «Concludi lezione», con o senza chiave di lezione (non fa parte del nucleo comune).
    L'attività è tutta la lezione; concludere una sessione (session-ui.js) è un'altra cosa.
    - open(id): finestra in tre passi: 1. il percorso, sessione per sessione in ordine di tempo (niente punti né posizioni);
      2. salvare il resoconto: immagine PNG con il QR, oppure «Copia codice» (activity-code.js); 3. conferma e cancellazione.
-   - Il pulsante «Concludi attività» lo mette header.js, quando un'attività è aperta (o default-lesson-ui.js, se comincia dopo).
+   - Il pulsante «Concludi lezione» lo mette header.js, quando un'attività è aperta (o default-lesson-ui.js, se comincia dopo).
    Va caricato dopo session-ui.js, certificate.js, vendor/qrcode.js e activity-code.js, prima di header.js. */
 window.LogicaLab = window.LogicaLab || {};
 
@@ -151,10 +151,10 @@ LogicaLab.activityReport = (function () {
     function fila() { const r = el('div', 'row'); r.append.apply(r, arguments); wrap.appendChild(r); }
 
     function passo1(d) {
-      wrap.appendChild(el('p', '', 'L\u2019attività è tutta la lezione, con tutte le sue sessioni: concludere una sola sessione è un\u2019altra cosa. ' +
+      wrap.appendChild(el('p', '', 'La lezione comprende tutte le sue sessioni: concludere una sola sessione è un\u2019altra cosa. ' +
         'Qui ' + t('rivedi', 'rivedete') + ' il percorso, poi ' + t('salvi', 'salvate') + ' il resoconto e alla fine i dati si cancellano da questo computer. ' +
         'Fino all\u2019ultima conferma non si cancella nulla.'));
-      if (!d.percorso.sessioni.length) wrap.appendChild(el('p', 'ses-note', 'In questa attività non ci sono ancora sessioni.'));
+      if (!d.percorso.sessioni.length) wrap.appendChild(el('p', 'ses-note', 'In questa lezione non ci sono ancora sessioni.'));
       const ol = el('ol', 'att-percorso');
       d.percorso.sessioni.forEach(function (x) {
         const li = el('li');
@@ -201,7 +201,7 @@ LogicaLab.activityReport = (function () {
         wrap.appendChild(LogicaLab.consegna.riquadro());
       }
       wrap.appendChild(el('p', 'ses-note', 'Facoltativo: se ' + t('vuoi', 'volete') + ', ' + t('invia', 'inviate') + ' l\u2019immagine all\u2019insegnante su Classroom.'));
-      wrap.appendChild(el('p', 'ses-note', 'Attenzione: il file scaricato resta su questo computer, di solito nella cartella Download, anche dopo aver concluso l\u2019attività.'));
+      wrap.appendChild(el('p', 'ses-note', 'Attenzione: il file scaricato resta su questo computer, di solito nella cartella Download, anche dopo aver concluso la lezione.'));
       fila(btn('Avanti', 'btn btn--outline', () => vai(3)), btn('Indietro', 'btn', () => vai(1)));
       draw(canvas, dati());
     }
@@ -210,7 +210,7 @@ LogicaLab.activityReport = (function () {
       if (!stato.salvato && d.percorso.sessioni.length) {
         wrap.appendChild(el('p', '', t('Non hai', 'Non avete') + ' ancora scaricato il resoconto né copiato il codice: dopo la cancellazione non si potranno più avere.'));
       }
-      wrap.appendChild(el('p', '', 'Concludendo l\u2019attività si cancellano da questo computer le sue sessioni, le partite a metà e i progressi. Non si può tornare indietro.'));
+      wrap.appendChild(el('p', '', 'Concludendo la lezione si cancellano da questo computer le sue sessioni, le partite a metà e i progressi. Non si può tornare indietro.'));
       wrap.appendChild(el('p', 'ses-note', 'I file già scaricati non si cancellano: restano sul computer.'));
       fila(btn('Concludi e cancella', 'btn btn--primary', () => {
         try { sessionStorage.setItem(FATTO_KEY, '1'); } catch (e) { /* ignora */ }
@@ -219,7 +219,7 @@ LogicaLab.activityReport = (function () {
       }), btn('Indietro', 'btn', () => vai(2)));
     }
 
-    dlg = LogicaLab.ui.dialog('Concludi l\u2019attività', wrap, { wide: true, noBackdropClose: true });
+    dlg = LogicaLab.ui.dialog('Concludi la lezione', wrap, { wide: true, noBackdropClose: true });
     vai(1);
   }
 
@@ -229,7 +229,7 @@ LogicaLab.activityReport = (function () {
     try { attivata = sessionStorage.getItem('logicalab.activity.started') === '1'; sessionStorage.removeItem('logicalab.activity.started'); } catch (e) { /* ignora */ }
     if (!attivata || !A().current()) return;
     const box = el('div', 'stack');
-    box.appendChild(el('p', '', 'Da adesso le sessioni su questo computer fanno parte della lezione. Tieni la chiave: serve per rientrare se il computer o il browser si chiude. Alla fine della lezione usa «Concludi attività».'));
+    box.appendChild(el('p', '', 'Da adesso le sessioni su questo computer fanno parte della lezione. Tieni la chiave: serve per rientrare se il computer o il browser si chiude. Alla fine della lezione usa «Concludi lezione».'));
     const d = LogicaLab.ui.dialog('Sei nella lezione', box);
     box.appendChild(btn('Ho capito', 'btn btn--primary', () => d.close()));
   }
@@ -239,8 +239,8 @@ LogicaLab.activityReport = (function () {
     try { fatto = sessionStorage.getItem(FATTO_KEY) === '1'; sessionStorage.removeItem(FATTO_KEY); } catch (e) { /* ignora */ }
     if (!fatto) return;
     const box = el('div', 'stack');
-    box.appendChild(el('p', '', 'I dati dell\u2019attività sono stati cancellati da questo computer. I file scaricati restano: di solito sono nella cartella Download.'));
-    const d = LogicaLab.ui.dialog('Attività conclusa', box);
+    box.appendChild(el('p', '', 'I dati della lezione sono stati cancellati da questo computer. I file scaricati restano: di solito sono nella cartella Download.'));
+    const d = LogicaLab.ui.dialog('Lezione conclusa', box);
     box.appendChild(btn('Chiudi', 'btn btn--primary', () => d.close()));
   }
 

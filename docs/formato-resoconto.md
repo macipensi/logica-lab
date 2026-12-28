@@ -1,6 +1,6 @@
-# Formato del resoconto di un'attività – versione 1 (`LLR1`)
+# Formato del resoconto di una lezione – versione 1 (`LLR1`)
 
-È il testo contenuto nel QR del resoconto e copiato da «Copia codice» (Logica Lab, «Concludi attività»). Lo produce `shared/js/activity-code.js`, che contiene anche la lettura di riferimento `parse()`.
+È il testo contenuto nel QR del resoconto e copiato da «Copia codice» (Logica Lab, «Concludi lezione»). Lo produce `shared/js/activity-code.js`, che contiene anche la lettura di riferimento `parse()`.
 
 Contiene solo dati della lezione: **nessun nome, titolo o testo scritto dagli studenti**, nessun punteggio.
 
@@ -9,13 +9,13 @@ Contiene solo dati della lezione: **nessun nome, titolo o testo scritto dagli st
 Blocchi separati da `*`:
 
 ```
-LLR1*ATTIVITÀ*CHIAVE*SESSIONE*SESSIONE*…*CONTROLLO
+LLR1*LEZIONE*CHIAVE*SESSIONE*SESSIONE*…*CONTROLLO
 ```
 
 | Blocco | Contenuto |
 |---|---|
 | `LLR1` | versione del formato |
-| attività | 8 caratteri, diversi per ogni attività |
+| lezione | 8 caratteri, diversi per ogni lezione |
 | chiave di lezione | `2B-K7M4P` (vedi sotto), o `-` se la lezione è senza chiave. Nei resoconti fatti prima della suite 1.62.0 c'è il codice lezione `LL1-2B-261223-60-A-PA` |
 | sessione | `ID:prova+prova+…`, in ordine di inizio. Senza prove: `ID:` |
 | controllo | 4 caratteri, per scoprire un codice tagliato o copiato male |

@@ -67,7 +67,7 @@
     const a = A.current();
     box.appendChild(el('h3', 'settings-section', 'Lezione'));
     box.appendChild(modulo('set-lezione', a && a.code
-      ? 'Sei nella lezione della classe ' + a.classe + '. Per finirla usa «Concludi attività». Una chiave diversa ne inizia un\u2019altra.'
+      ? 'Sei nella lezione della classe ' + a.classe + '. Per finirla usa «Concludi lezione». Una chiave diversa ne inizia un\u2019altra.'
       : 'Scrivi la chiave che ti dà l\u2019insegnante. Senza chiave puoi allenarti lo stesso.',
     'Entra nella lezione', (chiave, r) => { if (r.chiedi) chiediDiChi(r.chiedi, chiave); else entrata(true); }).form);
     return box;

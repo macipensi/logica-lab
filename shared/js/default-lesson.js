@@ -1,7 +1,7 @@
 /* Logica Lab – la «lezione» sempre presente, vista da chi si allena (solo di Logica Lab: non fa parte del nucleo comune).
    I dati stanno in activity.js; qui ci sono durata e proroga, avatar, e ciò che mostra la zona «Lezione».
    - Con o senza chiave è uguale. Senza chiave parte con la prima sessione, comunque nasca (start, record, setWho).
-   - Dura 1 ora, si proroga una volta fino a 2 ore; finisce con «Concludi attività» o dopo la scadenza (vedi activity.js).
+   - Dura 1 ora, si proroga una volta fino a 2 ore; finisce con «Concludi lezione» o dopo la scadenza (vedi activity.js).
    - L'avatar sta qui, non nella sessione; con la fine della lezione si cancella. Nessun nome, nessun dato personale.
    Va caricato dopo activity.js e session.js. Test: node shared/js/default-lesson.test.js */
 window.LogicaLab = window.LogicaLab || {};

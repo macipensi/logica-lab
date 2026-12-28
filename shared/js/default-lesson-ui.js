@@ -1,6 +1,6 @@
 /* Logica Lab – la lezione sullo schermo: nella colonna sinistra, sotto la sessione, la zona «Lezione»:
-   fascia (nome, con la chiave anche la classe e il segno di una chiave; giorno e orario), elenco delle sessioni, «Concludi attività», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
-   Nelle pagine senza la colonna della sessione «Concludi attività» sta nell'intestazione.
+   fascia (nome, con la chiave anche la classe e il segno di una chiave; giorno e orario), elenco delle sessioni, «Concludi lezione», l'avatar (in posa base, fermo; regolabile da «Personalizza») e l'avviso «+1 ora».
+   Nelle pagine senza la colonna della sessione «Concludi lezione» sta nell'intestazione.
    Va caricato dopo header.js e prima delle app. */
 (function () {
   const LL = window.LogicaLab;
@@ -21,9 +21,10 @@
     const a = LL.activity.current();
     if (!a) { if (concludi) concludi.remove(); concludi = null; return; }
     if (concludi || !nav) return;
-    concludi = Array.prototype.find.call(nav.children, b => b.textContent === 'Concludi attività') || null;
-    if (concludi) return;
-    concludi = btn('Concludi attività', 'btn btn--outline ll-settings-btn', () => LL.activityReport.open(LL.activity.currentId()));
+    /* Si riconosce dalla classe, non dalla scritta: nella barra è l'unico pulsante «outline». La scritta la decide la suite. */
+    concludi = Array.prototype.find.call(nav.children, b => b.classList.contains('btn--outline')) || null;
+    if (concludi) { concludi.textContent = 'Concludi lezione'; return; }
+    concludi = btn('Concludi lezione', 'btn btn--outline ll-settings-btn', () => LL.activityReport.open(LL.activity.currentId()));
     concludi.setAttribute('aria-haspopup', 'dialog');
     nav.insertBefore(concludi, nav.querySelector('#ll-open-settings'));
   }

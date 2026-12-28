@@ -1,4 +1,4 @@
-// Test del percorso dell'attività («Concludi attività»). Uso: node shared/js/activity-report.test.js
+// Test del percorso dell'attività («Concludi lezione»). Uso: node shared/js/activity-report.test.js
 'use strict';
 const fs = require('fs');
 const path = require('path');
