@@ -17,20 +17,22 @@
 
   /* Su questo computer c'è già un allenamento senza chiave: di chi è? */
   function chiediDiChi(q, chiave) {
-    const box = el('div', 'stack');
     const molti = q.pair;
-    box.appendChild(el('p', '', 'Su questo computer c\u2019è già un allenamento' + (q.name ? ' di ' + q.name : '') + ', iniziato alle ' + K.ora(q.startedAt) + '. ' +
-      (molti ? 'Se è vostro, continua' : 'Se è tuo, continua') + ' nella lezione con la chiave. Altrimenti si cancella da questo computer.'));
-    const row = el('div', 'row');
     const scegli = unisci => () => { d.close(); A.start(chiave, unisci); entrata(true); };
-    row.append(btn(molti ? 'Sì, è il nostro' : 'Sì, è il mio', 'btn btn--primary', scegli(true)), btn('No, cancellalo', 'btn', scegli(false)));
-    box.appendChild(row);
-    const d = UI.dialog(molti ? 'È vostro questo allenamento?' : 'È tuo questo allenamento?', box, { noBackdropClose: true });
+    const corpo = (molti ? 'Se è vostro, continua' : 'Se è tuo, continua') + ' nella lezione con la chiave. Altrimenti si cancella da questo computer.';
+    // niente `primo`: nessuna delle due risposte è già scelta, perché una cancella e l'altra unisce
+    const d = UI.dialog(molti ? 'È vostro questo allenamento?' : 'È tuo questo allenamento?', corpo, {
+      spiega: 'Su questo computer c\u2019è già un allenamento' + (q.name ? ' di ' + q.name : '') + ', iniziato alle ' + K.ora(q.startedAt) + '.',
+      pulsanti: [btn('No, cancellalo', 'btn', scegli(false)), btn(molti ? 'Sì, è il nostro' : 'Sì, è il mio', 'btn btn--primary', scegli(true))],
+      conferma: true, noBackdropClose: true
+    });
   }
 
-  /* Campo, pulsante e risposta. fatto(chiave, r) si chiama quando la chiave è accettata. */
+  /* Campo, pulsante e risposta. fatto(chiave, r) si chiama quando la chiave è accettata.
+     `invia` è legato al modulo con l'attributo form: funziona, anche con Invio, pure se sta in fondo al dialog [finestra]. */
   function modulo(id, aiuto, azione, fatto) {
     const f = el('form', 'stack');
+    f.id = id + '-modulo';
     f.noValidate = true;
     const campo = el('div', 'field');
     const lab = el('label', '', 'Chiave di lezione');
@@ -44,6 +46,7 @@
     campo.append(lab, inp, help);
     const ok = el('button', 'btn btn--primary', azione);
     ok.type = 'submit';
+    ok.setAttribute('form', f.id);
     const row = el('div', 'row');
     row.appendChild(ok);
     const esito = el('p', 'field__help');
@@ -56,7 +59,7 @@
       if (r.uguale) { esito.textContent = 'Sei già in questa lezione.'; return; }
       fatto(inp.value, r);
     });
-    return { form: f, input: inp, row: row };
+    return { form: f, input: inp, row: row, invia: ok };
   }
 
   /* ---------- Impostazioni ----------
@@ -85,23 +88,25 @@
   function rientro() {
     const a = A.list().filter(x => x.code && Date.now() < x.endsAt).sort((x, y) => y.seenAt - x.seenAt)[0];
     if (!a) { A.leave(); return; }
-    const box = el('div', 'stack');
-    box.appendChild(el('p', '', 'Su questo computer c\u2019è una lezione della classe ' + a.classe + ', iniziata alle ' + K.ora(a.startedAt) + '. Per rientrare e ritrovare le sessioni scrivi di nuovo la chiave.'));
     let deciso = false;
     const m = modulo('rientro-lezione', 'Senza chiave comincia un allenamento nuovo. Fino alle ' + K.ora(a.endsAt) + ' si può ancora rientrare con la chiave, da «Impostazioni».',
       'Rientra', (chiave, r) => { deciso = true; d.close(); entrata(r.activity.id !== a.id); });
-    m.row.appendChild(btn('Continua senza chiave', 'btn', () => { deciso = true; d.close(); A.leave(); }));
-    box.appendChild(m.form);
+    m.row.remove();
+    const senza = btn('Continua senza chiave', 'btn', () => { deciso = true; d.close(); A.leave(); });
     // senza una risposta non si va avanti: se la finestra viene chiusa, ricompare
-    const d = UI.dialog('Rientra nella lezione', box, { noBackdropClose: true, onClose: () => { if (!deciso) rientro(); } });
-    m.input.focus();
+    const d = UI.dialog('Rientra nella lezione', m.form, {
+      spiega: ['Su questo computer c\u2019è una lezione della classe ' + a.classe + ', iniziata alle ' + K.ora(a.startedAt) + '.',
+        'Per rientrare e ritrovare le sessioni scrivi di nuovo la chiave.'],
+      pulsanti: [senza, m.invia], primo: m.input, noBackdropClose: true, onClose: () => { if (!deciso) rientro(); }
+    });
   }
 
   function finita() {
-    const box = el('div', 'stack');
-    box.appendChild(el('p', '', 'La lezione di prima era scaduta: le sue sessioni sono state cancellate da questo computer. Puoi cominciare un nuovo allenamento.'));
-    const d = UI.dialog('Lezione finita', box);
-    box.appendChild(btn('Ho capito', 'btn btn--primary', () => d.close()));
+    const ok = btn('Ho capito', 'btn btn--primary', () => d.close());
+    const d = UI.dialog('Lezione finita', 'Puoi cominciare un nuovo allenamento.', {
+      spiega: 'La lezione di prima era scaduta: le sue sessioni sono state cancellate da questo computer.',
+      pulsanti: [ok], primo: ok, conferma: true
+    });
   }
 
   LL.lessonKeyUI = { ended() { segna(FINITA_KEY); location.reload(); } };

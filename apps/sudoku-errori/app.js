@@ -551,19 +551,15 @@
   /* Chiede conferma prima di mostrare la soluzione, per evitare clic involontari. */
   function askReveal() {
     if (finished) return;
-    const box = document.createElement('div');
-    box.className = 'stack';
-    box.innerHTML = '<p>Vuoi vedere la soluzione? Questo schema finisce qui: non conta come risolto e i tuoi tentativi non vengono mostrati. ' +
-                    'Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.</p>';
-    const row = document.createElement('div');
-    row.className = 'row';
     const yes = document.createElement('button');
     yes.type = 'button'; yes.className = 'btn'; yes.textContent = 'Sì, mostra la soluzione';
     const no = document.createElement('button');
     no.type = 'button'; no.className = 'btn btn--primary'; no.textContent = 'Continuo a provare';
-    row.append(no, yes);
-    box.appendChild(row);
-    const d = LogicaLab.ui.dialog('Mostra la soluzione', box);
+    const d = LogicaLab.ui.dialog('Mostra la soluzione', 'Vuoi vedere la soluzione?', {
+      spiega: 'Questo schema finisce qui: non conta come risolto e i tuoi tentativi non vengono mostrati. ' +
+              'Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.',
+      pulsanti: [yes, no], primo: no, conferma: true
+    });
     no.addEventListener('click', () => d.close());
     yes.addEventListener('click', () => { d.close(); reveal(); });
   }
@@ -594,9 +590,8 @@
   /* Regole generali del gioco (il pulsante nel pannello a sinistra) */
   function showGeneralRules() {
     const box = document.createElement('div');
+    box.className = 'rules-panel stack';
     box.innerHTML =
-      '<p>Questo Sudoku ha una griglia di 6 × 6 celle, divisa in 6 riquadri di 2 righe per 3 colonne (quelli con il bordo più spesso). ' +
-      'Ogni cella contiene un numero da 1 a 6:</p>' +
       '<ul>' +
         '<li>in ogni <strong>riga</strong> i numeri da 1 a 6 compaiono una volta sola;</li>' +
         '<li>in ogni <strong>colonna</strong> i numeri da 1 a 6 compaiono una volta sola;</li>' +
@@ -605,7 +600,10 @@
       '<p>In questo allenamento la griglia è già piena: tocca a te scoprire se qualche numero è fuori posto. ' +
       'Un numero cambiato fa ripetere un altro numero nella sua riga, colonna o riquadro; due numeri scambiati di posto, invece, ' +
       'possono lasciare a posto la riga e mettere in disordine le colonne (o il contrario).</p>';
-    LogicaLab.ui.dialog('Regole del Sudoku', box);
+    LogicaLab.ui.dialog('Regole del Sudoku', box, {
+      spiega: 'Questo Sudoku ha una griglia di 6 × 6 celle, divisa in 6 riquadri di 2 righe per 3 colonne (quelli con il bordo più spesso). ' +
+            'Ogni cella contiene un numero da 1 a 6:'
+    });
   }
 
   function onCell(key) {

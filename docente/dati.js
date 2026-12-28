@@ -59,10 +59,23 @@
   });
 
   $('cancella').addEventListener('click', () => {
-    if (!window.confirm('Cancellare tutti i dati delle prove di questo computer? Non si possono recuperare.')) return;
-    M.cancella();
-    $('esito').textContent = 'Dati cancellati.';
-    mostra();
+    const pulsante = (testo, classe, fai) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = classe; b.textContent = testo;
+      b.addEventListener('click', fai);
+      return b;
+    };
+    const annulla = pulsante('Annulla', 'btn', () => d.close());
+    const cancella = pulsante('Cancella tutto', 'btn btn--primary', () => {
+      d.close();
+      M.cancella();
+      $('esito').textContent = 'Dati cancellati.';
+      mostra();
+    });
+    const d = LogicaLab.ui.dialog('Cancellare tutti i dati delle prove di questo computer?', $('totale').textContent, {
+      spiega: 'Non si possono recuperare.',
+      pulsanti: [annulla, cancella], primo: annulla, conferma: true
+    });
   });
 
   window.addEventListener('storage', mostra);

@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.62.2',
+      versione: '1.62.3',
       data: '2026-12-28',
       novita: [
-        'Il pulsante per finire ora si chiama «Concludi lezione».'
+        'Le finestre sono più grandi e tutte uguali: a sinistra la spiegazione, a destra che cosa fare.',
+        'Il pulsante principale è sempre l\'ultimo a destra.'
       ],
       storia: [
+        { versione: '1.62.2', data: '2026-12-28', novita: [
+        'Il pulsante per finire ora si chiama «Concludi lezione».'
+      ] },
         { versione: '1.62.1', data: '2026-12-28', novita: [
         'Il titolo della lezione è lo stesso con e senza chiave: «Lezione di oggi», con il giorno.',
         'Con la chiave ci sono anche la classe e il disegno di una chiave.'
@@ -572,7 +576,7 @@ LogicaLab.version = (function () {
         wrap.appendChild(blocco((r.icon ? r.icon + ' ' : '') + r.title, app(r.id)));
       });
     }
-    LogicaLab.ui.dialog('Informazioni sulla versione', wrap);
+    LogicaLab.ui.dialog('Informazioni sulla versione', wrap, { spiega: testoBreve(appId) });
   }
 
   return { suite, app, testoBreve, dataLeggibile, open, DATI };

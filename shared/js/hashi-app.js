@@ -400,19 +400,15 @@ LogicaLab.hashiApp = (function () {
     /* Chiede conferma prima di mostrare la soluzione, per evitare clic involontari. */
     function askReveal() {
       if (finished) return;
-      const box = document.createElement('div');
-      box.className = 'stack';
-      box.innerHTML = '<p>Vuoi vedere la soluzione? Questo schema finisce qui: non conta come risolto e i tuoi tentativi non vengono mostrati. ' +
-                      'Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.</p>';
-      const row = document.createElement('div');
-      row.className = 'row';
       const yes = document.createElement('button');
       yes.type = 'button'; yes.className = 'btn'; yes.textContent = 'Sì, mostra la soluzione';
       const no = document.createElement('button');
       no.type = 'button'; no.className = 'btn btn--primary'; no.textContent = 'Continuo a provare';
-      row.append(no, yes);
-      box.appendChild(row);
-      const d = LogicaLab.ui.dialog('Mostra la soluzione', box);
+      const d = LogicaLab.ui.dialog('Mostra la soluzione', 'Vuoi vedere la soluzione?', {
+        spiega: 'Questo schema finisce qui: non conta come risolto e i tuoi tentativi non vengono mostrati. ' +
+                'Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.',
+        pulsanti: [yes, no], primo: no, conferma: true
+      });
       no.addEventListener('click', () => d.close());
       yes.addEventListener('click', () => { d.close(); reveal(); });
     }
@@ -445,8 +441,8 @@ LogicaLab.hashiApp = (function () {
     /* Regole generali del gioco (il pulsante nel pannello a sinistra) */
     function showGeneralRules() {
       const box = document.createElement('div');
+      box.className = 'rules-panel stack';
       box.innerHTML =
-        '<p>L\'Hashi (detto anche «Ponti») si gioca su una griglia con delle isole numerate. Le isole si collegano con dei ponti così:</p>' +
         '<ul>' +
           '<li>il <strong>numero</strong> di un\'isola dice quanti ponti partono da lei' + (MAXM === 1 ? '' : ' (un ponte doppio conta due)') + ';</li>' +
           '<li>i ponti sono linee <strong>dritte</strong>, in orizzontale o in verticale, e vanno da un\'isola alla prima isola che incontrano;</li>' +
@@ -458,7 +454,9 @@ LogicaLab.hashiApp = (function () {
         '</ul>' +
         '<p>In questo allenamento i ponti sono già disegnati: tocca a te scoprire se qualcosa viola una regola. ' +
         'Nei gradi di difficoltà più semplici le isole sono sempre tutte collegate; più avanti può capitare che formino gruppi separati.</p>';
-      LogicaLab.ui.dialog('Regole dell\'Hashi', box);
+      LogicaLab.ui.dialog('Regole dell\'Hashi', box, {
+        spiega: 'L\'Hashi (detto anche «Ponti») si gioca su una griglia con delle isole numerate. Le isole si collegano con dei ponti così:'
+      });
     }
 
     board.bind({

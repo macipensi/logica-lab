@@ -468,19 +468,15 @@
   /* Chiede conferma prima di mostrare la soluzione, per evitare clic involontari. */
   function askReveal() {
     if (finished || revealing) return;
-    const box = document.createElement('div');
-    box.className = 'stack';
-    box.innerHTML = '<p>Vuoi vedere la soluzione? Questo schema finisce qui: non conta come risolto e i tuoi tentativi non vengono mostrati. ' +
-                    'Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.</p>';
-    const row = document.createElement('div');
-    row.className = 'row';
     const yes = document.createElement('button');
     yes.type = 'button'; yes.className = 'btn'; yes.textContent = 'Sì, mostra la soluzione';
     const no = document.createElement('button');
     no.type = 'button'; no.className = 'btn btn--primary'; no.textContent = 'Continuo a provare';
-    row.append(no, yes);
-    box.appendChild(row);
-    const d = LogicaLab.ui.dialog('Mostra la soluzione', box);
+    const d = LogicaLab.ui.dialog('Mostra la soluzione', 'Vuoi vedere la soluzione?', {
+      spiega: 'Questo schema finisce qui: non conta come risolto e i tuoi tentativi non vengono mostrati. ' +
+              'Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.',
+      pulsanti: [yes, no], primo: no, conferma: true
+    });
     no.addEventListener('click', () => d.close());
     yes.addEventListener('click', () => { d.close(); reveal(); });
   }
@@ -503,8 +499,8 @@
   /* Regole generali del gioco (il pulsante nel pannello a sinistra) */
   function showGeneralRules() {
     const box = document.createElement('div');
+    box.className = 'rules-panel stack';
     box.innerHTML =
-      '<p>Lo Star Battle si gioca su una griglia divisa in regioni colorate. Bisogna mettere delle stelle così:</p>' +
       '<ul>' +
         '<li>in ogni <strong>riga</strong> c\'è esattamente una stella;</li>' +
         '<li>in ogni <strong>colonna</strong> c\'è esattamente una stella;</li>' +
@@ -516,7 +512,9 @@
       'Se in una riga, in una colonna o in una regione resta libera una sola cella, la stella va lì. ' +
       'Con il pulsante «Segno» puoi ricordarti le celle escluse.</p>' +
       '<p>In questo allenamento lo schema è quasi finito: mancano solo le ultime stelle e tocca a te trovarle.</p>';
-    LogicaLab.ui.dialog('Regole dello Star Battle', box);
+    LogicaLab.ui.dialog('Regole dello Star Battle', box, {
+      spiega: 'Lo Star Battle si gioca su una griglia divisa in regioni colorate. Bisogna mettere delle stelle così:'
+    });
   }
 
   function setMode(m) {
