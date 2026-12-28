@@ -3,8 +3,8 @@
    - Un riepilogo per prova, aggiornato mentre si lavora (così restano anche le prove lasciate a metà).
    - Niente nomi, testi scritti, avatar, identificativi di sessione o di lezione; nessun invio in rete.
      Ogni riga ha un numero casuale, solo per riconoscere i doppioni quando si uniscono più file.
-   - I dati sono quelli di una lezione: si cancellano quando inizia la successiva (con o senza chiave, o dopo
-     2 ore di silenzio), e comunque dopo 7 giorni.
+   - I dati sono quelli di una lezione: si cancellano con «Concludi e cancella» (activity-report.js) o, se la lezione
+     scade da sola, quando inizia la successiva (con o senza chiave, o dopo 2 ore di silenzio); comunque dopo 7 giorni.
    - Si consegnano con «Copia i dati» (consegna.js); il docente può anche leggerli da docente/dati.html.
    Va caricato nel <head>, dopo suite.js, così vede anche gli errori di avvio.
    Le app chiamano: prova, rifai, conto, fine, lascia, mossa, annulla, ricomincia, utile.

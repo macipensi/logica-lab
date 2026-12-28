@@ -115,6 +115,9 @@ M.prova('hashi-errori', schema, t2);
 assert.strictEqual(M.leggi().prove.length, 1);
 M.cancella();
 assert.strictEqual(M.leggi().prove.length, 0);
+/* «Concludi e cancella»: la prova rimasta sullo schermo non riscrive nulla prima del ricaricamento */
+M.mossa(); M.conto(t2); M.lascia(t2); M.fine(t2, true); M.salva();
+assert.strictEqual(M.leggi().prove.length, 0);
 
 /* Una lezione alla volta */
 let def = null;

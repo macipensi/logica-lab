@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.62.3',
+      versione: '1.62.4',
       data: '2026-12-28',
       novita: [
-        'Le finestre sono più grandi e tutte uguali: a sinistra la spiegazione, a destra che cosa fare.',
-        'Il pulsante principale è sempre l\'ultimo a destra.'
+        'Nella Home non c\'è più il riquadro con i dati dell\'ultima lezione: si copiano in «Concludi lezione».',
+        '«Concludi e cancella» cancella dal computer anche i dati delle prove.'
       ],
       storia: [
+        { versione: '1.62.3', data: '2026-12-28', novita: [
+        'Le finestre sono più grandi e tutte uguali: a sinistra la spiegazione, a destra che cosa fare.',
+        'Il pulsante principale è sempre l\'ultimo a destra.'
+      ] },
         { versione: '1.62.2', data: '2026-12-28', novita: [
         'Il pulsante per finire ora si chiama «Concludi lezione».'
       ] },

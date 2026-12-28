@@ -3,7 +3,7 @@
    - open(id): finestra in tre passi: 1. il percorso, sessione per sessione in ordine di tempo (niente punti né posizioni);
      2. salvare il resoconto: immagine PNG con il QR, oppure «Copia codice» (activity-code.js); 3. conferma e cancellazione.
    - Il pulsante «Concludi lezione» lo mette header.js, quando un'attività è aperta (o default-lesson-ui.js, se comincia dopo).
-   Va caricato dopo session-ui.js, certificate.js, vendor/qrcode.js e activity-code.js, prima di header.js. */
+   Va caricato dopo misure.js, session-ui.js, certificate.js, vendor/qrcode.js e activity-code.js, prima di header.js. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.activityReport = (function () {
@@ -225,13 +225,14 @@ LogicaLab.activityReport = (function () {
 
     function passo3(d) {
       return {
-        spiega: 'Concludendo la lezione si cancellano da questo computer le sue sessioni, le partite a metà e i progressi. Non si può tornare indietro.',
+        spiega: 'Concludendo la lezione si cancellano da questo computer le sue sessioni, le partite a metà, i progressi e i dati delle prove. Non si può tornare indietro.',
         corpo: pila(
           !stato.salvato && d.percorso.sessioni.length
             ? el('p', '', t('Non hai', 'Non avete') + ' ancora scaricato il resoconto né copiato il codice: dopo la cancellazione non si potranno più avere.') : null,
           el('p', 'ses-note', 'I file già scaricati non si cancellano: restano sul computer.')),
         pulsanti: [btn('Indietro', 'btn', () => vai(2)), btn('Concludi e cancella', 'btn btn--primary', () => {
           try { sessionStorage.setItem(FATTO_KEY, '1'); } catch (e) { /* ignora */ }
+          LogicaLab.misure.cancella();     // prima di remove(): le altre schede si ricaricano quando cambia la lezione
           A().remove(id);
           location.reload();               // subito: la pagina ha ancora in memoria la partita dell'attività
         })]

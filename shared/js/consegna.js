@@ -133,7 +133,6 @@ LogicaLab.consegna = (function () {
     return n;
   }
   const attuali = () => { LogicaLab.misure.salva(); return LogicaLab.misure.leggi(); };
-  function ciSonoDati() { return !vuoto(attuali()); }
 
   /* Pulsante, conferma e, se il browser non permette di copiare, il testo già selezionato. */
   function riquadro(classe) {
@@ -164,19 +163,5 @@ LogicaLab.consegna = (function () {
     return box;
   }
 
-  /* Nella Home: per riprovare, o se la lezione è finita da sola. */
-  function mountHome() {
-    const main = document.querySelector('main');
-    if (!main || !document.getElementById('gruppi') || !ciSonoDati()) return;
-    const card = el('section', 'card stack');
-    card.setAttribute('aria-labelledby', 'dati-lezione-h');
-    const h = el('h2', '', 'Dati dell\u2019ultima lezione');
-    h.id = 'dati-lezione-h';
-    card.append(h, el('p', 'ses-note', 'Servono a migliorare le app e non contengono nomi. Se il docente li chiede, copiali e incollali nel suo modulo.'), riquadro());
-    main.appendChild(card);
-  }
-
-  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', mountHome);
-
-  return { VERSIONE, testo, leggi, raccogli, riquadro, ciSonoDati, mountHome };
+  return { VERSIONE, testo, leggi, raccogli, riquadro };
 })();

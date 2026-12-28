@@ -186,9 +186,9 @@ Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per l
 
 L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`logicalab.misure.v1`), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
 
-- **Consegna:** «Copia i dati della lezione» in «Concludi lezione» e nella Home; il testo si incolla nel modulo del docente. Formato: `docs/formato-dati.md`.
+- **Consegna:** «Copia i dati della lezione» in «Concludi lezione»; il testo si incolla nel modulo del docente. Formato: `docs/formato-dati.md`.
 - **Lettura:** `docente/dati.html` unisce le risposte del modulo in un CSV (e scarica anche i dati del solo computer).
-- **Durata:** i dati sono di una lezione sola. Si cancellano quando inizia la successiva (con o senza chiave, o dopo 2 ore di silenzio) e comunque dopo 7 giorni.
+- **Durata:** i dati sono di una lezione sola. Si cancellano con «Concludi e cancella»; se la lezione scade da sola restano, leggibili da `docente/dati.html`, finché non inizia la successiva (con o senza chiave, o dopo 2 ore di silenzio) e comunque dopo 7 giorni.
 - **Test:** `node shared/js/misure.test.js` e `node shared/js/consegna.test.js`.
 
 | Dato | Come si conta |
