@@ -19,14 +19,14 @@ Tutti sotto `github.com/prof-pedrelli/`, clonati uno accanto all'altro.
 | `logica-lab` (pubblico) | questa suite | carica il `nucleo` |
 | `nucleo` (pubblico) | parti comuni, in `v1/` | unica origine delle parti comuni |
 | `labirinti` (pubblico) | suite dei labirinti | carica il `nucleo` |
-| `circuiti` (pubblico) | suite dei circuiti | carica dal `nucleo` solo la Home; il resto è copiato |
+| `circuiti` (pubblico) | suite dei circuiti | carica dal `nucleo` la Home, i temi e, nelle app 01 e 02, `levels`, `messages`, `tiles-core` e `session` |
 | `metaprogetto01` (privato) | documenti comuni e riassunti delle suite | niente codice delle app |
 
 ## Dipendenze
 - **Ciò che arriva su `main` di `nucleo` va subito online in tutte le suite.** Prima si prova in ognuna. Un cambiamento incompatibile va in `v2/`. [C: parti comuni solo nel nucleo]
 - La Home (`home.js`, `home.css`) è usata da tutte e tre le suite. `apps.js`: `gruppo`, `livello` (ordine), `breve`, `pubblicata`, `status`.
 - Ogni suite ha chiavi di salvataggio proprie (`suite.js` → `chiave`): non cambiarle.
-- `circuiti/shared/core/` (`levels`, `messages`, `tiles-core`, `session`) si aggiorna con `node tools/sync-core.js`. Al 27 dicembre le copie sono aggiornate e `--check` dà «Nucleo sincronizzato». Senza `--check` lo script scrive in `circuiti`: la copia va fatta dal progetto Circuiti. Riallineare solo su richiesta dell'utente. [C]
+- Dal 28 dicembre 2026 Circuiti non usa più copie del nucleo: una modifica a `levels`, `messages`, `tiles-core`, `session` o `temi-suite.css` arriva subito anche lì.
 - Formati letti anche fuori dalle app: chiave di lezione (`2B-K7M4P`, prima codice `LL1`), resoconto `LLR1`, dati `LLD1` (`docs/`). Ogni app nuova ha una sigla in `activity-code.js`. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
 - Le misure per prova esistono solo in Logica Lab.
 
