@@ -67,6 +67,16 @@
   const namesNow = () => LogicaLab.coords.names(styleNow(), puzzle.n);
   const cellEl = key => boardEl.querySelector('[data-key="' + key + '"]');
 
+  /* Il codice dello schema e il link ?schema=g3-4321 (shared/js/codice-schema.js) */
+  const Codice = LogicaLab.codiceSchema;
+  const codice = Codice.crea({
+    appId: APP_ID, livelli: LEVELS, levelEl: levelEl,
+    quantiCorretti: () => P_VALID[LogicaLab.settings.getLocal(APP_ID, 'correctFreq')] || P_VALID.media,
+    genera: (l, passo, seme, corretto) => Sudoku.generate(l.id, passo, seme, corretto),
+    puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
+    avvisa: t => setFeedback('info', t), occupato: () => revealing
+  });
+
   /* Imposta i nomi delle celle usati nei testi, secondo l'impostazione «Coordinate». */
   const textNames = () => LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n);
   function applyNames() { if (puzzle) Sudoku.setNames(textNames()); }
@@ -128,6 +138,7 @@
   }
 
   function render() {
+    Codice.mostra(puzzle);
     const digits = puzzle.board.map((_, i) => digitAt(i));
     cells = UI.render(boardEl, { geo: GEO, digits: digits, names: namesNow(), appId: APP_ID, tail: cellLabelTail });
     paintAll();
@@ -195,9 +206,6 @@
   }
 
   /* ---------- Progressione dentro il livello ---------- */
-
-  /* Il passo con cui nasce il prossimo schema (shared/js/ladder.js). */
-  const stepForNext = () => LogicaLab.ladder.passo(APP_ID, levelEl.value, levelOf(levelEl.value).steps);
 
   /* Si dice solo quando si sale: quando si scende, succede e basta. */
   const advanceLadder = () => lastMove === 'su' ? '<p>Il prossimo schema sarà un po\' più impegnativo.</p>' : '';
@@ -310,7 +318,7 @@
       c.querySelector('.dg').style.setProperty('--i', i);
       if (withSound && i % GEO.n === 0) tick(OPEN_BOARD_MS + i * OPEN_STEP_MS, i / GEO.n);
     });
-    openTimer = setTimeout(() => { endOpening(); clearFeedback(); },
+    openTimer = setTimeout(() => { endOpening(); clearFeedback(); codice.mostraAvviso(); },
                            OPEN_BOARD_MS + cells.length * OPEN_STEP_MS + OPEN_POP_MS);
   }
 
@@ -323,25 +331,18 @@
     wrong = Sudoku.wrongKeys(puzzle);
   }
 
-  function newPuzzle(byUser) {
+  /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
+  function newPuzzle(byUser, link) {
     endOpening();
-    const lvl = levelOf(levelEl.value);
     leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
-    const step = stepForNext();
-    const freq = LogicaLab.settings.getLocal(APP_ID, 'correctFreq');
-    const wantValid = Math.random() < (P_VALID[freq] || P_VALID.media);
-    let p = null;
-    for (let k = 0; k < 5 && !p; k++) {
-      try { p = Sudoku.generate(lvl.id, step, Math.floor(Math.random() * 2147483647), wantValid); }
-      catch (e) { /* un altro seme */ }
-    }
+    const p = codice.prossimo(link);
     if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
     prepare(p);
     marks = new Set();
     history = [];
     finished = false; fix = null;
     fixPane.hidden = true;
-    tally = LogicaLab.progress.newTally(lvl.name);
+    tally = LogicaLab.progress.newTally(levelOf(puzzle.level).name);
     recorded = false; helped = false;
     hintStep = 0; hintFor = null;
     elapsed = 0;
@@ -653,7 +654,7 @@
   }, 1000);
 
   updateProgress();
-  if (!restore()) newPuzzle();
+  codice.avvia();                  // la partita salvata, o lo schema del link
 
   /* «Rifai questa prova» (shared/js/replay.js): lo stesso schema, da capo. recorded = true: non conta di nuovo. */
   LogicaLab.replay.register(APP_ID, {

@@ -93,3 +93,6 @@ div.cell { cursor: default; }
 .progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
 /* Su telefono i margini laterali si riducono: le celle restano il più larghe possibile. */
 @media (max-width: 520px) { .container { padding-left: .5rem; padding-right: .5rem; } }
+
+/* Il codice dello schema (shared/js/codice-schema.js) */
+.codice-schema { margin: 0; text-align: center; font-size: .85rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }

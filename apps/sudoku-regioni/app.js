@@ -71,6 +71,15 @@
   const slotOf = piece => empties().find(s => slots[s] === piece);
   const isPlaced = piece => slotOf(piece) !== undefined;
 
+  /* Il codice dello schema e il link ?schema=g3-4321 (shared/js/codice-schema.js) */
+  const Codice = LogicaLab.codiceSchema;
+  const codice = Codice.crea({
+    appId: APP_ID, livelli: LEVELS, levelEl: levelEl,
+    genera: (l, passo, seme) => Regioni.generate(l.id, passo, seme),
+    puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
+    avvisa: t => setFeedback('info', t), occupato: () => revealing
+  });
+
   /* Imposta i nomi delle celle usati nei testi, secondo l'impostazione «Coordinate». */
   function applyNames() { if (puzzle) Regioni.setNames(LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), GEO.n)); }
 
@@ -246,6 +255,7 @@
   }
 
   function paint() {
+    Codice.mostra(puzzle);
     withFocus(() => { renderBoard(); renderDock(); });
     updateStatus();
   }
@@ -453,9 +463,6 @@
 
   /* ---------- Progressione dentro il livello ---------- */
 
-  /* Il passo con cui nasce il prossimo schema (shared/js/ladder.js). */
-  const stepForNext = () => LogicaLab.ladder.passo(APP_ID, levelEl.value, levelOf(levelEl.value).steps);
-
   /* Si dice solo quando si sale: quando si scende, succede e basta. */
   const advanceLadder = () => lastMove === 'su' ? '<p>Il prossimo schema sarà un po\' più impegnativo.</p>' : '';
 
@@ -621,27 +628,22 @@
     setInert(true);
     boardEl.classList.add('is-opening');
     setFeedback('info', 'Preparo il nuovo schema…');
-    openTimer = setTimeout(() => { endOpening(); clearFeedback(); }, OPEN_MS + 50);
+    openTimer = setTimeout(() => { endOpening(); clearFeedback(); codice.mostraAvviso(); }, OPEN_MS + 50);
   }
 
   /* ---------- Avvio di uno schema ---------- */
 
-  function newPuzzle(byUser) {
+  /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
+  function newPuzzle(byUser, link) {
     endOpening();
     endDrag();
-    const lvl = levelOf(levelEl.value);
     leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
-    const step = stepForNext();
-    let p = null;
-    for (let k = 0; k < 5 && !p; k++) {
-      try { p = Regioni.generate(lvl.id, step, Math.floor(Math.random() * 2147483647)); }
-      catch (e) { /* un altro seme */ }
-    }
+    const p = codice.prossimo(link);
     if (!p) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
     puzzle = p;
     applyNames();
     slots = {}; history = []; selected = null; wrongCells = []; hinted = null;
-    tally = LogicaLab.progress.newTally(lvl.name);
+    tally = LogicaLab.progress.newTally(levelOf(puzzle.level).name);
     finished = false; recorded = false; helped = false;
     hintStep = 0; hintFor = null;
     elapsed = 0;
@@ -786,7 +788,7 @@
   }, 1000);
 
   updateProgress();
-  if (!restore()) newPuzzle();
+  codice.avvia();                  // la partita salvata, o lo schema del link
 
   /* «Rifai questa prova» (shared/js/replay.js): lo stesso schema, da capo. recorded = true: non conta di nuovo. */
   LogicaLab.replay.register(APP_ID, {

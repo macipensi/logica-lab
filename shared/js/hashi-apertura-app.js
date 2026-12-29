@@ -42,6 +42,15 @@ LogicaLab.hashiAperturaApp = (function () {
     let lastMove = null;
 
     const levelOf = id => LEVELS.find(l => l.id === id) || LEVELS[0];
+    /* Il codice dello schema e il link ?schema=g3-4321 (shared/js/codice-schema.js) */
+    const Codice = LogicaLab.codiceSchema;
+    const codice = Codice.crea({
+      appId: APP_ID, livelli: LEVELS, levelEl: levelEl,
+      genera: (l, passo, seme) => Hashi.generate(l.id, passo, seme),
+      puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
+      avvisa: t => setFeedback('info', t), occupato: () => board.isRevealing()
+    });
+
     const styleNow = () => LogicaLab.coords.styleOf(APP_ID);
     const pos = i => LogicaLab.coords.names(styleNow(), puzzle.n).cellText(puzzle.islands[i].r, puzzle.islands[i].c);
     function applyNames() { if (puzzle) Hashi.setNames(LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n)); }
@@ -85,6 +94,7 @@ LogicaLab.hashiAperturaApp = (function () {
     function addClass(key, cls) { const g = boardNode(key); if (g) g.classList.add(cls); }
 
     function render() {
+      Codice.mostra(puzzle);
       const focused = boardEl.contains(document.activeElement) ? document.activeElement.getAttribute('data-key') : null;
       board.render({ n: puzzle.n, islands: puzzle.islands,
                      bridges: puzzle.edges.map((e, k) => ({ a: e.a, b: e.b, m: drawn[k] })) }, styleNow(), labels);
@@ -165,9 +175,6 @@ LogicaLab.hashiAperturaApp = (function () {
 
     /* ---------- Progressione dentro il livello ---------- */
 
-    /* Il passo con cui nasce il prossimo schema (shared/js/ladder.js). */
-  const stepForNext = () => LogicaLab.ladder.passo(APP_ID, levelEl.value, levelOf(levelEl.value).steps);
-
   /* Si dice solo quando si sale: quando si scende, succede e basta. */
   const advanceLadder = () => lastMove === 'su' ? '<p>Il prossimo schema sarà un po\' più impegnativo.</p>' : '';
 
@@ -218,27 +225,23 @@ LogicaLab.hashiAperturaApp = (function () {
 
     /* ---------- Azioni ---------- */
 
-    function newPuzzle(byUser) {
+    /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
+    function newPuzzle(byUser, link) {
       board.endOpening();
-      const lvl = levelOf(levelEl.value);
       leaveProof();
-      const step = stepForNext();
-      puzzle = null;
-      for (let k = 0; k < 3 && !puzzle; k++) {
-        try { puzzle = Hashi.generate(lvl.id, step, Math.floor(Math.random() * 2147483647)); }
-        catch (e) { /* un altro seme */ }
-      }
+      puzzle = codice.prossimo(link);
       if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
       applyNames();
       drawn = puzzle.edges.map(() => 0);
       history = []; selected = null; finished = false; recorded = false; helped = false;
-      tally = LogicaLab.progress.newTally(lvl.name);
+      tally = LogicaLab.progress.newTally(levelOf(puzzle.level).name);
       hintStep = 0; hintFor = null;
       clearFeedback();
       render();
       LogicaLab.misure.prova(APP_ID, puzzle, tally);
       saveState();
-      board.playOpening(0, !!byUser, () => setFeedback('info', 'Preparo il nuovo schema…'), clearFeedback);
+      board.playOpening(0, !!byUser, () => setFeedback('info', 'Preparo il nuovo schema…'),
+        () => { clearFeedback(); codice.mostraAvviso(); });
     }
 
     function restore() {
@@ -393,7 +396,7 @@ LogicaLab.hashiAperturaApp = (function () {
     });
 
     updateProgress();
-    if (!restore()) newPuzzle();
+    codice.avvia();                  // la partita salvata, o lo schema del link
   }
 
   return { start: start };

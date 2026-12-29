@@ -112,16 +112,14 @@
     });
   }
 
-  /* Il codice dello schema (shared/js/codice-schema.js) */
+  /* Il codice dello schema e il link ?schema=g3-4321 (shared/js/codice-schema.js) */
   const Codice = LogicaLab.codiceSchema;
-  const LEGGENDA = 'maestro';
-  let inAttesa = null;        // link di una Leggenda aperto prima che il patto fosse completo
-  let avviso = null;          // messaggio sul link, da mostrare dopo l'effetto di apertura
-  function mostraAvviso() {
-    if (!avviso || revealing) return;
-    setFeedback('info', avviso);
-    avviso = null;
-  }
+  const codice = Codice.crea({
+    appId: APP_ID, livelli: LEVELS, levelEl: levelEl, vecchiLink: true,
+    genera: (l, passo, seme, corretto, numero) => Object.assign(StarBattle.generate(l.sizes[passo], l.k, numero), { level: l.id, step: passo }),
+    puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
+    avvisa: t => setFeedback('info', t), occupato: () => revealing
+  });
 
   /* ---------- Coordinate (shared/js/coords.js) ---------- */
 
@@ -387,7 +385,7 @@
     boardEl.classList.add('is-opening');
     setFeedback('info', 'Preparo il nuovo schema…');
     stars.forEach((s, i) => { if (withSound) tick(OPEN_BOARD_MS + i * OPEN_STEP_MS, i); });
-    openTimer = setTimeout(() => { endOpening(); clearFeedback(); mostraAvviso(); },
+    openTimer = setTimeout(() => { endOpening(); clearFeedback(); codice.mostraAvviso(); },
                            OPEN_BOARD_MS + stars.length * OPEN_STEP_MS + OPEN_POP_MS);
   }
 
@@ -396,18 +394,10 @@
   /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
   function newPuzzle(byUser, link) {
     endOpening();
-    if (link && link.livello) levelEl.value = link.livello;
-    const level = levelOf(levelEl.value);
     leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
-    if (!link && inAttesa && level.id === LEGGENDA && Codice.pattoAperto(APP_ID)) { link = inAttesa; inAttesa = null; }
-    else if (!link && !inAttesa) Codice.togliDaIndirizzo();
-    const step = link ? link.passo : LogicaLab.ladder.passo(APP_ID, level.id, level.sizes.length);
-    const n = level.sizes[step];
-    const numero = link ? link.numero : Codice.numeroCasuale(step);
-    puzzle = StarBattle.generate(n, level.k, numero);
-    puzzle.codice = link && !link.livello && numero >= Codice.PER_MISURA ? String(numero) : Codice.scrivi(LEVELS, level.id, numero);
-    puzzle.level = level.id;
-    puzzle.step = step;
+    puzzle = codice.prossimo(link);
+    const level = levelOf(puzzle.level);
+    const n = puzzle.n;
     applyNames();
     marks = new Array(n * n).fill(0);
     history = [];
@@ -603,20 +593,5 @@
   setMode('star');
   updateProgress();
 
-  // ?schema=g3-4321 nell'indirizzo: tutta la classe gioca lo stesso schema (shared/js/codice-schema.js)
-  const link = Codice.daIndirizzo(LEVELS);
-  const restored = restore();
-  const giaAperto = l => restored && (l.livello ? puzzle.codice === l.codice : puzzle.seed === l.numero);
-  if (!link || link.errato || giaAperto(link)) {
-    if (link && link.errato) avviso = Codice.AVVISI.errato();
-    if (!restored) newPuzzle(false);
-  } else if (link.livello === LEGGENDA && !Codice.pattoAperto(APP_ID)) {
-    inAttesa = link;                     // la Leggenda resta chiusa: si dice che cosa manca
-    avviso = Codice.AVVISI.patto(link.codice);
-    if (!restored) newPuzzle(false);
-    Codice.mostraPatto();
-  } else {
-    newPuzzle(false, link);
-  }
-  mostraAvviso();
+  codice.avvia();                  // la partita salvata, o lo schema del link
 })();
