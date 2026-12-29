@@ -24,6 +24,7 @@ logica-lab/
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
 │       ├── home.test.js        «Nuova» e date di pubblicazione: `node shared/js/home.test.js`
 │       ├── *.test.js di file del nucleo: levels, session, session-sound, session-text, tema (settings.js), tiles, time-bar (serve `nucleo` clonato accanto)
+│       ├── codice-schema.js    codice degli schemi con il grado, `?schema=g3-4321` (test: `node shared/js/codice-schema.test.js`)
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
@@ -170,6 +171,18 @@ Se aggiungi o cambi un colore dei temi, lancia `node shared/css/contrasto.test.j
 
 Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per la tastiera, lettera delle regioni più leggibile. Lo stesso sistema è usato in EduFin (repo `edufin`): quando cambi un temi.css, tienili allineati.
 
+## Codice degli schemi (suite 1.65.0, `shared/js/codice-schema.js`)
+
+Nelle due app Star Battle ogni schema ha un codice, scritto sotto lo schema: `g3-4321`, cioè grado (`g1` Passeggiata … `g4` Leggenda) e numero. Il link `…/apps/star-battle-errori/?schema=g3-4321` dà a tutti lo stesso schema, qualunque siano impostazioni e passo.
+
+- **Misura:** sta nel numero. Fino a 99999 è la prima del grado, da 100000 la seconda, da 200000 la terza (`sizes` in `app.js`).
+- **App:** lo stesso codice dà schemi diversi nelle due app.
+- **«Trova gli errori»:** anche «già corretto» dipende dal numero (circa 1 su 4). L'impostazione «quanto spesso» decide solo quale numero cercare quando non c'è un link.
+- **Leggenda:** il link non salta il patto. Si vede che cosa manca; a patto completo, scegliendo Leggenda nella stessa pagina parte lo schema del link.
+- **Vecchi link** (`?schema=1234`): prima misura e grado della partita salvata, altrimenti Passeggiata. Per la classe conviene il codice con il grado.
+- Cambiando schema o grado il codice esce dall'indirizzo. Un codice errato è segnalato e non blocca l'app.
+- **Non cambiare i generatori** (né `P_CORRETTO`, `sizes`, `errors`, `k`): i codici già dati darebbero altri schemi. `codice-schema.test.js` lo controlla.
+
 ## Misure per migliorare le app (`misure.js` e `consegna.js`, nel nucleo)
 
 L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`palestra.misure.v1`, comune alle suite che usano la lezione comune), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
@@ -181,7 +194,7 @@ L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage
 
 | Dato | Come si conta |
 |---|---|
-| codice schema | grado, passo e seme (`-ok` = schema senza errori); Star Battle: `SB…`, e in «trova gli errori» lo schema intero |
+| codice schema | grado, passo e seme (`-ok` = schema senza errori); Star Battle: il codice a schermo, `g3-4321` (fino alla suite 1.64.0 `SB…`) |
 | esito | risolta, soluzione, lasciata (cambiata con «Cambia schema» o cambiando grado), non conclusa |
 | tempo | secondi a pagina visibile, fermo dopo 2 minuti senza gesti |
 | mosse | ogni cambiamento sullo schema (non Annulla, Ricomincia, risposte) |

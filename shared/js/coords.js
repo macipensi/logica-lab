@@ -144,9 +144,10 @@
   const textStyleOf = (style) => (normStyle(style) === 'none' ? 'foglio' : normStyle(style));
 
   /* Il testo indica un punto? Una cella («B3»), una riga («riga 3») o una colonna («colonna B»).
-     Le lettere a, e, i in minuscolo dopo «colonna» sono parole italiane («in ogni colonna i numeri…»). */
+     Le lettere a, e, i in minuscolo dopo «colonna» sono parole italiane («in ogni colonna i numeri…»);
+     «g4-77» è il codice di uno schema (codice-schema.js), non una cella. */
   function pointsAt(text) {
-    return /\b[A-Ia-i][1-9]\b|\briga [1-9]\b|\bcolonna [A-Ibcdfgh](?![\wàèéìòù])/.test(String(text));
+    return /\b[A-Ia-i][1-9]\b(?!-\d)|\briga [1-9]\b|\bcolonna [A-Ibcdfgh](?![\wàèéìòù])/.test(String(text));
   }
 
   /* «Cella riga 3, colonna 2» → «Cella B3», per le etichette dei lettori di schermo mentre le lettere si vedono. */

@@ -14,14 +14,18 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.64.0',
+      versione: '1.65.0',
       data: '2026-12-29',
       novita: [
+        'Nei due Star Battle ogni schema ha un codice, scritto sotto: con lo stesso codice tutta la classe ha lo stesso schema.',
+        'Se il codice è di una Leggenda ancora chiusa, vedi che cosa manca per aprirla.'
+      ],
+      storia: [
+        { versione: '1.64.0', data: '2026-12-29', novita: [
         'La lezione è pronta a valere per tutte le suite della Palestra di logica: per ora la usa Logica Lab.',
         'Il numero degli allenamenti riparte da 1 a ogni lezione.',
         '«Concludi e cancella» toglie anche le partite iniziate prima di scrivere la chiave.'
-      ],
-      storia: [
+      ] },
         { versione: '1.63.0', data: '2026-12-29', novita: [
         '«Concludi lezione» ora ha quattro passi: il percorso, i dati per migliorare le app, il resoconto di lezione e la conferma.',
         'Il percorso è in tabella e da lì apri il resoconto di ogni sessione.',
@@ -383,12 +387,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-errori': {
-        versione: '1.13.1',
-        data: '2026-12-26',
+        versione: '1.14.0',
+        data: '2026-12-29',
         novita: [
-          'Miglioramenti interni: nell\'uso non cambia niente.'
+          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ],
         storia: [
+          { versione: '1.13.1', data: '2026-12-26', novita: [
+          'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
           { versione: '1.13.0', data: '2026-12-26', novita: [
           'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ] },
@@ -488,12 +495,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.13.1',
-        data: '2026-12-26',
+        versione: '1.14.0',
+        data: '2026-12-29',
         novita: [
-          'Miglioramenti interni: nell\'uso non cambia niente.'
+          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ],
         storia: [
+          { versione: '1.13.1', data: '2026-12-26', novita: [
+          'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
           { versione: '1.13.0', data: '2026-12-26', novita: [
           'Lo schema è centrato e più grande; si stringe un poco solo quando servono le coordinate.'
         ] },

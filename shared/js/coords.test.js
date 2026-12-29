@@ -63,7 +63,7 @@ if (fails) { console.log(`\n${fails} controlli falliti`); process.exit(1); }
 {
   const assert = require('assert');
   ['nella cella B3', 'il 4 in H1', 'la riga 3', 'la colonna C', 'vicino a b2'].forEach(t => assert(C.pointsAt(t), t));
-  ['in ogni riga e in ogni colonna i numeri', 'riga, colonna e riquadro', 'guarda in alto a sinistra', 'la regione B', 'il pezzo C']
+  ['in ogni riga e in ogni colonna i numeri', 'riga, colonna e riquadro', 'guarda in alto a sinistra', 'la regione B', 'il pezzo C', 'lo schema g4-77 è una Leggenda']
     .forEach(t => assert(!C.pointsAt(t), t));
   assert.strictEqual(C.shortLabel('Riga 3, colonna 2, regione A, vuota'), 'Cella B3, regione A, vuota');
   assert.strictEqual(C.shortLabel('Isola in riga 1, colonna 8, numero 4'), 'Isola in H1, numero 4');

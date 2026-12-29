@@ -9,7 +9,9 @@ window.StarBattle = (function () {
   let NAMES = null;
   function setNames(nm) { NAMES = nm; }
   function N(n) { return NAMES || LogicaLab.coords.names('none', n); }
-  function rnd(n) { return Math.floor(Math.random() * n); }
+  /* Tutti i numeri a caso vengono da qui: generate() lo fa ripartire dal seme dello schema (shared/js/codice-schema.js). */
+  let rng = Math.random;
+  function rnd(n) { return Math.floor(rng() * n); }
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) {
       const j = rnd(i + 1);
@@ -103,8 +105,8 @@ window.StarBattle = (function () {
   /* Sposta la stella della riga r (a volte creando un errore di "contatto"). */
   function moveStar(n, cols, out, r) {
     let target;
-    if (Math.random() < 0.4) {
-      const r2 = r === 0 ? 1 : (r === n - 1 ? n - 2 : (Math.random() < 0.5 ? r - 1 : r + 1));
+    if (rng() < 0.4) {
+      const r2 = r === 0 ? 1 : (r === n - 1 ? n - 2 : (rng() < 0.5 ? r - 1 : r + 1));
       const options = [-1, 0, 1].map(d => cols[r2] + d).filter(c => c >= 0 && c < n && c !== cols[r]);
       target = options[rnd(options.length)];
     } else {
@@ -125,17 +127,26 @@ window.StarBattle = (function () {
     }
   }
 
-  /* Crea un puzzle; con probabilità pValid lo schema è corretto, altrimenti ha `errors` stelle fuori posto. */
-  function generate(n, pValid, errors) {
+  /* Quanti numeri danno uno schema già corretto. Fa parte del codice: non dipende dalle impostazioni e non va cambiato. */
+  const P_CORRETTO = 0.25;
+  function semina(n, errors, seed) {
+    return LogicaLab.codiceSchema.mulberry32(((seed * 2654435761) ^ (n * 7919) ^ (errors * 104729)) >>> 0);
+  }
+  /* Con questo numero lo schema nasce corretto? Lo decide il primo numero a caso, quindi si sa senza crearlo. */
+  function nasceCorretto(n, errors, seed) { return semina(n, errors, seed)() < P_CORRETTO; }
+
+  /* Crea il puzzle di quel numero: corretto oppure con `errors` stelle fuori posto, sempre lo stesso per tutti. */
+  function generate(n, errors, seed) {
+    rng = semina(n, errors, seed);
+    const makeValid = rng() < P_CORRETTO;
     const solution = genSolution(n);
     const regions = genRegions(n, solution);
-    const makeValid = Math.random() < (pValid == null ? 0.25 : pValid);
-    const cols = makeValid ? solution : breakSolution(n, solution, regions, errors || 1);
+    const cols = makeValid ? solution : breakSolution(n, solution, regions, errors);
     const stars = cols.map((c, r) => [r, c]);
-    const puzzle = { n, regions, stars };
+    const puzzle = { n, seed, regions, stars };
     puzzle.valid = evaluate(puzzle).valid;
     return puzzle;
   }
 
-  return { generate, evaluate, regionName, setNames };
+  return { generate, nasceCorretto, evaluate, regionName, setNames };
 })();
