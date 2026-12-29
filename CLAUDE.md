@@ -1,6 +1,6 @@
 # CLAUDE.md – Logica Lab
 
-Aggiornato il 29 dicembre 2026 (suite 1.63.0). Qui c'è solo ciò che non si ricava da `README.md`, `docs/` e dal README del repo `nucleo`: **leggili prima**.
+Aggiornato il 29 dicembre 2026 (suite 1.64.0). Qui c'è solo ciò che non si ricava da `README.md`, `docs/` e dal README del repo `nucleo`: **leggili prima**.
 Lingua: con l'utente e nei testi delle app, italiano.
 
 Legenda: **[C]** confermato dall'utente · **[P]** proposta o scelta di Claude · **[?]** non sicuro o non verificato.
@@ -27,8 +27,8 @@ Tutti sotto `github.com/prof-pedrelli/`, clonati uno accanto all'altro.
 - La Home (`home.js`, `home.css`) è usata da tutte e tre le suite. `apps.js`: `gruppo`, `livello` (ordine), `breve`, `pubblicata`, `status`.
 - Ogni suite ha chiavi di salvataggio proprie (`suite.js` → `chiave`): non cambiarle.
 - Dal 28 dicembre 2026 Circuiti non usa più copie del nucleo: una modifica a `levels`, `messages`, `tiles-core`, `session` o `temi-suite.css` arriva subito anche lì.
-- Formati letti anche fuori dalle app: chiave di lezione (`2B-K7M4P`, prima codice `LL1`), resoconto `LLR1`, dati `LLD1` (`docs/`). Ogni app nuova ha una sigla in `activity-code.js`. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
-- Le misure per prova esistono solo in Logica Lab.
+- Formati letti anche fuori dalle app: chiave di lezione (`2B-K7M4P`, prima codice `LL1`), resoconto `LLR1`, dati `LLD2` e, fino alla 1.63.0, `LLD1` (`docs/` del nucleo). Ogni app nuova ha una sigla in `suite-elenco.js`, nel nucleo, prima di essere pubblicata. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
+- Lezione, avatar, resoconto di lezione e misure sono nel nucleo (README, «Lezione comune»), sotto `palestra.`: una sola lezione per tutte le suite che la usano. [C]
 
 ## Preferenze dell'utente [C]
 - **Non agire senza permesso:** dire che cosa si intende fare e attendere conferma.
@@ -105,4 +105,3 @@ Nessuno è stato fissato: chiedere all'utente.
 - Nuova app Sudoku per riempire zone vuote (riga, colonna, altre forme): idea dell'utente, forme da decidere.
 - Soglie di «chiarezza», «adeguatezza» e «correttezza» dopo le prime raccolte.
 - «Livello» e competenze; che cosa proporre a una coppia.
-- Lezione e avatar nel nucleo, se la prova in classe convince. [P]

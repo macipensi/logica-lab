@@ -11,7 +11,7 @@ const base = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v
 const themes = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'themes.css'), 'utf8');
 const suite = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'temi-suite.css'), 'utf8');
 
-const avatar = fs.readFileSync(path.join(__dirname, 'avatar.css'), 'utf8');
+const avatar = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'css', 'avatar.css'), 'utf8');
 
 /* ---------- lettura dei token ---------- */
 function tokensOf(block) {

@@ -12,24 +12,13 @@ logica-lab/
 ├── netlify.toml                publish = "."  (nessun build)
 ├── .nojekyll                   file vuoto: GitHub Pages pubblica la cartella così com'è, senza Jekyll
 ├── shared/                     pezzi comuni alle app di questa suite; quelli comuni a tutte le suite stanno nel repo nucleo (v1/)
-│   ├── avatar/                 immagini degli avatar (PNG)
-│   ├── vendor/                 libreria esterna per i QR, con la sua licenza
 │   ├── loghi/                  loghi provvisori della suite, delle famiglie e delle app (SVG): per cambiarne uno basta sostituire il suo file
 │   ├── css/hashi.css           stili comuni delle app Hashi (schema in SVG, isole, ponti)
-│   ├── css/avatar.css          avatar nella scheda della sessione
-│   ├── css/concludi.css        dialog [finestra] «Concludi la lezione»
 │   ├── css/sudoku.css          stili comuni delle app Sudoku (griglia, riquadri, segni, aiuto colori, tastierino)
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
 │   └── js/
-│       ├── consegna.js         testo da copiare a fine lezione e sua lettura (test: `node shared/js/consegna.test.js`)
-│       ├── activity.js         la lezione (per il nucleo un'«attività»), con o senza chiave: apertura, chiusura, rientro, scadenza (test: `node shared/js/activity.test.js`)
-│       ├── activity-code.js    codice del resoconto `LLR1`, quello nel QR (test: `node shared/js/activity-code.test.js`)
-│       ├── activity-report.js  finestra «Concludi lezione» (test: `node shared/js/activity-report.test.js`)
-│       ├── lesson-key.js       chiave di lezione `2B-K7M4P` (test: `node shared/js/lesson-key.test.js`)
-│       ├── lesson-key-ui.js    chiave in «Impostazioni», rientro dopo una chiusura, «È tuo questo allenamento?» (test: `node shared/js/lesson-key-ui.test.js`)
 │       ├── ladder.js           passo dentro il grado di difficoltà, che si regola da solo (test: `node shared/js/ladder.test.js`)
 │       ├── replay.js           «Rifai questa prova»
-│       ├── misure.js           riepilogo per prova, solo sul dispositivo (test: `node shared/js/misure.test.js`)
 │       ├── apps.js             registro dei gruppi e delle app (una voce per app)
 │       ├── suite.js            identità della suite, letta dal nucleo: va caricato per primo; `chiave` non va cambiata
 │       ├── version.js          versioni della suite e delle app + scheda «Informazioni sulla versione» (test: `node shared/js/version.test.js`)
@@ -43,10 +32,8 @@ logica-lab/
 │       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
 │       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
 │       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, anche non interattiva, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
-│       ├── sudoku-regioni.js   motore del «Puzzle delle regioni» (disposizioni valide dei pezzi, scelta degli indizi, controllo, aiuti); funziona anche in Node
-│       ├── default-lesson.js   durata, proroga e avatar della lezione; senza chiave la fa partire con la prima sessione (test: `node shared/js/default-lesson.test.js`)
-│       ├── default-lesson-ui.js  «Concludi lezione», spazio «Lezione» con l'avatar sotto la scheda della sessione, avviso «+1 ora» e scheda «Avatar» di «Personalizza»
-│       └── avatar.js           scelta dell'avatar nella scheda «Nuova sessione» (si aggancia alla scheda del nucleo; immagini in shared/avatar/)
+│       ├── sigle.test.js      ogni app pubblicata ha la sua sigla nel nucleo (`suite-elenco.js`): `node shared/js/sigle.test.js`
+│       └── sudoku-regioni.js   motore del «Puzzle delle regioni» (disposizioni valide dei pezzi, scelta degli indizi, controllo, aiuti); funziona anche in Node
 ├── docente/                    pagine per l’insegnante, non collegate alla Home: chiave di lezione (index.html) e dati delle prove (dati.html)
 └── apps/
     ├── star-battle-errori/     una cartella per app
@@ -122,7 +109,7 @@ Con 3 prove sicure di fila si sale di un passo; con 4 punti di fatica si scende.
 
 ## Parti comuni: il nucleo
 
-Testata, sessioni, Resoconto, «Personalizza», «Come si usa», impostazioni, temi e caratteri stanno nel repo [`nucleo`](https://github.com/prof-pedrelli/nucleo)
+Testata, sessioni, lezione (chiave, avatar, «Concludi lezione», dati delle prove), Resoconto, «Personalizza», «Come si usa», impostazioni, temi e caratteri stanno nel repo [`nucleo`](https://github.com/prof-pedrelli/nucleo)
 e le pagine li caricano da `https://prof-pedrelli.github.io/nucleo/v1/`. **Si modificano solo là**, anche dove questo file dice ancora `shared/js/…` o `shared/css/…`.
 L'identità della suite è in `shared/js/suite.js`. Per i test va clonato `nucleo` nella cartella accanto.
 
@@ -183,14 +170,14 @@ Se aggiungi o cambi un colore dei temi, lancia `node shared/css/contrasto.test.j
 
 Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per la tastiera, lettera delle regioni più leggibile. Lo stesso sistema è usato in EduFin (repo `edufin`): quando cambi un temi.css, tienili allineati.
 
-## Misure per migliorare le app (`shared/js/misure.js`, consegna in `consegna.js`)
+## Misure per migliorare le app (`misure.js` e `consegna.js`, nel nucleo)
 
-L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`logicalab.misure.v1`), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
+L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`palestra.misure.v1`, comune alle suite che usano la lezione comune), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
 
-- **Consegna:** «Copia i dati della lezione» nel passo 2 di «Concludi lezione»; il testo si incolla nel modulo del docente. Formato: `docs/formato-dati.md`.
-- **Lettura:** `docente/dati.html` unisce le risposte del modulo in un CSV (e scarica anche i dati del solo computer).
+- **Consegna:** «Copia i dati della lezione» nel passo 2 di «Concludi lezione»; il testo si incolla nel modulo del docente. Formato `LLD2`: [`docs/formato-dati.md`](https://github.com/prof-pedrelli/nucleo/blob/main/docs/formato-dati.md) nel nucleo.
+- **Lettura:** `docente/dati.html` unisce le risposte del modulo in un CSV (e scarica anche i dati del solo computer), di tutte le suite; legge `LLD1` e `LLD2`.
 - **Durata:** i dati sono di una lezione sola. Si cancellano con «Concludi e cancella»; se la lezione scade da sola restano, leggibili da `docente/dati.html`, finché non inizia la successiva (con o senza chiave, o dopo 2 ore di silenzio) e comunque dopo 7 giorni.
-- **Test:** `node shared/js/misure.test.js` e `node shared/js/consegna.test.js`.
+- **Test:** nel nucleo, `test/misure.test.js` e `test/consegna.test.js`.
 
 | Dato | Come si conta |
 |---|---|
@@ -205,7 +192,7 @@ L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage
 | aperture | «Come si usa» (solo volute) e, a parte, «Regole del…» |
 | errori tecnici | tipo, file e riga, senza messaggio |
 
-«Rifai questa prova» è un tentativo a sé (`rifacimento`). Una prova continuata in un altro giorno o in un’altra lezione ha il segno `ripresa`. Ogni riga ha anche passo, dimensione dello schema e un numero casuale per scartare i doppioni. In una nuova app: caricare `misure.js` nel `<head>` e chiamare `prova` (e `rifai`, se sa rifare una prova), `conto`, `fine`, `lascia`, `mossa`, `annulla`, `ricomincia` (e `utile` per i gesti che scelgono senza muovere), come in `star-battle-errori/app.js`. Le aperture di «Come si usa» si contano osservando `.ll-rules-btn`, creato da `layout.js` nel nucleo: se cambia là, va cambiato qui.
+«Rifai questa prova» è un tentativo a sé (`rifacimento`). Una prova continuata in un altro giorno o in un’altra lezione ha il segno `ripresa`. Ogni riga ha anche passo, dimensione dello schema e un numero casuale per scartare i doppioni. In una nuova app: caricare `misure.js` nel `<head>` e chiamare `prova` (e `rifai`, se sa rifare una prova), `conto`, `fine`, `lascia`, `mossa`, `annulla`, `ricomincia` (e `utile` per i gesti che scelgono senza muovere), come in `star-battle-errori/app.js`. Le aperture di «Come si usa» si contano osservando `.ll-rules-btn`, creato da `layout.js`: sono tutti e due nel nucleo.
 
 ## Versioni e scheda «Informazioni sulla versione»
 
@@ -256,29 +243,16 @@ Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.
 
 ## Lezione
 
-**Chiave di lezione** (suite 1.62.0, `lesson-key.js`, test: `node shared/js/lesson-key.test.js`): `2B-K7M4P` = classe, minuto di creazione (4 caratteri) e un carattere di controllo. Sostituisce il codice `LL1-…`, che non vale più. `check()` la accetta per 1 ora dalla creazione, secondo l'orologio del computer, con 5 minuti di tolleranza se è indietro: è il tempo per entrare, non la durata della lezione. Trattino, spazi e minuscole non contano. Il controllo scopre ogni carattere sbagliato e ogni scambio di vicini; non è una firma. La crea la pagina `docente/`, che non salva nulla; gli studenti la scrivono in Impostazioni → «Chiave di lezione». Quel riquadro è di `lesson-key-ui.js`: quello del nucleo (`settings.js`) compare solo se esiste `LogicaLab.lessonCode`, che qui non c'è più.
+Dalla suite 1.64.0 la lezione è quella **comune a tutte le suite**, nel nucleo: file, archivio, ordine di caricamento e test sono nel suo README, «Lezione comune». Qui c'è solo `lezioneComune: true` in `suite.js`. Alla prima apertura della 1.64.0 si cancellano sessioni, partite, lezioni e dati delle prove di prima; le impostazioni restano. Sessioni, partite e progressi restano sotto `logicalab.`; chiave, orari, avatar e dati delle prove stanno sotto `palestra.`.
 
-**La lezione** (suite 1.62.0, `activity.js`, test: `node shared/js/activity.test.js`): con o senza chiave è la stessa cosa. Con la chiave si apre con `activity.start(chiave)`, poi la pagina va ricaricata; senza, parte con la prima sessione (`open()`, chiamata da `default-lesson.js`) e tiene la partita già cominciata. Dura 1 ora, prorogabile una volta a 2. Le sessioni portano il suo id in `activity` e si vedono solo quelle; partite e progressi stanno in `logicalab.game.v1:ID` e `logicalab.progress.v1:ID`; `remove(id)` cancella tutto. L'archivio è `logicalab.activity.v1`, con `v: 2`: alla prima apertura della 1.62.0 ciò che era salvato prima si cancella.
+- **Chiave** (`2B-K7M4P`): classe, minuto di creazione e un carattere di controllo. Vale 1 ora per entrare, con 5 minuti di tolleranza sull'orologio. La crea `docente/`, che non salva nulla; si scrive in Impostazioni → «Chiave di lezione».
+- **Durata:** 1 ora, prorogabile una volta a 2, con o senza chiave. Senza chiave la lezione parte con la prima sessione.
+- **Rientro:** ricaricare o cambiare app non è una chiusura. Dopo una chiusura, senza chiave si riprende; con la chiave va riscritta. Se il browser ripristina le schede, la chiave potrebbe non essere richiesta.
+- **Scadenza:** chi lavora non viene interrotto. La lezione si cancella alla riapertura, con una chiave nuova, o se si torna dopo più di 10 minuti fermi o in un altro giorno.
+- **Chiave a lezione cominciata:** si chiede «È tuo questo allenamento?». Con sì le sessioni passano nella lezione con la chiave, con no si cancellano.
+- **«Concludi lezione»:** quattro passi: percorso, dati per migliorare le app, resoconto di lezione, conferma. Poi si cancella tutto, in tutte le suite che usano la lezione comune, anche le partite iniziate prima della chiave. Dentro una lezione non c'è «Cancella ora» sulle singole sessioni, così il percorso resta intero.
 
-- **Chiusura:** si riconosce perché `sessionStorage` è vuoto. Ricaricare, cambiare app o restare fermi non lo sono; una seconda scheda chiede alla prima, con `BroadcastChannel`, se la lezione è aperta. Se il browser ripristina le schede, `sessionStorage` torna e la chiave potrebbe non essere richiesta.
-- **Rientro:** senza chiave si riprende. Con la chiave la pagina resta «bloccata» (`current()` è null) finché non la si riscrive; vale fino alla fine della lezione su quel computer. Con «Continua senza chiave» la lezione resta da parte fino alla scadenza.
-- **Scadenza:** chi lavora non viene interrotto. La lezione si cancella alla riapertura, con una chiave nuova, o se si torna dopo più di 10 minuti fermi o in un altro giorno (`ended()`).
-- **Chiave a lezione cominciata:** si chiede «È tuo questo allenamento?». Con sì le sessioni passano nella lezione con la chiave (`da` ne ricorda l'origine, per `misure.js`), con no si cancellano.
-
-`activity.js` va caricato dopo `ui.js` e `lesson-key.js` e prima di `progress.js`; subito dopo, `lesson-key-ui.js`. Il raggruppamento delle sessioni sta nel nucleo (`session.js`), la lezione no.
-
-**Concludi lezione** (suite 1.38.0, `activity-report.js`, test: `node shared/js/activity-report.test.js`): durante la lezione, con o senza chiave, c'è «Concludi lezione». Quattro passi (suite 1.63.0, stili in `shared/css/concludi.css`):
-
-1. **Il percorso:** le sessioni in ordine di inizio, ognuna con una tabella di una riga (Prove, Risolte, Senza aiuti, Gradi, App, Serie; niente punti), i Traguardi e «Resoconto di sessione», che è quello del nucleo e si apre sopra il dialog. App e serie sono i nomi della Home (`breve` e `gruppo` in `apps.js`).
-2. **Informazioni su come funzionano le app:** che cosa contengono i dati `LLD1` e «Copia i dati della lezione». Se cambia il formato, va aggiornato anche questo elenco.
-3. **Resoconto di lezione:** PNG con il QR e «Copia codice». Simbolo e colore vengono dal nucleo (`ui.RESOCONTI.lezione`).
-4. **Conferma:** due avvisi distinti, dati e resoconto, solo se c'è qualcosa da salvare; poi `activity.remove()` e la pagina si ricarica. Che cosa si è già salvato sta in `sessionStorage` (`logicalab.activity.saved`), con un'impronta: se dopo si lavora ancora, l'avviso ricompare.
-
-Dentro una lezione non c'è «Cancella ora» sulle singole sessioni, così il percorso resta intero. Va caricato dopo `session-ui.js` e `certificate.js`, prima di `header.js`.
-
-**Codice del resoconto e QR** (suite 1.39.0, `activity-code.js`, test: `node shared/js/activity-code.test.js`): il formato è descritto in [`docs/formato-resoconto.md`](docs/formato-resoconto.md). Il QR è disegnato nel PNG con `shared/vendor/qrcode.js` (qrcode-generator 2.0.4, licenza MIT, non modificato).
-
-**Chi aggiunge un'app** le dà una sigla di due caratteri in `activity-code.js` e nel documento del formato, e carica in `index.html` gli stessi script delle altre.
+**Chi aggiunge un'app** carica in `index.html` gli stessi script delle altre. La sigla di due caratteri va in `suite-elenco.js`, nel nucleo, **prima** di pubblicare l'app: `sigle.test.js` lo controlla.
 
 ## Nucleo comune con le altre suite
 

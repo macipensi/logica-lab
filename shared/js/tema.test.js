@@ -21,13 +21,14 @@ function pagina(local) {
   const ctx = { CustomEvent: class {}, document: { documentElement: root, addEventListener() {}, dispatchEvent() {} }, localStorage: local, addEventListener() {}, Date: FakeDate };
   ctx.window = ctx;
   vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'suite.js'), 'utf8'), ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'nucleo', 'v1', 'js', 'settings.js'), 'utf8'), ctx);
   return { S: ctx.LogicaLab.settings, root: root };
 }
 
 let errori = 0, prove = 0;
 function ok(cond, msg) { prove++; if (!cond) { errori++; console.log('✗ ' + msg); } }
-const lezione = (local, id) => local.setItem('logicalab.activity.v1', JSON.stringify({ current: id, items: [] }));
+const lezione = (local, id) => local.setItem('palestra.lezione.v1', JSON.stringify({ current: id, items: [] }));
 
 let local = new Store();
 let p = pagina(local);

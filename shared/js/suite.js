@@ -6,6 +6,7 @@ LogicaLab.suite = {
   motto: 'esercizi di ragionamento logico',
   chiave: 'logicalab',
   chiaveFile: 'logica-lab',
+  lezioneComune: true,          // la lezione è una sola per tutte le suite (README del nucleo, «Lezione comune»)
   logo: 'shared/loghi/logo-logica-lab.svg',
   esempio: { titolo: 'Sudoku: trova gli errori', pulsante: 'Zero errori' }
 };

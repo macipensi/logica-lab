@@ -1,4 +1,4 @@
-/* Pagina dell'insegnante: crea la chiave di lezione (shared/js/lesson-key.js). Non salva nulla. */
+/* Pagina dell'insegnante: crea la chiave di lezione (lesson-key.js, nel nucleo). Non salva nulla. */
 (function () {
   const K = LogicaLab.lessonKey;
   const $ = id => document.getElementById(id);

@@ -1,23 +1,27 @@
-/* Pagina dell'insegnante: legge, scarica e cancella le misure di questo computer (shared/js/misure.js). */
+/* Pagina dell'insegnante: legge, scarica e cancella le misure di questo computer (misure.js, nel nucleo), di tutte le suite che usano la lezione comune. */
 (function () {
   const M = LogicaLab.misure;
   const $ = id => document.getElementById(id);
   const titolo = id => { const a = (LogicaLab.apps || []).find(x => x.id === id); return a ? a.title : id; };
 
+  /* La suite di una prova; chi non è nell'elenco del nucleo resta con la sua chiave. */
+  const suiteDi = p => { const E = LogicaLab.elencoSuite, s = E.perChiave(p.casa) || E.perApp(p.app); return s ? s.nome : p.casa || ''; };
+
   function mostra() {
     const db = M.leggi();
     const perApp = {};
     db.prove.forEach(p => {
-      const a = perApp[p.app] = perApp[p.app] || { prove: 0, risolte: 0, lasciate: 0 };
+      const k = suiteDi(p) + ' / ' + p.app;
+      const a = perApp[k] = perApp[k] || { suite: suiteDi(p), app: p.app, prove: 0, risolte: 0, lasciate: 0 };
       a.prove++;
       if (p.esito === 'risolta') a.risolte++;
       if (p.esito === 'lasciata' || p.esito === 'aperta') a.lasciate++;
     });
     const corpo = $('tabella').tBodies[0];
     corpo.textContent = '';
-    Object.keys(perApp).sort().forEach(id => {
-      const tr = corpo.insertRow();
-      [titolo(id), perApp[id].prove, perApp[id].risolte, perApp[id].lasciate].forEach(v => { tr.insertCell().textContent = v; });
+    Object.keys(perApp).sort().forEach(k => {
+      const tr = corpo.insertRow(), a = perApp[k];
+      [a.suite, titolo(a.app), a.prove, a.risolte, a.lasciate].forEach(v => { tr.insertCell().textContent = v; });
     });
     $('tabella').hidden = !db.prove.length;
     $('totale').textContent = db.prove.length === 1 ? '1 prova registrata.' : db.prove.length + ' prove registrate.';
@@ -38,7 +42,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     $(stato).textContent = 'File scaricato: ' + nome;
   }
-  $('scarica').addEventListener('click', () => scaricaFile(M.csv(), 'logica-lab-prove', 'esito'));
+  $('scarica').addEventListener('click', () => scaricaFile(M.csv(), 'palestra-prove', 'esito'));
 
   const risposte = () => LogicaLab.consegna.raccogli($('risposte').value);
   $('risposte').addEventListener('input', () => {
@@ -55,7 +59,7 @@
       x.prove.forEach(p => prove.push(Object.assign(p, extra)));
       x.guasti.forEach(g => guasti.push(Object.assign(g, extra)));
     });
-    scaricaFile(M.tabella(prove, guasti, [['lezione', 'chiave di lezione'], ['resoconto', 'numero resoconto']]), 'logica-lab-risposte', 'lette');
+    scaricaFile(M.tabella(prove, guasti, [['lezione', 'chiave di lezione'], ['resoconto', 'numero resoconto']]), 'palestra-risposte', 'lette');
   });
 
   $('cancella').addEventListener('click', () => {
