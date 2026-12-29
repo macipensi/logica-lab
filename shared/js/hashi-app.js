@@ -314,6 +314,7 @@ LogicaLab.hashiApp = (function () {
     /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
     function cambiaSchema() {
       endOpening();
+      board.svegliaSuono();
       LogicaLab.pausa(() => newPuzzle(true));
     }
 

@@ -128,6 +128,15 @@ LogicaLab.hashiBoard = (function () {
         && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
 
+    /* Il suono arriva dopo la pausa tra due schemi: l'audio si attiva già al clic, altrimenti Safari lo blocca. */
+    function svegliaSuono() {
+      if (!LogicaLab.settings.getLocal(appId, 'sounds')) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) { /* senza audio si va avanti lo stesso */ }
+    }
+
     /* Un suono breve e morbido (volume basso), solo se attivato nelle impostazioni. */
     function tick(delayMs, i) {
       if (!LogicaLab.settings.getLocal(appId, 'sounds')) return;
@@ -207,7 +216,7 @@ LogicaLab.hashiBoard = (function () {
       });
     }
 
-    return { render, bind, playOpening, endOpening, isRevealing: () => revealing };
+    return { render, bind, svegliaSuono: svegliaSuono, playOpening, endOpening, isRevealing: () => revealing };
   }
 
   return { create: create };

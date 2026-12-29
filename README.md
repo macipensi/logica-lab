@@ -177,6 +177,7 @@ Tra uno schema e il successivo lo spazio resta vuoto per 1 secondo: la pausa è 
 
 - **Senza pausa:** «Ricomincia», apertura della pagina (anche da un link), ripresa di una partita, «Rifai questa prova» e il ritorno alla prova di adesso. Durante la pausa «Rifai» non parte.
 - **Cronometro:** durante la pausa è fermo e nascosto.
+- **Suono:** parte dopo la pausa, quindi l'audio si attiva già al clic (`svegliaSuono()`), altrimenti Safari lo blocca.
 - **App nuova:** ciò che riguarda lo schema di prima e sta fuori da `#board-wrap` ha `data-pausa="nascondi"` (oggi `#timer`, `#dock-box`, `#fix-pane`).
 
 ## Codice degli schemi (dalla suite 1.65.0, `shared/js/codice-schema.js`)
