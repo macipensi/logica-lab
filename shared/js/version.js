@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.66.0',
+      versione: '1.67.0',
       data: '2026-12-29',
       novita: [
-        'Anche negli Hashi e nei Sudoku ogni schema ha un codice, scritto sotto: con lo stesso codice tutta la classe ha lo stesso schema.',
-        'Il codice vale per l\'app in cui lo leggi: in un\'altra app dà uno schema diverso.'
+        'Quando passi a uno schema nuovo, il suo spazio resta vuoto per un secondo: così si vede bene che lo schema è cambiato.',
+        'Succede in tutte le app, con «Cambia schema» e quando cambi grado di difficoltà.'
       ],
       storia: [
+        { versione: '1.66.0', data: '2026-12-29', novita: [
+        'Anche negli Hashi e nei Sudoku ogni schema ha un codice, scritto sotto: con lo stesso codice tutta la classe ha lo stesso schema.',
+        'Il codice vale per l\'app in cui lo leggi: in un\'altra app dà uno schema diverso.'
+      ] },
         { versione: '1.65.0', data: '2026-12-29', novita: [
         'Nei due Star Battle ogni schema ha un codice, scritto sotto: con lo stesso codice tutta la classe ha lo stesso schema.',
         'Se il codice è di una Leggenda ancora chiusa, vedi che cosa manca per aprirla.'
@@ -351,12 +355,15 @@ LogicaLab.version = (function () {
     },
     apps: {
       'sudoku-regioni': {
-        versione: '1.4.0',
+        versione: '1.5.0',
         data: '2026-12-29',
         novita: [
-          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ],
         storia: [
+          { versione: '1.4.0', data: '2026-12-29', novita: [
+          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+        ] },
           { versione: '1.3.2', data: '2026-12-26', novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -374,12 +381,15 @@ LogicaLab.version = (function () {
         ]
       },
       'sudoku-errori': {
-        versione: '1.4.0',
+        versione: '1.5.0',
         data: '2026-12-29',
         novita: [
-          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ],
         storia: [
+          { versione: '1.4.0', data: '2026-12-29', novita: [
+          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+        ] },
           { versione: '1.3.2', data: '2026-12-26', novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -397,12 +407,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-errori': {
-        versione: '1.14.1',
+        versione: '1.15.0',
         data: '2026-12-29',
         novita: [
-          'Miglioramenti interni: nell\'uso non cambia niente.'
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ],
         storia: [
+          { versione: '1.14.1', data: '2026-12-29', novita: [
+          'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
           { versione: '1.14.0', data: '2026-12-29', novita: [
           'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ] },
@@ -433,12 +446,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.13.0',
+        versione: '1.14.0',
         data: '2026-12-29',
         novita: [
-          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ],
         storia: [
+          { versione: '1.13.0', data: '2026-12-29', novita: [
+          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+        ] },
           { versione: '1.12.1', data: '2026-12-26', novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -468,12 +484,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-apertura': {
-        versione: '1.4.0',
+        versione: '1.5.0',
         data: '2026-12-29',
         novita: [
-          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ],
         storia: [
+          { versione: '1.4.0', data: '2026-12-29', novita: [
+          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+        ] },
           { versione: '1.3.1', data: '2026-12-26', novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -486,12 +505,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.12.0',
+        versione: '1.13.0',
         data: '2026-12-29',
         novita: [
-          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ],
         storia: [
+          { versione: '1.12.0', data: '2026-12-29', novita: [
+          'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
+        ] },
           { versione: '1.11.1', data: '2026-12-26', novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -517,12 +539,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.14.1',
+        versione: '1.15.0',
         data: '2026-12-29',
         novita: [
-          'Miglioramenti interni: nell\'uso non cambia niente.'
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ],
         storia: [
+          { versione: '1.14.1', data: '2026-12-29', novita: [
+          'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
           { versione: '1.14.0', data: '2026-12-29', novita: [
           'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ] },

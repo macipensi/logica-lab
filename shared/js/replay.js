@@ -54,6 +54,7 @@ LogicaLab.replay = (function () {
 
   /* Dalla tessera: se la prova è di un'altra app, si apre quella. */
   function ask(sid, i) {
+    if (LogicaLab.pausa && LogicaLab.pausa.inCorso()) return;      // sta arrivando uno schema nuovo: coprirebbe quello da rifare
     const e = S().entry(sid, i);
     if (!e || !e.puzzle || !supports(e.app)) return;
     if (app && e.app === app.id) { start(sid, i); return; }

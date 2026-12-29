@@ -655,6 +655,12 @@
     playOpenEffect();
   }
 
+  /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
+  function cambiaSchema() {
+    endOpening(); endDrag();
+    LogicaLab.pausa(() => newPuzzle(true));
+  }
+
   /* Riprende lo schema lasciato a metà (se c'è). Restituisce true se l'ha ripreso. */
   function restore() {
     const s = LogicaLab.progress.loadGame(APP_ID);
@@ -757,8 +763,8 @@
     }
   });
 
-  $('#btn-new').addEventListener('click', () => newPuzzle(true));
-  levelEl.addEventListener('change', () => newPuzzle(true));
+  $('#btn-new').addEventListener('click', cambiaSchema);
+  levelEl.addEventListener('change', cambiaSchema);
   btnUndo.addEventListener('click', undo);
   $('#btn-restart').addEventListener('click', restart);
   btnCheck.addEventListener('click', checkBoard);
@@ -781,7 +787,7 @@
 
   // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.
   setInterval(() => {
-    if (finished || revealing || document.hidden || !puzzle) return;
+    if (finished || revealing || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
     elapsed++;
     updateTimer();
     if (elapsed % 10 === 0) saveState();

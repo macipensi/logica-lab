@@ -46,7 +46,7 @@
         <!-- Sotto lo schema: stato, livello e modalità -->
         <p id="status" class="status-line" aria-live="polite"></p>
         <p id="codice" class="codice-schema" hidden></p>
-        <span id="timer" class="timer" hidden></span>
+        <span id="timer" class="timer" data-pausa="nascondi" hidden></span>
         <div class="topbar">
           <label for="level">Grado di difficoltà:</label>
           <select id="level" class="btn"></select>
@@ -83,7 +83,7 @@
           <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
         </div>
         <!-- Solo se, nelle impostazioni dell'app, hai scelto di indicare anche il numero giusto -->
-        <div id="fix-pane" class="fix-pane stack" hidden>
+        <div id="fix-pane" class="fix-pane stack" data-pausa="nascondi" hidden>
           <p id="fix-title" class="fix-pane__title"></p>
           <div id="keypad" class="keypad" role="group" aria-label="Scegli il numero giusto"></div>
         </div>

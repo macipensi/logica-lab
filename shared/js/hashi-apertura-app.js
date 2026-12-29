@@ -244,6 +244,12 @@ LogicaLab.hashiAperturaApp = (function () {
         () => { clearFeedback(); codice.mostraAvviso(); });
     }
 
+    /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
+    function cambiaSchema() {
+      board.endOpening();
+      LogicaLab.pausa(() => newPuzzle(true));
+    }
+
     function restore() {
       const s = LogicaLab.progress.loadGame(APP_ID);
       if (!s || !s.puzzle || s.puzzle.v !== 1 || !s.puzzle.edges || !LEVELS.some(l => l.id === s.level) || s.puzzle.level !== s.level) return false;
@@ -380,8 +386,8 @@ LogicaLab.hashiAperturaApp = (function () {
       active: () => !finished && !board.isRevealing()
     });
 
-    $('#btn-new').addEventListener('click', () => newPuzzle(true));
-    levelEl.addEventListener('change', () => newPuzzle(true));
+    $('#btn-new').addEventListener('click', cambiaSchema);
+    levelEl.addEventListener('change', cambiaSchema);
     $('#btn-undo').addEventListener('click', undo);
     $('#btn-restart').addEventListener('click', restart);
     $('#btn-check').addEventListener('click', checkBoard);

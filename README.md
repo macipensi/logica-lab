@@ -171,6 +171,14 @@ Se aggiungi o cambi un colore dei temi, lancia `node shared/css/contrasto.test.j
 
 Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per la tastiera, lettera delle regioni più leggibile. Lo stesso sistema è usato in EduFin (repo `edufin`): quando cambi un temi.css, tienili allineati.
 
+## Pausa tra due schemi (dalla suite 1.67.0)
+
+Tra uno schema e il successivo lo spazio resta vuoto per 1 secondo: la pausa è `LogicaLab.pausa`, nel nucleo (vedi il suo README). In ogni app «Cambia schema» e il cambio di grado chiamano `cambiaSchema()`, che ferma ciò che è in corso e poi, dentro la pausa, `newPuzzle(true)`.
+
+- **Senza pausa:** «Ricomincia», apertura della pagina (anche da un link), ripresa di una partita, «Rifai questa prova» e il ritorno alla prova di adesso. Durante la pausa «Rifai» non parte.
+- **Cronometro:** durante la pausa è fermo e nascosto.
+- **App nuova:** ciò che riguarda lo schema di prima e sta fuori da `#board-wrap` ha `data-pausa="nascondi"` (oggi `#timer`, `#dock-box`, `#fix-pane`).
+
 ## Codice degli schemi (dalla suite 1.65.0, `shared/js/codice-schema.js`)
 
 In tutte le app ogni schema ha un codice, scritto sotto lo schema: `g3-4321`, cioè grado (`g1` Passeggiata … `g4` Leggenda) e numero. Il link `…/apps/hashi-errori/?schema=g3-4321` dà a tutti lo stesso schema, qualunque siano impostazioni e passo.
