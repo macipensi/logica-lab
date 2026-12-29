@@ -36,6 +36,16 @@ const uguali = ['app', 'versione', 'schema', 'grado', 'passo', 'dimensione', 'es
 db.prove.forEach((p, i) => uguali.forEach(k => assert.strictEqual(r.prove[i][k], p[k], k)));
 assert.strictEqual(r.prove[1].guasti.length, 2);
 
+/* L'impronta cambia se si lavora ancora */
+assert.ok(C.ciSonoDati());
+const impronta = C.impronta();
+assert.strictEqual(C.impronta(), impronta);
+M.prova('star-battle-errori', { n: 2, step: 1, regions: [0, 0, 1, 1], stars: [[0, 1], [1, 0]] }, conto('Sfida'));
+assert.strictEqual(C.impronta(), impronta, 'uno schema solo aperto non conta');
+M.mossa();
+assert.notStrictEqual(C.impronta(), impronta);
+assert.ok(C.daCopiare());
+
 /* Incollato con a capo, doppio invio, testo tagliato */
 const incollato = testo.replace(/;/g, ';\n') + '\n' + testo + '\n' + testo.slice(0, 40);
 const x = C.raccogli(incollato);

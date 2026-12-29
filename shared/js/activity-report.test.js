@@ -40,6 +40,17 @@ ok(p.sessioni[0].sum.id === s1 && p.sessioni[1].sum.id === s2, 'in ordine di ini
 const c = p.sessioni[0].conti;
 ok(c.provate === 3 && c.risolte === 2 && c.senzaAiuti === 1, 'provate, risolte, senza aiuti');
 ok(c.gradi.join() === 'Passeggiata,Sfida', 'gradi nell\'ordine della scala');
+const riga = R.celle(p.sessioni[0]);
+ok(riga.length === R.CAMPI.length && riga.slice(0, 3).join() === '3,2,1', 'tabella: prove, risolte, senza aiuti');
+ok(riga[4].join() === 'Trova errori, 1\u00a0ponte' && riga[5].join() === 'Hashi', 'tabella: app e serie con i nomi della Home');
+ok(p.sessioni[1].conti.provate === 0 && R.celle(p.sessioni[1])[4].length === 0, 'tabella: sessione senza prove');
+const prima = R.codice(id);
+ok(R.statoSalvato(undefined, prima) === 'no' && R.statoSalvato(prima, R.codice(id)) === 'si', 'resoconto non salvato, poi salvato');
+L.session.record({ app: 'star-battle-errori', appTitle: 'Star Battle', level: 'Sfida', solved: true, helped: false });
+L.session.record({ app: 'hashi-errori', appTitle: 'Hashi', level: 'Sfida', solved: true, helped: false });
+ok(R.statoSalvato(prima, R.codice(id)) === 'vecchio', 'dopo altre prove il resoconto salvato è vecchio');
+const due = R.celle(R.percorso(id).sessioni[1]);
+ok(due[4].length === 2 && due[5].join() === 'Star Battle,Hashi', 'tabella: una riga per app, con la sua serie');
 ok(p.risolte === 2, 'totale risolte');
 ok(R.righe(p.sessioni[1])[0] === 'Nessuna prova conclusa', 'sessione senza prove');
 

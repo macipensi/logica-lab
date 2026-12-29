@@ -17,6 +17,7 @@ logica-lab/
 │   ├── loghi/                  loghi provvisori della suite, delle famiglie e delle app (SVG): per cambiarne uno basta sostituire il suo file
 │   ├── css/hashi.css           stili comuni delle app Hashi (schema in SVG, isole, ponti)
 │   ├── css/avatar.css          avatar nella scheda della sessione
+│   ├── css/concludi.css        dialog [finestra] «Concludi la lezione»
 │   ├── css/sudoku.css          stili comuni delle app Sudoku (griglia, riquadri, segni, aiuto colori, tastierino)
 │   ├── css/contrasto.test.js   controlla i contrasti WCAG di tutti i temi: `node shared/css/contrasto.test.js`
 │   └── js/
@@ -186,7 +187,7 @@ Altre scelte di inclusione: anello di focus uniforme, «Vai al contenuto» per l
 
 L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`logicalab.misure.v1`), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
 
-- **Consegna:** «Copia i dati della lezione» in «Concludi lezione»; il testo si incolla nel modulo del docente. Formato: `docs/formato-dati.md`.
+- **Consegna:** «Copia i dati della lezione» nel passo 2 di «Concludi lezione»; il testo si incolla nel modulo del docente. Formato: `docs/formato-dati.md`.
 - **Lettura:** `docente/dati.html` unisce le risposte del modulo in un CSV (e scarica anche i dati del solo computer).
 - **Durata:** i dati sono di una lezione sola. Si cancellano con «Concludi e cancella»; se la lezione scade da sola restano, leggibili da `docente/dati.html`, finché non inizia la successiva (con o senza chiave, o dopo 2 ore di silenzio) e comunque dopo 7 giorni.
 - **Test:** `node shared/js/misure.test.js` e `node shared/js/consegna.test.js`.
@@ -266,7 +267,14 @@ Una nuova app: oltre alla voce in `apps.js`, aggiungi la sua scheda in `version.
 
 `activity.js` va caricato dopo `ui.js` e `lesson-key.js` e prima di `progress.js`; subito dopo, `lesson-key-ui.js`. Il raggruppamento delle sessioni sta nel nucleo (`session.js`), la lezione no.
 
-**Concludi lezione** (suite 1.38.0, `activity-report.js`, test: `node shared/js/activity-report.test.js`): durante la lezione, con o senza chiave, c'è «Concludi lezione». Tre passi: percorso delle sessioni in ordine di inizio (prove risolte, senza aiuti, gradi, Traguardi; niente punti), resoconto in PNG, conferma e `activity.remove()` seguito dal ricaricamento della pagina. Dentro una lezione non c'è «Cancella ora» sulle singole sessioni, così il percorso resta intero. Va caricato dopo `session-ui.js` e `certificate.js`, prima di `header.js`.
+**Concludi lezione** (suite 1.38.0, `activity-report.js`, test: `node shared/js/activity-report.test.js`): durante la lezione, con o senza chiave, c'è «Concludi lezione». Quattro passi (suite 1.63.0, stili in `shared/css/concludi.css`):
+
+1. **Il percorso:** le sessioni in ordine di inizio, ognuna con una tabella di una riga (Prove, Risolte, Senza aiuti, Gradi, App, Serie; niente punti), i Traguardi e «Resoconto di sessione», che è quello del nucleo e si apre sopra il dialog. App e serie sono i nomi della Home (`breve` e `gruppo` in `apps.js`).
+2. **Informazioni su come funzionano le app:** che cosa contengono i dati `LLD1` e «Copia i dati della lezione». Se cambia il formato, va aggiornato anche questo elenco.
+3. **Resoconto di lezione:** PNG con il QR e «Copia codice». Simbolo e colore vengono dal nucleo (`ui.RESOCONTI.lezione`).
+4. **Conferma:** due avvisi distinti, dati e resoconto, solo se c'è qualcosa da salvare; poi `activity.remove()` e la pagina si ricarica. Che cosa si è già salvato sta in `sessionStorage` (`logicalab.activity.saved`), con un'impronta: se dopo si lavora ancora, l'avviso ricompare.
+
+Dentro una lezione non c'è «Cancella ora» sulle singole sessioni, così il percorso resta intero. Va caricato dopo `session-ui.js` e `certificate.js`, prima di `header.js`.
 
 **Codice del resoconto e QR** (suite 1.39.0, `activity-code.js`, test: `node shared/js/activity-code.test.js`): il formato è descritto in [`docs/formato-resoconto.md`](docs/formato-resoconto.md). Il QR è disegnato nel PNG con `shared/vendor/qrcode.js` (qrcode-generator 2.0.4, licenza MIT, non modificato).
 

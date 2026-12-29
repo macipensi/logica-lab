@@ -1,4 +1,4 @@
-# Formato del resoconto di una lezione – versione 1 (`LLR1`)
+# Formato del resoconto di lezione – versione 1 (`LLR1`)
 
 È il testo contenuto nel QR del resoconto e copiato da «Copia codice» (Logica Lab, «Concludi lezione»). Lo produce `shared/js/activity-code.js`, che contiene anche la lettura di riferimento `parse()`.
 

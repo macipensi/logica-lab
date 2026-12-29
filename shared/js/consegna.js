@@ -134,24 +134,43 @@ LogicaLab.consegna = (function () {
   }
   const attuali = () => { LogicaLab.misure.salva(); return LogicaLab.misure.leggi(); };
 
-  /* Pulsante, conferma e, se il browser non permette di copiare, il testo già selezionato. */
-  function riquadro(classe) {
+  const ciSonoDati = () => !vuoto(attuali());
+  /* Le prove su cui si è fatto qualcosa: uno schema solo aperto non conta. */
+  const lavorate = db => dellaLezione(db).filter(p => p.mosse > 0 || (p.esito !== 'aperta' && p.esito !== 'lasciata'));
+  const daCopiare = () => lavorate(attuali()).length > 0;
+  /* Cambia quando si comincia a lavorare a un'altra prova o se ne conclude una: serve a sapere se i dati già copiati sono ancora quelli. */
+  function impronta() {
+    const db = attuali(), prove = lavorate(db);
+    return [(db.lezione || {}).num || '-', prove.length, prove.filter(p => p.esito !== 'aperta').length].join('/');
+  }
+
+  /* Pulsante, conferma e, se il browser non permette di copiare, il testo già selezionato.
+     opzioni: { classe, coppia: true (testi al plurale), stato: testo iniziale, copiati: chiamata quando i dati sono negli appunti } */
+  function riquadro(opzioni) {
+    const o = opzioni || {};
+    const t = (uno, molti) => (o.coppia ? molti : uno);
     const box = el('div', 'stack');
-    const b = el('button', classe || 'btn', 'Copia i dati della lezione');
+    const b = el('button', o.classe || 'btn', 'Copia i dati della lezione');
     b.type = 'button';
-    const esito = el('p', 'ses-note');
+    const esito = el('p', 'ses-note', o.stato || '');
     esito.setAttribute('role', 'status');
     const area = el('textarea', 'text-input');
     area.readOnly = true; area.rows = 3; area.hidden = true;
     area.setAttribute('aria-label', 'Dati della lezione');
-    const fatto = () => { area.hidden = true; esito.textContent = 'Dati copiati. Adesso incollali nel modulo che trovi su Classroom.'; };
+    const fatto = () => {
+      area.hidden = true;
+      esito.textContent = 'Dati copiati. Adesso ' + t('incollali nel modulo che trovi', 'incollateli nel modulo che trovate') + ' su Classroom.';
+      if (o.copiati) o.copiati();
+    };
     function aMano() {
       area.hidden = false; area.focus(); area.select();
       let riuscito = false;
       try { riuscito = document.execCommand('copy'); } catch (e) { /* ignora */ }
       if (riuscito) fatto();
-      else esito.textContent = 'Il testo è selezionato: copialo con Ctrl+C (Cmd+C sul Mac), poi incollalo nel modulo.';
+      else esito.textContent = 'Il testo è selezionato: ' + t('copialo', 'copiatelo') + ' con Ctrl+C (Cmd+C sul Mac), poi ' + t('incollalo', 'incollatelo') + ' nel modulo.';
     }
+    /* Copiato a mano: vale come copiato. */
+    area.addEventListener('copy', () => { if (o.copiati) o.copiati(); });
     b.addEventListener('click', function () {
       const db = attuali();
       if (vuoto(db)) { esito.textContent = 'Non ci sono ancora dati da copiare.'; return; }
@@ -163,5 +182,5 @@ LogicaLab.consegna = (function () {
     return box;
   }
 
-  return { VERSIONE, testo, leggi, raccogli, riquadro };
+  return { VERSIONE, testo, leggi, raccogli, riquadro, ciSonoDati, daCopiare, impronta };
 })();
