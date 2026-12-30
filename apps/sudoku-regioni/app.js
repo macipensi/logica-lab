@@ -29,7 +29,8 @@
     LogicaLab.coords.field,
     UI.aidField,
     { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
-      options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] }
+      options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] },
+    { id: 'sounds', label: 'Suono leggero durante l\'effetto', type: 'checkbox', default: false }
   ]);
 
   const $ = sel => document.querySelector(sel);
@@ -58,7 +59,6 @@
   let sessionDone = 0;        // schemi conclusi in questa visita
   let lastMove = null;        // come si è mosso il passo dopo l'ultima prova (ladder.js)
   let cells = [];             // le celle disegnate, in ordine di lettura
-  let revealing = false, openTimer = null;
   let drag = null;            // trascinamento in corso
 
   const levelOf = id => LEVELS.find(l => l.id === id) || LEVELS[0];
@@ -77,7 +77,7 @@
     appId: APP_ID, livelli: LEVELS, levelEl: levelEl,
     genera: (l, passo, seme) => Regioni.generate(l.id, passo, seme),
     puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
-    avvisa: t => setFeedback('info', t), occupato: () => revealing
+    avvisa: t => setFeedback('info', t), occupato: () => inComparsa()
   });
 
   /* Imposta i nomi delle celle usati nei testi, secondo l'impostazione «Coordinate». */
@@ -300,7 +300,7 @@
 
   /* Tocco o clic su un pezzo del vassoio (from = null) o su un pezzo già sullo schema (from = posto). */
   function tapPiece(piece, from) {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     if (from === null) {
       selected = selected === piece ? null : piece;
       hinted = null;
@@ -319,7 +319,7 @@
   }
 
   function tapSlot(s) {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     const piece = slots[s];
     if (piece !== undefined && piece !== null) { tapPiece(piece, s); return; }
     if (selected === null) {
@@ -371,7 +371,7 @@
   }
 
   function onPointerDown(e) {
-    if (finished || revealing || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (finished || inComparsa() || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const pieceEl = e.target.closest('.piece:not(.is-gone)');
     const slotEl = e.target.closest('.slot');
     let piece, from;
@@ -520,7 +520,7 @@
   /* ---------- Controllo finale ---------- */
 
   function checkBoard() {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     const ev = Regioni.evaluate(puzzle, slots);
     wrongCells = ev.conflicts.concat(ev.anchorMiss.filter(c => ev.conflicts.indexOf(c) < 0));
     hinted = null;
@@ -554,7 +554,7 @@
   /* Tre livelli di aiuto, ognuno più esplicito del precedente (la logica è in sudoku-regioni.js).
      Nessuna penalità: chiedere aiuto è una strategia normale. Quando il tema dell'aiuto cambia, si riparte dal primo. */
   function giveHint() {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     helped = true;
     tally.hints++;
     const probe = Regioni.hint(puzzle, slots, 1);
@@ -600,42 +600,29 @@
     setFeedback('info feedback--fine', '<strong>Ecco la soluzione.</strong> Ogni pezzo è nel suo posto: le lettere sui pezzi ti dicono quali erano. Se vuoi, prova con un nuovo schema.');
   }
 
-  /* ---------- Effetto di apertura di un nuovo schema ---------- */
+  /* ---------- Comparsa di uno schema nuovo ---------- */
 
-  const OPEN_MS = 800;                    // deve coincidere con style.css
+  /* In due passaggi: griglia, poi regioni, numeri, posti vuoti e pezzi da sistemare.
+     Durate, suono e blocco dei comandi: LogicaLab.comparsa, nel nucleo. */
+  const inComparsa = () => LogicaLab.comparsa.inCorso();
+  const suoni = () => LogicaLab.settings.getLocal(APP_ID, 'sounds');
 
-  function effectsOn() {
-    return LogicaLab.settings.getLocal(APP_ID, 'openEffect') !== 'no'
-      && !LogicaLab.settings.getGlobal('reduceMotion')
-      && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
-
-  function setInert(on) {
-    document.querySelectorAll('#board-wrap, #dock-box, .btn-row, .link-row').forEach(e => { e.inert = on; });
-  }
-
-  function endOpening() {
-    clearTimeout(openTimer);
-    revealing = false;
-    boardEl.classList.remove('is-opening');
-    void boardEl.offsetWidth;
-    setInert(false);
-  }
-
-  function playOpenEffect() {
-    if (!effectsOn()) return;
-    revealing = true;
-    setInert(true);
-    boardEl.classList.add('is-opening');
+  function comparsa(conSuono) {
     setFeedback('info', 'Preparo il nuovo schema…');
-    openTimer = setTimeout(() => { endOpening(); clearFeedback(); codice.mostraAvviso(); }, OPEN_MS + 50);
+    LogicaLab.comparsa({
+      elementi: '#board .dg, #board .slots, #dock-box',
+      celle: '#board .cell',
+      suono: conSuono && suoni(),
+      effetti: LogicaLab.settings.getLocal(APP_ID, 'openEffect') !== 'no',
+      dopo: () => { clearFeedback(); codice.mostraAvviso(); }
+    });
   }
 
   /* ---------- Avvio di uno schema ---------- */
 
   /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
   function newPuzzle(byUser, link) {
-    endOpening();
+    LogicaLab.comparsa.ferma();
     endDrag();
     leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
     const p = codice.prossimo(link);
@@ -652,12 +639,13 @@
     updateTimer();
     LogicaLab.misure.prova(APP_ID, puzzle, tally);
     saveState();
-    playOpenEffect();
+    comparsa(!!byUser);      // il suono parte solo dopo un clic dell'utente
   }
 
   /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
   function cambiaSchema() {
-    endOpening(); endDrag();
+    LogicaLab.comparsa.ferma(); endDrag();
+    if (suoni()) LogicaLab.comparsa.svegliaSuono();      // al clic: dopo la pausa Safari lo bloccherebbe
     LogicaLab.pausa(() => newPuzzle(true));
   }
 
@@ -752,7 +740,7 @@
   boardEl.addEventListener('focusout', () => setGuide(null));
 
   document.addEventListener('keydown', e => {
-    if (finished || revealing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (finished || inComparsa() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((e.target.tagName || ''))) return;
     if (e.key === 'Escape' && selected !== null) { selected = null; paint(); return; }
     // le lettere A, B, C… scelgono il pezzo corrispondente nel vassoio
@@ -787,7 +775,7 @@
 
   // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.
   setInterval(() => {
-    if (finished || revealing || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
+    if (finished || inComparsa() || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
     elapsed++;
     updateTimer();
     if (elapsed % 10 === 0) saveState();
@@ -800,7 +788,7 @@
   LogicaLab.replay.register(APP_ID, {
     save: saveState,
     open: function (p) {
-      endOpening(); endDrag();
+      LogicaLab.comparsa.ferma(); endDrag();
       levelEl.value = p.level;
       puzzle = p;
       applyNames();
@@ -814,7 +802,7 @@
     },
     close: function () {
       LogicaLab.misure.lascia(tally);
-      endOpening(); endDrag();
+      LogicaLab.comparsa.ferma(); endDrag();
       clearFeedback();
       if (!restore()) newPuzzle();
     }

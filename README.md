@@ -28,7 +28,7 @@ logica-lab/
 │       ├── coords.js           coordinate intorno allo schema (stile scacchi o foglio di calcolo) e nomi delle celle nei testi (test: `node shared/js/coords.test.js`)
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
-│       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, effetto di apertura), per tutte le app Hashi
+│       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, comparsa), per tutte le app Hashi
 │       ├── hashi-apertura.js   motore dell'«apertura»: regola dei ponti certi, risolutore, generatore, controllo, aiuti; funziona anche in Node
 │       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
 │       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
@@ -133,7 +133,7 @@ Il motore lavora su una geometria `n`, `br × bc` (6×6 con riquadri 2×3; il 9�
 - Struttura della pagina: istruzioni «Come si usa» (`<details id="rules-details">`, che `layout.js` trasforma in un pulsante accanto al nome dell'app con la sua finestra, aperta da sola solo alla prima visita su schermi larghi) → colonna di gioco a sinistra, con lo **schema per primo**, poi stato, grado di difficoltà (con la scheda del grado) e modalità → pannello a destra (`side-panel`) con, nell'ordine: **zona operativa** («Annulla», «Ricomincia», «Fornisci aiuto»: comandi all'app, all'imperativo), **zona di uscita** (le risposte dello studente: «Zero errori», «N errori» e «Cambia schema»; nelle app senza errori da segnare «Controlla lo schema» e «Cambia schema»), box dei messaggi (`#feedback`). «Mostra la soluzione» sta nella zona di uscita, sopra «Cambia schema» (suite 1.35.0: non è più il link in fondo). **La sessione sta nella scheda di sinistra** (suite 1.22.0): `tiles.js` la crea (`<nav class="tiles">`) e vi porta, da `.side-panel`, l'elemento `<details class="ses-details">` (la riga di riepilogo `#progress` e, aperta, il pannello di `session.js`), che le app lasciano scritto nel pannello a destra: nella scheda l'ordine è intestazione (nome, titolo, obiettivo) → riga «Sessione» (`.tiles__slot`) → tessere. **Tre larghezze:** da 1200 px tre fasce, le due laterali larghe uguali (`--col-lato`, 316–380 px) e lo schema al centro (`--col-gioco`); da 861 a 1199 px la sessione è una barra sopra lo schema (intestazione, tessere e riga «Sessione») e restano schema e azioni; fino a 860 px una colonna sola, con la scheda sopra lo schema e la riga «Sessione» di nuovo in fondo al pannello delle azioni (`tiles.js` la sposta con `matchMedia`). **Scorrimento (suite 1.31.0):** da 861 px le tre fasce sono `position: sticky; top: 1rem; align-self: start` e restano ferme in alto mentre si scorre la pagina; le due laterali hanno `max-height: calc(100vh - 2rem)` e scorrono al loro interno se non ci stanno, lo schema al centro non ha scorrimento interno (se è più alto della finestra scorre la pagina). Fino a 860 px nessuna fascia è ferma. Nelle pagine delle app (`body[data-app]`) il contenitore arriva a 1560 px. Il layout (`play-layout--3`, `game-col`, `side-panel`, `btn-row`) sta solo in `base.css`: le app non lo ridefiniscono. `layout.js` va caricato dopo `header.js`.
 - Fine schema: il messaggio di successo usa `setFeedback('ok', …)`; quello dopo «Mostra la soluzione» usa `setFeedback('info feedback--fine', …)`. In entrambi i casi `layout.js` rende «Cambia schema» (`#btn-new`) il pulsante principale (`btn--primary`) finché il messaggio resta: le app devono avere `#feedback` e `#btn-new` e non aggiungono niente.
 - Pulsanti di scelta: «Zero errori» e «N errori» (o «Controlla lo schema») hanno lo stesso aspetto (`btn--outline`); `btn--primary` è riservato all'azione che conclude, cioè «Cambia schema» a schema concluso.
-- Pulsanti ricorrenti: «Cambia schema», «Controlla …», «Fornisci aiuto», «Mostra la soluzione». Durante l'effetto di apertura dello schema le righe `.btn-row`, `.link-row` e `#board-wrap` sono rese `inert` (anche quelle nel pannello a destra).
+- Pulsanti ricorrenti: «Cambia schema», «Controlla …», «Fornisci aiuto», «Mostra la soluzione». Durante la pausa e la comparsa di uno schema nuovo schema e comandi sono `inert`: ci pensa il nucleo.
 - Feedback con tono calmo: classi `feedback--ok` / `--hint` / `--info`; niente rosso, niente timer, niente vite.
 - Aiuto graduale prima della soluzione completa.
 - Coordinate: impostazione locale «Coordinate» (nessuna / stile scacchi `a1` in basso a sinistra / stile foglio di calcolo `A1` in alto a sinistra), di default nessuna. Le etichette stanno fuori dallo schema, per non confondersi con le lettere delle regioni e dei gruppi. Con «nessuna» i testi restano «riga 3, colonna 8». Ogni modulo della logica riceve i nomi con `setNames(LogicaLab.coords.names(stile, n))` prima di generare, ripristinare o valutare, e riparte quando l'impostazione cambia.
@@ -177,8 +177,21 @@ Tra uno schema e il successivo lo spazio resta vuoto per 1 secondo: la pausa è 
 
 - **Senza pausa:** «Ricomincia», apertura della pagina (anche da un link), ripresa di una partita, «Rifai questa prova» e il ritorno alla prova di adesso. Durante la pausa «Rifai» non parte.
 - **Cronometro:** durante la pausa è fermo e nascosto.
-- **Suono:** parte dopo la pausa, quindi l'audio si attiva già al clic (`svegliaSuono()`), altrimenti Safari lo blocca.
+- **Suono:** parte dopo la pausa, quindi l'audio si attiva già al clic (`LogicaLab.comparsa.svegliaSuono()`), altrimenti Safari lo blocca.
 - **App nuova:** ciò che riguarda lo schema di prima e sta fuori da `#board-wrap` ha `data-pausa="nascondi"` (oggi `#timer`, `#dock-box`, `#fix-pane`).
+
+## Comparsa dello schema nuovo (dalla suite 1.68.0)
+
+Finita la pausa lo schema appare in dissolvenza in due passaggi: prima neutro, poi insieme gli elementi caratterizzanti. Durate, suono e blocco dei comandi sono in `LogicaLab.comparsa`, nel nucleo (vedi il suo README); ogni app dice solo che cosa appare dopo.
+
+| App | Prima | Poi (`elementi`, `celle`) |
+|---|---|---|
+| Sudoku | griglia | regioni e numeri; nel puzzle delle regioni anche i posti vuoti e `#dock-box` |
+| Star Battle | griglia | regioni con le lettere, stelle |
+| Hashi (`hashi-board.js`) | riquadro vuoto | tutto il disegno. Anche i puntini: stanno solo dove non ci sono isole e da soli le svelerebbero |
+
+- **C'è** in `newPuzzle()`: dopo la pausa e all'apertura della pagina con uno schema nuovo (qui senza suono). **Non c'è** con «Ricomincia», riprendendo una partita e con «Rifai questa prova».
+- **Impostazioni di ogni app:** `openEffect` («Dissolvenza» o «Nessun effetto») e `sounds` («Suono leggero durante l'effetto», spento all'inizio).
 
 ## Codice degli schemi (dalla suite 1.65.0, `shared/js/codice-schema.js`)
 

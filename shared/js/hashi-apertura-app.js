@@ -20,7 +20,8 @@ LogicaLab.hashiAperturaApp = (function () {
     LogicaLab.settings.registerLocal(APP_ID, [
       LogicaLab.coords.field,
       { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
-        options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] }
+        options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] },
+      { id: 'sounds', label: 'Suono leggero durante l\'effetto', type: 'checkbox', default: false }
     ]);
 
     const $ = sel => document.querySelector(sel);
@@ -48,7 +49,7 @@ LogicaLab.hashiAperturaApp = (function () {
       appId: APP_ID, livelli: LEVELS, levelEl: levelEl,
       genera: (l, passo, seme) => Hashi.generate(l.id, passo, seme),
       puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
-      avvisa: t => setFeedback('info', t), occupato: () => board.isRevealing()
+      avvisa: t => setFeedback('info', t), occupato: () => LogicaLab.comparsa.inCorso()
     });
 
     const styleNow = () => LogicaLab.coords.styleOf(APP_ID);
@@ -131,7 +132,7 @@ LogicaLab.hashiAperturaApp = (function () {
 
     /* Un tocco: tra due isole cambia il ponte; su un'isola la sceglie, e la seconda isola completa il gesto. */
     function activate(key) {
-      if (finished || board.isRevealing()) return;
+      if (finished || LogicaLab.comparsa.inCorso()) return;
       const n = Number(key.slice(1));
       if (key[0] === 'b') { selected = null; cycle(n); return; }
       if (selected === null || selected === n) { selected = selected === n ? null : n; LogicaLab.misure.utile(); render(); return; }
@@ -227,7 +228,7 @@ LogicaLab.hashiAperturaApp = (function () {
 
     /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
     function newPuzzle(byUser, link) {
-      board.endOpening();
+      LogicaLab.comparsa.ferma();
       leaveProof();
       puzzle = codice.prossimo(link);
       if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
@@ -240,13 +241,14 @@ LogicaLab.hashiAperturaApp = (function () {
       render();
       LogicaLab.misure.prova(APP_ID, puzzle, tally);
       saveState();
-      board.playOpening(0, !!byUser, () => setFeedback('info', 'Preparo il nuovo schema…'),
-        () => { clearFeedback(); codice.mostraAvviso(); });
+      setFeedback('info', 'Preparo il nuovo schema…');
+      board.comparsa(!!byUser, () => { clearFeedback(); codice.mostraAvviso(); });      // il suono parte solo dopo un clic dell'utente
     }
 
     /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
     function cambiaSchema() {
-      board.endOpening();
+      LogicaLab.comparsa.ferma();
+      board.svegliaSuono();
       LogicaLab.pausa(() => newPuzzle(true));
     }
 
@@ -383,7 +385,7 @@ LogicaLab.hashiAperturaApp = (function () {
       activate: activate,
       pick: (x, y) => puzzle ? Hashi.pick(puzzle, drawn, x, y) : null,
       size: () => puzzle ? puzzle.n : 0,
-      active: () => !finished && !board.isRevealing()
+      active: () => !finished && !LogicaLab.comparsa.inCorso()
     });
 
     $('#btn-new').addEventListener('click', cambiaSchema);

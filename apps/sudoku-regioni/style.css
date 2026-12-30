@@ -74,10 +74,3 @@ body.is-dragging { user-select: none; -webkit-user-select: none; cursor: grabbin
   .piece { padding: .25rem; border-width: 2px; }
   .piece__grid .cell { font-size: 1rem; }
 }
-
-/* Effetto quando appare un nuovo schema (come nelle altre app Sudoku) */
-.board.is-opening { animation: boardIn 800ms ease-out both; }
-@keyframes boardIn {
-  from { opacity: 0; transform: rotate(-4deg) scale(.92); filter: blur(8px); }
-  to   { opacity: 1; transform: none; filter: none; }
-}

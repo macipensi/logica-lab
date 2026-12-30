@@ -1,10 +1,10 @@
 /* Logica Lab – lo schema Hashi sullo schermo, comune a tutte le app Hashi: disegno in SVG, tastiera, tocco
-   ed effetto di apertura. Non sa niente del tipo di esercizio: le app decidono che cosa fa un tocco.
+   e comparsa di uno schema nuovo. Non sa niente del tipo di esercizio: le app decidono che cosa fa un tocco.
 
        const board = LogicaLab.hashiBoard.create({ appId, boardEl });
        board.render(puzzle, stileCoordinate, { island(i), bridge(b, k) });   // le etichette sono facoltative
        board.bind({ activate(chiave), pick(x, y), size(), active() });        // chiavi: 'i3' isola, 'b5' ponte
-       board.playOpening(quantiPonti, conSuono, primaDi, dopo);  board.endOpening();  board.isRevealing();
+       board.svegliaSuono();  board.comparsa(conSuono, dopo);
 
    Un ponte con m = 0 non si vede, ma resta raggiungibile da tastiera. */
 window.LogicaLab = window.LogicaLab || {};
@@ -80,7 +80,6 @@ LogicaLab.hashiBoard = (function () {
         const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
         const g = el('g', { 'data-key': 'b' + bi, role: 'button', tabindex: -1, 'aria-pressed': 'false',
                             'aria-label': bridgeText(b, bi) }, 'bridge', gB);
-        g.style.setProperty('--i', bi);
         el('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 }, 'glow', g);
         const offs = b.m < 1 ? [] : b.m > 2 ? [-0.21, 0, 0.21] : b.m > 1 ? [-0.1, 0.1] : [0];
         offs.forEach(o => {
@@ -115,70 +114,23 @@ LogicaLab.hashiBoard = (function () {
       if (items[0]) items[0].setAttribute('tabindex', '0');
     }
 
-    /* ---------- Effetto di apertura di un nuovo schema ---------- */
+    /* ---------- Comparsa di uno schema nuovo ---------- */
 
-    const OPEN_BOARD_MS = 800, OPEN_STEP_MS = 90, OPEN_DRAW_MS = 400;   // devono coincidere con style.css
-    const NOTES = [523, 587, 659, 784, 880];    // scala pentatonica: suoni morbidi, mai stonati
-    let revealing = false, openTimer = null, audioCtx = null;
+    /* In due passaggi: riquadro vuoto, poi isole, ponti e puntini (che stanno solo dove non ci sono isole: da soli le svelerebbero).
+       Durate, suono e blocco dei comandi: LogicaLab.comparsa, nel nucleo. */
+    const suoni = () => LogicaLab.settings.getLocal(appId, 'sounds');
 
-    /* L'effetto si spegne da solo se hai scelto "riduci animazioni" o "nessun effetto". */
-    function effectsOn() {
-      return LogicaLab.settings.getLocal(appId, 'openEffect') !== 'no'
-        && !LogicaLab.settings.getGlobal('reduceMotion')
-        && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function comparsa(conSuono, dopo) {
+      LogicaLab.comparsa({
+        elementi: '#board .hashi-svg',
+        suono: conSuono && suoni(),
+        effetti: LogicaLab.settings.getLocal(appId, 'openEffect') !== 'no',
+        dopo: dopo
+      });
     }
 
-    /* Il suono arriva dopo la pausa tra due schemi: l'audio si attiva già al clic, altrimenti Safari lo blocca. */
-    function svegliaSuono() {
-      if (!LogicaLab.settings.getLocal(appId, 'sounds')) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-      } catch (e) { /* senza audio si va avanti lo stesso */ }
-    }
-
-    /* Un suono breve e morbido (volume basso), solo se attivato nelle impostazioni. */
-    function tick(delayMs, i) {
-      if (!LogicaLab.settings.getLocal(appId, 'sounds')) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const t = audioCtx.currentTime + delayMs / 1000;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = NOTES[i % NOTES.length];
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.04, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start(t); osc.stop(t + 0.3);
-      } catch (e) { /* senza audio si va avanti lo stesso */ }
-    }
-
-    /* Durante l'effetto griglia e pulsanti di gioco sono bloccati (inert). */
-    function setInert(on) {
-      document.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(e => { e.inert = on; });
-    }
-
-    function endOpening() {
-      clearTimeout(openTimer);
-      revealing = false;
-      boardEl.classList.remove('is-opening');
-      void boardEl.offsetWidth;          // così l'animazione può ripartire al prossimo schema
-      setInert(false);
-    }
-
-    function playOpening(count, withSound, onStart, onEnd) {
-      if (!effectsOn()) return;
-      revealing = true;
-      setInert(true);
-      boardEl.classList.add('is-opening');
-      onStart();
-      if (withSound) for (let i = 0; i < count; i++) tick(OPEN_BOARD_MS + i * OPEN_STEP_MS, i);
-      openTimer = setTimeout(() => { endOpening(); onEnd(); },
-                             OPEN_BOARD_MS + count * OPEN_STEP_MS + OPEN_DRAW_MS);
-    }
+    /* Al clic, prima della pausa: dopo, Safari bloccherebbe il suono. */
+    function svegliaSuono() { if (suoni()) LogicaLab.comparsa.svegliaSuono(); }
 
     function bind(h) {
       /* Tastiera: un solo punto di sosta nello schema, poi si naviga con le frecce; Invio o Spazio segnano. */
@@ -216,7 +168,7 @@ LogicaLab.hashiBoard = (function () {
       });
     }
 
-    return { render, bind, svegliaSuono: svegliaSuono, playOpening, endOpening, isRevealing: () => revealing };
+    return { render, bind, svegliaSuono, comparsa };
   }
 
   return { create: create };

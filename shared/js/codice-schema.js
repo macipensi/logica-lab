@@ -95,16 +95,16 @@
        puzzle()                         lo schema sullo schermo
        genera(livello, passo, seme, corretto, numero)   crea lo schema (può lanciare un errore: si prova un altro numero)
        restore(), nuovo(link)           riprende la partita salvata; comincia uno schema (quello del link, se c'è)
-       avvisa(testo), occupato()        mostra un messaggio; c'è l'effetto di apertura?
+       avvisa(testo), occupato()        mostra un messaggio; sta comparendo lo schema (LogicaLab.comparsa)?
        quantiCorretti()                 facoltativo, «trova gli errori»: con quale frequenza proporre schemi già corretti
        corretto(livello, passo, numero) facoltativo: la regola dell'app al posto di nasceCorretto
        vecchiLink                       true se l'app ha avuto link con il solo numero */
   function crea(cfg) {
     let inAttesa = null;        // link di una Leggenda aperto prima che il patto fosse completo
-    let avviso = null;          // messaggio sul link, da mostrare dopo l'effetto di apertura
+    let avviso = null;          // messaggio sul link, da mostrare dopo la comparsa dello schema
     const corretto = cfg.corretto || ((l, passo, numero) => nasceCorretto(cfg.appId, scrivi(cfg.livelli, l.id, numero)));
 
-    /* Da chiamare quando finisce l'effetto di apertura. */
+    /* Da chiamare quando finisce la comparsa dello schema. */
     function mostraAvviso() {
       if (!avviso || cfg.occupato()) return;
       cfg.avvisa(avviso);

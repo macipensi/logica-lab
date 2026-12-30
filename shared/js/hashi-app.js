@@ -35,8 +35,8 @@ LogicaLab.hashiApp = (function () {
       { id: 'correctFreq', label: 'Quanto spesso lo schema è già corretto', type: 'select', default: 'media',
         options: [['rara', 'Raramente'], ['media', 'A volte'], ['frequente', 'Spesso']] },
       { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
-        options: [['si', 'Dissolvenza e ponti uno alla volta'], ['no', 'Nessun effetto']] },
-      { id: 'sounds', label: 'Suoni leggeri durante l\'effetto', type: 'checkbox', default: false }
+        options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] },
+      { id: 'sounds', label: 'Suono leggero durante l\'effetto', type: 'checkbox', default: false }
     ]);
 
     const $ = sel => document.querySelector(sel);
@@ -72,7 +72,7 @@ LogicaLab.hashiApp = (function () {
       quantiCorretti: () => P_VALID[LogicaLab.settings.getLocal(APP_ID, 'correctFreq')] || P_VALID.media,
       genera: (l, passo, seme, corretto) => Hashi.generate(l.id, passo, seme, corretto),
       puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
-      avvisa: t => setFeedback('info', t), occupato: () => board.isRevealing()
+      avvisa: t => setFeedback('info', t), occupato: () => LogicaLab.comparsa.inCorso()
     });
 
     /* ---------- Coordinate (shared/js/coords.js) ---------- */
@@ -160,7 +160,7 @@ LogicaLab.hashiApp = (function () {
     }
 
     function toggleMark(key) {
-      if (finished || board.isRevealing()) return;
+      if (finished || LogicaLab.comparsa.inCorso()) return;
       setMark(key, !marks.has(key));
       history.push(key);
       LogicaLab.misure.mossa();
@@ -277,19 +277,11 @@ LogicaLab.hashiApp = (function () {
         ? '<p>È il tuo tempo migliore finora.</p>' : '';
     }
 
-    /* ---------- Effetto di apertura di un nuovo schema (shared/js/hashi-board.js) ---------- */
-
-    const endOpening = () => board.endOpening();
-    function playOpenEffect(withSound) {
-      board.playOpening(puzzle.bridges.length, withSound,
-        () => setFeedback('info', 'Preparo il nuovo schema…'), () => { clearFeedback(); codice.mostraAvviso(); });
-    }
-
     /* ---------- Azioni ---------- */
 
     /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
     function newPuzzle(byUser, link) {
-      endOpening();
+      LogicaLab.comparsa.ferma();
       leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
       puzzle = codice.prossimo(link);
       if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
@@ -308,12 +300,13 @@ LogicaLab.hashiApp = (function () {
       updateTimer();
       LogicaLab.misure.prova(APP_ID, puzzle, tally, { valid: result.valid });
       saveState();
-      playOpenEffect(!!byUser);      // il suono parte solo dopo un clic dell'utente
+      setFeedback('info', 'Preparo il nuovo schema…');
+      board.comparsa(!!byUser, () => { clearFeedback(); codice.mostraAvviso(); });      // il suono parte solo dopo un clic dell'utente
     }
 
     /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
     function cambiaSchema() {
-      endOpening();
+      LogicaLab.comparsa.ferma();
       board.svegliaSuono();
       LogicaLab.pausa(() => newPuzzle(true));
     }
@@ -471,7 +464,7 @@ LogicaLab.hashiApp = (function () {
       activate: toggleMark,
       pick: (x, y) => puzzle ? Hashi.pick(puzzle, x, y) : null,
       size: () => puzzle ? puzzle.n : 0,
-      active: () => !finished && !board.isRevealing()
+      active: () => !finished && !LogicaLab.comparsa.inCorso()
     });
 
     $('#btn-new').addEventListener('click', cambiaSchema);
@@ -502,7 +495,7 @@ LogicaLab.hashiApp = (function () {
 
     // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.
     setInterval(() => {
-      if (finished || board.isRevealing() || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
+      if (finished || LogicaLab.comparsa.inCorso() || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
       elapsed++;
       updateTimer();
       if (elapsed % 10 === 0) saveState();

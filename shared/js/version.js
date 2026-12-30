@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.67.0',
-      data: '2026-12-29',
+      versione: '1.68.0',
+      data: '2026-12-30',
       novita: [
-        'Quando passi a uno schema nuovo, il suo spazio resta vuoto per un secondo: così si vede bene che lo schema è cambiato.',
-        'Succede in tutte le app, con «Cambia schema» e quando cambi grado di difficoltà.'
+        'Lo schema nuovo appare in due momenti: prima la griglia o il riquadro vuoto, poi tutto il resto insieme.',
+        'È così in tutte le app. Se preferisci, nelle impostazioni puoi togliere l\'effetto o aggiungere un suono leggero.'
       ],
       storia: [
+        { versione: '1.67.0', data: '2026-12-29', novita: [
+        'Quando passi a uno schema nuovo, il suo spazio resta vuoto per un secondo: così si vede bene che lo schema è cambiato.',
+        'Succede in tutte le app, con «Cambia schema» e quando cambi grado di difficoltà.'
+      ] },
         { versione: '1.66.0', data: '2026-12-29', novita: [
         'Anche negli Hashi e nei Sudoku ogni schema ha un codice, scritto sotto: con lo stesso codice tutta la classe ha lo stesso schema.',
         'Il codice vale per l\'app in cui lo leggi: in un\'altra app dà uno schema diverso.'
@@ -355,12 +359,15 @@ LogicaLab.version = (function () {
     },
     apps: {
       'sudoku-regioni': {
-        versione: '1.5.0',
-        data: '2026-12-29',
+        versione: '1.6.0',
+        data: '2026-12-30',
         novita: [
-          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ],
         storia: [
+          { versione: '1.5.0', data: '2026-12-29', novita: [
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+        ] },
           { versione: '1.4.0', data: '2026-12-29', novita: [
           'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ] },
@@ -381,12 +388,15 @@ LogicaLab.version = (function () {
         ]
       },
       'sudoku-errori': {
-        versione: '1.5.0',
-        data: '2026-12-29',
+        versione: '1.6.0',
+        data: '2026-12-30',
         novita: [
-          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ],
         storia: [
+          { versione: '1.5.0', data: '2026-12-29', novita: [
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+        ] },
           { versione: '1.4.0', data: '2026-12-29', novita: [
           'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ] },
@@ -407,12 +417,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-errori': {
-        versione: '1.15.0',
-        data: '2026-12-29',
+        versione: '1.16.0',
+        data: '2026-12-30',
         novita: [
-          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ],
         storia: [
+          { versione: '1.15.0', data: '2026-12-29', novita: [
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+        ] },
           { versione: '1.14.1', data: '2026-12-29', novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -446,12 +459,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.14.0',
-        data: '2026-12-29',
+        versione: '1.15.0',
+        data: '2026-12-30',
         novita: [
-          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ],
         storia: [
+          { versione: '1.14.0', data: '2026-12-29', novita: [
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+        ] },
           { versione: '1.13.0', data: '2026-12-29', novita: [
           'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ] },
@@ -484,12 +500,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-apertura': {
-        versione: '1.5.0',
-        data: '2026-12-29',
+        versione: '1.6.0',
+        data: '2026-12-30',
         novita: [
-          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ],
         storia: [
+          { versione: '1.5.0', data: '2026-12-29', novita: [
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+        ] },
           { versione: '1.4.0', data: '2026-12-29', novita: [
           'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ] },
@@ -505,12 +524,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.13.0',
-        data: '2026-12-29',
+        versione: '1.14.0',
+        data: '2026-12-30',
         novita: [
-          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ],
         storia: [
+          { versione: '1.13.0', data: '2026-12-29', novita: [
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+        ] },
           { versione: '1.12.0', data: '2026-12-29', novita: [
           'Sotto lo schema c\'è il suo codice, per esempio «g3-4321»: chi apre il link con quel codice trova lo stesso schema.'
         ] },
@@ -539,12 +561,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.15.0',
-        data: '2026-12-29',
+        versione: '1.16.0',
+        data: '2026-12-30',
         novita: [
-          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ],
         storia: [
+          { versione: '1.15.0', data: '2026-12-29', novita: [
+          'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
+        ] },
           { versione: '1.14.1', data: '2026-12-29', novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },

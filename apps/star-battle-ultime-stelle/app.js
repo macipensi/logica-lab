@@ -25,8 +25,8 @@
     { id: 'autoCheck', label: 'Mostra subito i conflitti', type: 'checkbox', default: false,
       help: 'Di solito conviene controllare quando vuoi tu, con «Controlla lo schema».' },
     { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
-      options: [['si', 'Dissolvenza e stelle una alla volta'], ['no', 'Nessun effetto']] },
-    { id: 'sounds', label: 'Suoni leggeri durante l\'effetto', type: 'checkbox', default: false }
+      options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] },
+    { id: 'sounds', label: 'Suono leggero durante l\'effetto', type: 'checkbox', default: false }
   ]);
 
   const $ = sel => document.querySelector(sel);
@@ -118,7 +118,7 @@
     appId: APP_ID, livelli: LEVELS, levelEl: levelEl, vecchiLink: true,
     genera: (l, passo, seme, corretto, numero) => Object.assign(StarBattle.generate(l.sizes[passo], l.k, numero), { level: l.id, step: passo }),
     puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
-    avvisa: t => setFeedback('info', t), occupato: () => revealing
+    avvisa: t => setFeedback('info', t), occupato: () => inComparsa()
   });
 
   /* ---------- Coordinate (shared/js/coords.js) ---------- */
@@ -143,7 +143,6 @@
     boardEl.innerHTML = '';
     const firstOfRegion = {};
     if (focusIdx >= n * n) focusIdx = 0;
-    let starNo = 0;
 
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
@@ -176,11 +175,11 @@
         if (given.has(i)) {
           state = 'stella già messa';
           btn.classList.add('is-given');
-          btn.appendChild(starSpan(starNo++));
+          btn.appendChild(starSpan());
         } else if (marks[i] === 2) {
           state = 'tua stella';
           btn.classList.add('is-mine');
-          btn.appendChild(starSpan(starNo++));
+          btn.appendChild(starSpan());
         } else if (marks[i] === 1) {
           state = 'segno';
           const dot = document.createElement('span');
@@ -206,10 +205,9 @@
     updateStatus();
   }
 
-  function starSpan(i) {
+  function starSpan() {
     const star = document.createElement('span');
     star.className = 'star';
-    star.style.setProperty('--i', i);
     star.textContent = '★';
     star.setAttribute('aria-hidden', 'true');
     return star;
@@ -225,7 +223,7 @@
   function resetView() { view = emptyView(); hintStep = 0; }
 
   function setCell(i, to, record) {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     const from = marks[i];
     if (from === to) return;
     marks[i] = to;
@@ -240,7 +238,7 @@
   }
 
   function onCell(i, forcedMode) {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     if (puzzle.given.includes(i)) {
       setFeedback('info', 'Questa stella era già al suo posto e non si sposta.');
       return;
@@ -252,7 +250,7 @@
 
   /* Annulla l'ultima mossa (nessuna conseguenza). */
   function undo() {
-    if (finished || revealing || history.length === 0) return;
+    if (finished || inComparsa() || history.length === 0) return;
     LogicaLab.misure.annulla();
     const h = history.pop();
     marks[h.i] = h.from;
@@ -264,7 +262,7 @@
 
   /* Ricomincia lo stesso schema da capo. */
   function restart() {
-    if (revealing) return;
+    if (inComparsa()) return;
     LogicaLab.misure.ricomincia();
     marks = new Array(puzzle.n * puzzle.n).fill(0);
     history = []; elapsed = 0;
@@ -332,77 +330,28 @@
       (k === 1 ? 'la stella mancante' : 'le ' + k + ' stelle mancanti') + '.' + recordNote(nb) + advanceLadder() + pauseNote());
   }
 
-  /* ---------- Effetto di apertura di un nuovo schema (come nella prima app) ---------- */
+  /* ---------- Comparsa di uno schema nuovo ---------- */
 
-  const OPEN_BOARD_MS = 800, OPEN_STEP_MS = 160, OPEN_POP_MS = 400;   // devono coincidere con style.css
-  const NOTES = [523, 587, 659, 784, 880];    // scala pentatonica: suoni morbidi, mai stonati
-  let revealing = false, openTimer = null, audioCtx = null;
+  /* In due passaggi: griglia, poi regioni e stelle. Durate, suono e blocco dei comandi: LogicaLab.comparsa, nel nucleo. */
+  const inComparsa = () => LogicaLab.comparsa.inCorso();
+  const suoni = () => LogicaLab.settings.getLocal(APP_ID, 'sounds');
 
-  /* L'effetto si spegne da solo se hai scelto "riduci animazioni" o "nessun effetto". */
-  function effectsOn() {
-    return LogicaLab.settings.getLocal(APP_ID, 'openEffect') !== 'no'
-      && !LogicaLab.settings.getGlobal('reduceMotion')
-      && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
-
-  /* Il suono arriva dopo la pausa tra due schemi: l'audio si attiva già al clic, altrimenti Safari lo blocca. */
-  function svegliaSuono() {
-    if (!LogicaLab.settings.getLocal(APP_ID, 'sounds')) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    } catch (e) { /* senza audio si va avanti lo stesso */ }
-  }
-
-  /* Un suono breve e morbido (volume basso), solo se attivato nelle impostazioni. */
-  function tick(delayMs, i) {
-    if (!LogicaLab.settings.getLocal(APP_ID, 'sounds')) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const t = audioCtx.currentTime + delayMs / 1000;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = NOTES[i % NOTES.length];
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.04, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t); osc.stop(t + 0.3);
-    } catch (e) { /* senza audio si va avanti lo stesso */ }
-  }
-
-  /* Durante l'effetto griglia e pulsanti di gioco sono bloccati (inert). */
-  function setInert(on) {
-    document.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(el => { el.inert = on; });
-  }
-
-  function endOpening() {
-    clearTimeout(openTimer);
-    revealing = false;
-    boardEl.classList.remove('is-opening');
-    void boardEl.offsetWidth;          // così l'animazione può ripartire al prossimo schema
-    setInert(false);
-  }
-
-  function playOpenEffect(withSound) {
-    if (!effectsOn()) return;
-    const stars = boardEl.querySelectorAll('.star');
-    revealing = true;
-    setInert(true);
-    boardEl.classList.add('is-opening');
+  function comparsa(conSuono) {
     setFeedback('info', 'Preparo il nuovo schema…');
-    stars.forEach((s, i) => { if (withSound) tick(OPEN_BOARD_MS + i * OPEN_STEP_MS, i); });
-    openTimer = setTimeout(() => { endOpening(); clearFeedback(); codice.mostraAvviso(); },
-                           OPEN_BOARD_MS + stars.length * OPEN_STEP_MS + OPEN_POP_MS);
+    LogicaLab.comparsa({
+      elementi: '#board .star, #board .tag-letter',
+      celle: '#board .cell',
+      suono: conSuono && suoni(),
+      effetti: LogicaLab.settings.getLocal(APP_ID, 'openEffect') !== 'no',
+      dopo: () => { clearFeedback(); codice.mostraAvviso(); }
+    });
   }
 
   /* ---------- Azioni ---------- */
 
   /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
   function newPuzzle(byUser, link) {
-    endOpening();
+    LogicaLab.comparsa.ferma();
     leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
     puzzle = codice.prossimo(link);
     const level = levelOf(puzzle.level);
@@ -421,13 +370,13 @@
     updateTimer();
     LogicaLab.misure.prova(APP_ID, puzzle, tally);
     saveState();
-    playOpenEffect(byUser === true);      // il suono parte solo dopo un clic dell'utente
+    comparsa(!!byUser);      // il suono parte solo dopo un clic dell'utente
   }
 
   /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
   function cambiaSchema() {
-    endOpening();
-    svegliaSuono();
+    LogicaLab.comparsa.ferma();
+    if (suoni()) LogicaLab.comparsa.svegliaSuono();      // al clic: dopo la pausa Safari lo bloccherebbe
     LogicaLab.pausa(() => newPuzzle(true));
   }
 
@@ -456,7 +405,7 @@
   }
 
   function checkPuzzle() {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     const res = StarBattle.check(puzzle, playerStars());
     resetView();
     if (res.status === 'solved') { complete(); return; }
@@ -471,7 +420,7 @@
   /* Tre livelli di aiuto, ognuno più esplicito del precedente (gli stessi in tutte le app).
      Nessuna penalità: chiedere aiuto è una strategia normale. */
   function giveHint() {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     helped = true;
     tally.hints++;
     hintStep = Math.min(hintStep + 1, 3);
@@ -490,7 +439,7 @@
 
   /* Chiede conferma prima di mostrare la soluzione, per evitare clic involontari. */
   function askReveal() {
-    if (finished || revealing) return;
+    if (finished || inComparsa()) return;
     const yes = document.createElement('button');
     yes.type = 'button'; yes.className = 'btn'; yes.textContent = 'Sì, mostra la soluzione';
     const no = document.createElement('button');
@@ -600,7 +549,7 @@
 
   // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.
   setInterval(() => {
-    if (finished || revealing || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
+    if (finished || inComparsa() || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
     elapsed++;
     updateTimer();
     if (elapsed % 10 === 0) saveState();

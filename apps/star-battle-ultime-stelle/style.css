@@ -12,22 +12,6 @@
 
 .status-line { margin: 0; text-align: center; font-weight: 600; color: var(--text-soft); min-height: 1.5em; }
 
-/* Effetto quando appare un nuovo schema: dissolvenza con lieve rotazione,
-   poi le stelle compaiono una alla volta (--i = posizione della stella). */
-.board.is-opening { animation: boardIn 800ms ease-out both; }
-.board.is-opening .star {
-  animation: starPop 400ms cubic-bezier(.2, 1.4, .4, 1) both;
-  animation-delay: calc(800ms + var(--i, 0) * 160ms);
-}
-@keyframes boardIn {
-  from { opacity: 0; transform: rotate(-4deg) scale(.92); filter: blur(8px); }
-  to   { opacity: 1; transform: none; filter: none; }
-}
-@keyframes starPop {
-  from { opacity: 0; transform: scale(.2) rotate(-90deg); }
-  to   { opacity: 1; transform: none; }
-}
-
 .game-col .timer { text-align: center; }
 .codice-schema { margin: 0; text-align: center; font-size: .85rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
 

@@ -25,8 +25,8 @@
     { id: 'correctFreq', label: 'Quanto spesso lo schema è già corretto', type: 'select', default: 'media',
       options: [['rara', 'Raramente'], ['media', 'A volte'], ['frequente', 'Spesso']] },
     { id: 'openEffect', label: 'Effetto quando appare un nuovo schema', type: 'select', default: 'si',
-      options: [['si', 'Dissolvenza e stelle una alla volta'], ['no', 'Nessun effetto']] },
-    { id: 'sounds', label: 'Suoni leggeri durante l\'effetto', type: 'checkbox', default: false }
+      options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] },
+    { id: 'sounds', label: 'Suono leggero durante l\'effetto', type: 'checkbox', default: false }
   ]);
 
   const $ = sel => document.querySelector(sel);
@@ -60,7 +60,7 @@
     quantiCorretti: () => P_VALID[LogicaLab.settings.getLocal(APP_ID, 'correctFreq')] || P_VALID.media,
     genera: (l, passo, seme, corretto, numero) => Object.assign(StarBattle.generate(l.sizes[passo], l.errors, numero), { level: l.id, step: passo }),
     puzzle: () => puzzle, restore: () => restore(), nuovo: link => newPuzzle(false, link),
-    avvisa: t => setFeedback('info', t), occupato: () => revealing
+    avvisa: t => setFeedback('info', t), occupato: () => inComparsa()
   });
 
   /* ---------- Coordinate (shared/js/coords.js) ---------- */
@@ -268,80 +268,28 @@
       ? '<p>È il tuo tempo migliore finora.</p>' : '';
   }
 
-  /* ---------- Effetto di apertura di un nuovo schema ---------- */
+  /* ---------- Comparsa di uno schema nuovo ---------- */
 
-  const OPEN_BOARD_MS = 800, OPEN_STEP_MS = 160, OPEN_POP_MS = 400;   // devono coincidere con style.css
-  const NOTES = [523, 587, 659, 784, 880];    // scala pentatonica: suoni morbidi, mai stonati
-  let revealing = false, openTimer = null, audioCtx = null;
+  /* In due passaggi: griglia, poi regioni e stelle. Durate, suono e blocco dei comandi: LogicaLab.comparsa, nel nucleo. */
+  const inComparsa = () => LogicaLab.comparsa.inCorso();
+  const suoni = () => LogicaLab.settings.getLocal(APP_ID, 'sounds');
 
-  /* L'effetto si spegne da solo se hai scelto "riduci animazioni" o "nessun effetto". */
-  function effectsOn() {
-    return LogicaLab.settings.getLocal(APP_ID, 'openEffect') !== 'no'
-      && !LogicaLab.settings.getGlobal('reduceMotion')
-      && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
-
-  /* Il suono arriva dopo la pausa tra due schemi: l'audio si attiva già al clic, altrimenti Safari lo blocca. */
-  function svegliaSuono() {
-    if (!LogicaLab.settings.getLocal(APP_ID, 'sounds')) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    } catch (e) { /* senza audio si va avanti lo stesso */ }
-  }
-
-  /* Un suono breve e morbido (volume basso), solo se attivato nelle impostazioni. */
-  function tick(delayMs, i) {
-    if (!LogicaLab.settings.getLocal(APP_ID, 'sounds')) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const t = audioCtx.currentTime + delayMs / 1000;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = NOTES[i % NOTES.length];
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.04, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t); osc.stop(t + 0.3);
-    } catch (e) { /* senza audio si va avanti lo stesso */ }
-  }
-
-  /* Durante l'effetto griglia e pulsanti di gioco sono bloccati (inert). */
-  function setInert(on) {
-    document.querySelectorAll('#board-wrap, .btn-row, .link-row').forEach(el => { el.inert = on; });
-  }
-
-  function endOpening() {
-    clearTimeout(openTimer);
-    revealing = false;
-    boardEl.classList.remove('is-opening');
-    void boardEl.offsetWidth;          // così l'animazione può ripartire al prossimo schema
-    setInert(false);
-  }
-
-  function playOpenEffect(withSound) {
-    if (!effectsOn()) return;
-    const stars = boardEl.querySelectorAll('.star');
-    revealing = true;
-    setInert(true);
-    boardEl.classList.add('is-opening');
+  function comparsa(conSuono) {
     setFeedback('info', 'Preparo il nuovo schema…');
-    stars.forEach((s, i) => {
-      s.style.setProperty('--i', i);
-      if (withSound) tick(OPEN_BOARD_MS + i * OPEN_STEP_MS, i);
+    LogicaLab.comparsa({
+      elementi: '#board .star, #board .tag-letter',
+      celle: '#board .cell',
+      suono: conSuono && suoni(),
+      effetti: LogicaLab.settings.getLocal(APP_ID, 'openEffect') !== 'no',
+      dopo: () => { clearFeedback(); codice.mostraAvviso(); }
     });
-    openTimer = setTimeout(() => { endOpening(); clearFeedback(); codice.mostraAvviso(); },
-                           OPEN_BOARD_MS + stars.length * OPEN_STEP_MS + OPEN_POP_MS);
   }
 
   /* ---------- Azioni ---------- */
 
   /* link = lo schema di un codice; senza, un numero a caso del passo giusto. */
   function newPuzzle(byUser, link) {
-    endOpening();
+    LogicaLab.comparsa.ferma();
     leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
     puzzle = codice.prossimo(link);
     const level = levelOf(puzzle.level);
@@ -360,13 +308,13 @@
     updateTimer();
     LogicaLab.misure.prova(APP_ID, puzzle, tally);
     saveState();
-    playOpenEffect(!!byUser);      // il suono parte solo dopo un clic dell'utente
+    comparsa(!!byUser);      // il suono parte solo dopo un clic dell'utente
   }
 
   /* Si passa a uno schema nuovo («Cambia schema», grado): prima 1 secondo di vuoto (LogicaLab.pausa, nel nucleo). */
   function cambiaSchema() {
-    endOpening();
-    svegliaSuono();
+    LogicaLab.comparsa.ferma();
+    if (suoni()) LogicaLab.comparsa.svegliaSuono();      // al clic: dopo la pausa Safari lo bloccherebbe
     LogicaLab.pausa(() => newPuzzle(true));
   }
 
@@ -555,7 +503,7 @@
 
   // Il tempo scorre solo quando la pagina è visibile e lo schema non è concluso.
   setInterval(() => {
-    if (finished || revealing || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
+    if (finished || inComparsa() || document.hidden || !puzzle || LogicaLab.pausa.inCorso()) return;
     elapsed++;
     updateTimer();
     if (elapsed % 10 === 0) saveState();
