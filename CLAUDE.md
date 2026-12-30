@@ -8,7 +8,7 @@ Legenda: **[C]** confermato dall'utente · **[P]** proposta o scelta di Claude �
 ## Scopo e stato
 - App di logica per la scuola media, percepite come un unico set. [C]
 - Sette app pubblicate su GitHub Pages; Netlify resta in parallelo. [C]
-- Nessun lavoro lasciato a metà, salvo il ramo `rifai-prova` (vedi sotto). I test di `logica-lab` e `labirinti` passano (27 dicembre).
+- Nessun lavoro lasciato a metà, salvo il ramo `rifai-prova` (vedi sotto). I test di `logica-lab` passano (30 dicembre); quelli di `labirinti` passavano il 27.
 - Prove fatte solo in un browser simulato per le ultime novità: mancano PC di scuola, touchpad, tocco e telefono.
 
 ## Repo
@@ -19,14 +19,14 @@ Tutti sotto `github.com/macipensi/`, clonati uno accanto all'altro.
 | `logica-lab` (pubblico) | questa suite | carica il `nucleo` |
 | `nucleo` (pubblico) | parti comuni, in `v1/` | unica origine delle parti comuni |
 | `labirinti` (pubblico) | suite dei labirinti | carica il `nucleo` |
-| `circuiti` (pubblico) | suite dei circuiti | carica dal `nucleo` la Home, i temi e, nelle app 01 e 02, `levels`, `messages`, `tiles-core` e `session` |
+| `circuiti` (pubblico) | suite dei circuiti | carica dal `nucleo` la Home, stile, temi, impostazioni e, nelle app 01 e 02, testata, gradi e sessioni; non ancora la lezione |
 | `metaprogetto01` (privato) | documenti comuni e riassunti delle suite | niente codice delle app |
 
 ## Dipendenze
 - **Ciò che arriva su `main` di `nucleo` va subito online in tutte le suite.** Prima si prova in ognuna. Un cambiamento incompatibile va in `v2/`. [C: parti comuni solo nel nucleo]
 - La Home (`home.js`, `home.css`) è usata da tutte e tre le suite. `apps.js`: `gruppo`, `livello` (ordine), `breve`, `pubblicata`, `status`.
 - Ogni suite ha chiavi di salvataggio proprie (`suite.js` → `chiave`): non cambiarle.
-- Dal 28 dicembre 2026 Circuiti non usa più copie del nucleo: una modifica a `levels`, `messages`, `tiles-core`, `session` o `temi-suite.css` arriva subito anche lì.
+- Dal 28 dicembre 2026 Circuiti non usa più copie del nucleo: una modifica a stile, temi, impostazioni e «Personalizza» arriva subito anche lì; a testata, gradi, messaggi e sessioni, nelle app 01 e 02.
 - Formati letti anche fuori dalle app: chiave di lezione (`2B-K7M4P`, prima codice `LL1`), resoconto `LLR1`, dati `LLD2` e, fino alla 1.63.0, `LLD1` (`docs/` del nucleo). Ogni app nuova ha una sigla in `suite-elenco.js`, nel nucleo, prima di essere pubblicata. L'indice sui resoconti sarà calcolato da un'app separata dell'utente. [C] [?] stato di quell'app.
 - Lezione, avatar, resoconto di lezione e misure sono nel nucleo (README, «Lezione comune»), sotto `palestra.`: una sola lezione per tutte le suite che la usano. [C]
 
@@ -96,7 +96,7 @@ for t in $(git ls-files '*.test.js'); do (cd "$(dirname "$t")" && node "$(basena
 - Star Battle 9 × 9 (Leggenda di «trova gli errori»): la nona regione non ha nome né colore. Rimandato dall'utente. [C]
 - «Ultime stelle»: compare «Mancano 1 stella».
 - Con obiettivi oltre 40 prove, le tessere più vecchie non vengono disegnate (`tiles-core.js`, nel nucleo).
-- Ramo `rifai-prova` («Rifai questa prova» in tutte le app, 23 dicembre): non unito e ora in conflitto con `main`. Oggi la funzione c'è solo nei Sudoku. [?] perché sia rimasto indietro: chiedere prima di toccarlo.
+- Ramo `rifai-prova` («Rifai questa prova» in tutte le app, 23 dicembre): non unito e ora in conflitto con `main`. Oggi la funzione c'è solo nei Sudoku. Non si riprende così com'è e non va eliminato; se estendere la funzione si decide in MAIN. [C]
 - Consegna dei dati: da provare con il modulo vero e sui PC di scuola.
 - Colori del tema Caldo e loghi: provvisori.
 
