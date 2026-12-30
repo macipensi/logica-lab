@@ -1,0 +1,12 @@
+/* Stili specifici di «Hashi: ponti e numeri». Gli stili dello schema stanno in shared/css/hashi.css.
+   I :where() tengono bassa la specificità: «da rivedere», «aiuto», focus e isola scelta restano quelli comuni. */
+
+/* Ponti già disegnati (spessi) e ponti aggiunti (più sottili, nel colore dei pulsanti) */
+.bridge:where(.is-given) .line { stroke-width: .13; }
+.bridge:where(.is-mine) .line { stroke: var(--brand); stroke-width: .07; }
+
+/* Isola con tutti i suoi ponti; numero da scoprire (bordo tratteggiato) e poi scoperto */
+.island:where(.is-full) .disc { fill: var(--brand-soft); }
+.island:where(.is-unknown) .disc { stroke-dasharray: .16 .09; }
+.island:where(.is-unknown, .is-found) .num { fill: var(--brand); }
+.island:where(.is-found) .disc { fill: var(--brand-soft); stroke: var(--brand); stroke-width: .1; }

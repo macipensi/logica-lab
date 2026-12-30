@@ -31,6 +31,7 @@ logica-lab/
 │       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, comparsa), per tutte le app Hashi
 │       ├── hashi-apertura.js   motore dell'«apertura»: regola dei ponti certi, risolutore, generatore, controllo, aiuti; funziona anche in Node
 │       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
+│       ├── hashi-completamento.js  motore di «ponti e numeri»: deduzioni, generatore, controllo, aiuti; funziona anche in Node
 │       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
 │       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, anche non interattiva, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
 │       ├── sigle.test.js      ogni app pubblicata ha la sua sigla nel nucleo (`suite-elenco.js`): `node shared/js/sigle.test.js`
@@ -50,6 +51,8 @@ logica-lab/
     │                           (`node apps/hashi-errori-2-ponti/puzzles.test.js`)
     ├── hashi-apertura/         Hashi (2 ponti), l'apertura: si tracciano i soli ponti certi, 4 gradi
     │                           (`node apps/hashi-apertura/puzzles.test.js`)
+    ├── hashi-completamento/    Hashi: ponti e numeri, si completano i ponti e si scoprono i «?», 4 gradi
+    │                           (`node apps/hashi-completamento/puzzles.test.js`)
     ├── sudoku-errori/          Sudoku 6 × 6 già completo, trova gli errori (numeri cambiati o scambiati), 4 livelli
     │                           (`node apps/sudoku-errori/puzzles.test.js`)
     └── sudoku-regioni/         Sudoku 6 × 6 tagliato nei suoi 6 riquadri: si rimettono i pezzi al loro posto, 4 livelli
@@ -84,6 +87,19 @@ Si parte dalle sole isole, si tracciano i ponti **già certi** e ci si ferma. Ce
 Il passo decide il lato dello schema. Ogni schema porta il suo `carico`: volume (ponti certi), coordinazione (l'isola più le vicine «1» da notare), spunti (= volume), catena (1), isole (da cui si può partire).
 
 A prova conclusa (risolta o con la soluzione) le isole toccate dai ponti certi si colorano con il colore del tema (`--brand-soft` e `--brand`); un anello segna quelle da cui, guardando solo loro e le vicine, si deduce almeno un ponte (`highlights()`; stile in `apps/hashi-apertura/style.css`).
+
+### Ponti e numeri (`apps/hashi-completamento/`)
+
+Mancano dei ponti e, sulle isole, dei numeri (`?`). Si tracciano solo i ponti: a schema concluso (risolto o con la soluzione) ogni «?» mostra il suo numero. I ponti già disegnati sono giusti e **completi**; da ogni isola parte almeno un ponte. «?» circa la metà dei collegamenti mancanti, mai due vicine ancora collegabili, soluzione unica, nessuno schema richiede di tirare a indovinare.
+
+| Grado | Che cosa serve | Ponti mancanti detti |
+|---|---|---|
+| Passeggiata | un'isola con il numero alla volta | sì |
+| Sfida | anche ragionare sulla «?» o sul totale | sì |
+| Impresa | sapere che le isole sono tutte collegate | no |
+| Leggenda | il collegamento almeno 3 volte | no |
+
+Il passo decide lato, isole e collegamenti mancanti (`puzzles.js`). Gli aiuti seguono la prima deduzione che porta a un ponte, partendo da quelli tracciati.
 
 ## Coordinate durante le spiegazioni (suite 1.50.0, `shared/js/coords.js`)
 
