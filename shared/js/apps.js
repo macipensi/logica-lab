@@ -256,6 +256,54 @@ LogicaLab.apps = [
     status: 'ready'
   },
   {
+    id: 'hashi-completamento',
+    logo: 'hashi-completamento.svg',
+    gruppo: 'hashi',
+    livello: 4,
+    title: 'Hashi: ponti e numeri',
+    breve: 'Completa lo schema',
+    pubblicata: '2026-12-30',
+    description: 'Mancano alcuni ponti e alcuni numeri: completa i ponti e scopri il numero di ogni «?».',
+    icon: '❓',
+    fasce: {
+      base: {
+        livello: 'esploratore', significato: 'Un’isola alla volta',
+        dettagli: [
+          'Schemi da 5 × 5 a 7 × 7. Tra due isole possono esserci uno o due ponti.',
+          'Basta guardare un’isola con il numero alla volta.',
+          'Sotto lo schema c’è scritto quanti ponti mancano.'
+        ]
+      },
+      intermedio: {
+        livello: 'avventuriero', significato: 'Ragiona anche sulle «?»',
+        dettagli: [
+          'Schemi da 6 × 6 a 8 × 8.',
+          'A un certo punto serve ragionare anche su una «?» (ha almeno un ponte) o sui ponti che mancano in tutto.',
+          'Sotto lo schema c’è scritto quanti ponti mancano.'
+        ]
+      },
+      avanzato: {
+        livello: 'esperto', significato: 'Tutte collegate',
+        dettagli: [
+          'Schemi da 7 × 7 a 8 × 8.',
+          'Serve ricordare che tutte le isole devono essere collegate: nessun gruppo può restare chiuso.',
+          'Quanti ponti mancano non è detto.'
+        ]
+      },
+      maestro: {
+        livello: 'maestro', significato: 'Ragionamenti a catena',
+        dettagli: [
+          'Schemi da 8 × 8 a 9 × 9.',
+          'Il collegamento tra tutte le isole serve più volte, un passo dopo l’altro. Quanti ponti mancano non è detto.',
+          'Ci vogliono pazienza e metodo; puoi sempre chiedere un aiuto.'
+        ]
+      }
+    },
+    passi: 'Dentro il grado gli schemi diventano più grandi e mancano più ponti e numeri. Con tre prove sicure di fila si sale; con errori o molti aiuti si torna a schemi più piccoli.',
+    path: 'apps/hashi-completamento/',
+    status: 'ready'
+  },
+  {
     id: 'sudoku-errori',
     logo: 'sudoku-trova-errori.svg',
     gruppo: 'sudoku',

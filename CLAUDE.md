@@ -7,7 +7,7 @@ Legenda: **[C]** confermato dall'utente · **[P]** proposta o scelta di Claude �
 
 ## Scopo e stato
 - App di logica per la scuola media, percepite come un unico set. [C]
-- Sette app pubblicate su GitHub Pages; Netlify resta in parallelo. [C]
+- Otto app pubblicate su GitHub Pages; Netlify resta in parallelo. [C]
 - Nessun lavoro lasciato a metà, salvo il ramo `rifai-prova` (vedi sotto). I test di `logica-lab` passano (30 dicembre); quelli di `labirinti` passavano il 27.
 - Prove fatte solo in un browser simulato per le ultime novità: mancano PC di scuola, touchpad, tocco e telefono.
 

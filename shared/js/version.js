@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.68.0',
+      versione: '1.69.0',
       data: '2026-12-30',
       novita: [
-        'Lo schema nuovo appare in due momenti: prima la griglia o il riquadro vuoto, poi tutto il resto insieme.',
-        'È così in tutte le app. Se preferisci, nelle impostazioni puoi togliere l\'effetto o aggiungere un suono leggero.'
+        'C\'è una nuova app Hashi, «Ponti e numeri»: mancano alcuni ponti e il numero di alcune isole.',
+        'Completa i ponti e scopri il numero di ogni «?».'
       ],
       storia: [
+        { versione: '1.68.0', data: '2026-12-30', novita: [
+        'Lo schema nuovo appare in due momenti: prima la griglia o il riquadro vuoto, poi tutto il resto insieme.',
+        'È così in tutte le app. Se preferisci, nelle impostazioni puoi togliere l\'effetto o aggiungere un suono leggero.'
+      ] },
         { versione: '1.67.0', data: '2026-12-29', novita: [
         'Quando passi a uno schema nuovo, il suo spazio resta vuoto per un secondo: così si vede bene che lo schema è cambiato.',
         'Succede in tutte le app, con «Cambia schema» e quando cambi grado di difficoltà.'
@@ -498,6 +502,14 @@ LogicaLab.version = (function () {
             'Più sali di livello, più errori ci possono essere; dentro ogni livello gli schemi diventano più impegnativi passo dopo passo.'
           ] }
         ]
+      },
+      'hashi-completamento': {
+        versione: '1.0.0',
+        data: '2026-12-30',
+        novita: [
+          'Completa i ponti mancanti e scopri il numero di ogni «?».'
+        ],
+        storia: []
       },
       'hashi-apertura': {
         versione: '1.6.0',
