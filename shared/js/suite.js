@@ -1,4 +1,4 @@
-/* L'identità di questa suite, letta dal nucleo comune (https://github.com/prof-pedrelli/nucleo).
+/* L'identità di questa suite, letta dal nucleo comune (https://github.com/macipensi/nucleo).
    Va caricato per primo, prima di settings.js. Non cambiare `chiave`: le sessioni salvate si perderebbero. */
 window.LogicaLab = window.LogicaLab || {};
 LogicaLab.suite = {

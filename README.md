@@ -2,7 +2,7 @@
 
 Set di web app didattiche per allenarsi a ragionare (puzzle logici). HTML + CSS + JavaScript classici, nessun build: si pubblica così com'è su GitHub Pages (e, in parallelo, su Netlify).
 
-**Sito pubblicato:** https://prof-pedrelli.github.io/logica-lab/
+**Sito pubblicato:** https://macipensi.github.io/logica-lab/
 
 ## Struttura
 
@@ -110,8 +110,8 @@ Con 3 prove sicure di fila si sale di un passo; con 4 punti di fatica si scende.
 
 ## Parti comuni: il nucleo
 
-Testata, sessioni, lezione (chiave, avatar, «Concludi lezione», dati delle prove), Resoconto, «Personalizza», «Come si usa», impostazioni, temi e caratteri stanno nel repo [`nucleo`](https://github.com/prof-pedrelli/nucleo)
-e le pagine li caricano da `https://prof-pedrelli.github.io/nucleo/v1/`. **Si modificano solo là**, anche dove questo file dice ancora `shared/js/…` o `shared/css/…`.
+Testata, sessioni, lezione (chiave, avatar, «Concludi lezione», dati delle prove), Resoconto, «Personalizza», «Come si usa», impostazioni, temi e caratteri stanno nel repo [`nucleo`](https://github.com/macipensi/nucleo)
+e le pagine li caricano da `https://macipensi.github.io/nucleo/v1/`. **Si modificano solo là**, anche dove questo file dice ancora `shared/js/…` o `shared/css/…`.
 L'identità della suite è in `shared/js/suite.js`. Per i test va clonato `nucleo` nella cartella accanto.
 
 ## App Sudoku: come sono fatte
@@ -151,7 +151,7 @@ python3 -m http.server 8000
 
 Il sito è statico (nessun build): si pubblica la cartella principale così com'è. Tutti i percorsi sono relativi, quindi funziona anche in una sottocartella come `/logica-lab/`. Non scrivere percorsi che iniziano con `/` nelle pagine o negli script.
 
-**GitHub Pages** (indirizzo: https://prof-pedrelli.github.io/logica-lab/): Settings → Pages → Source «Deploy from a branch», ramo `main`, cartella `/ (root)`. Si aggiorna da solo a ogni merge su `main`. Il file `.nojekyll` alla radice evita che Jekyll scarti file.
+**GitHub Pages** (indirizzo: https://macipensi.github.io/logica-lab/): Settings → Pages → Source «Deploy from a branch», ramo `main`, cartella `/ (root)`. Si aggiorna da solo a ogni merge su `main`. Il file `.nojekyll` alla radice evita che Jekyll scarti file.
 
 **Netlify** (resta attivo in parallelo): collega il repository GitHub a Netlify, build command vuoto, publish directory `.` (già nel `netlify.toml`).
 
@@ -211,7 +211,7 @@ In tutte le app ogni schema ha un codice, scritto sotto lo schema: `g3-4321`, ci
 
 L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`palestra.misure.v1`, comune alle suite che usano la lezione comune), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
 
-- **Consegna:** «Copia i dati della lezione» nel passo 2 di «Concludi lezione»; il testo si incolla nel modulo del docente. Formato `LLD2`: [`docs/formato-dati.md`](https://github.com/prof-pedrelli/nucleo/blob/main/docs/formato-dati.md) nel nucleo.
+- **Consegna:** «Copia i dati della lezione» nel passo 2 di «Concludi lezione»; il testo si incolla nel modulo del docente. Formato `LLD2`: [`docs/formato-dati.md`](https://github.com/macipensi/nucleo/blob/main/docs/formato-dati.md) nel nucleo.
 - **Lettura:** `docente/dati.html` unisce le risposte del modulo in un CSV (e scarica anche i dati del solo computer), di tutte le suite; legge `LLD1` e `LLD2`.
 - **Durata:** i dati sono di una lezione sola. Si cancellano con «Concludi e cancella»; se la lezione scade da sola restano, leggibili da `docente/dati.html`, finché non inizia la successiva (con o senza chiave, o dopo 2 ore di silenzio) e comunque dopo 7 giorni.
 - **Test:** nel nucleo, `test/misure.test.js` e `test/consegna.test.js`.
@@ -293,14 +293,14 @@ Dalla suite 1.64.0 la lezione è quella **comune a tutte le suite**, nel nucleo:
 
 ## Nucleo comune con le altre suite
 
-L'unica origine delle parti comuni è il repo [`nucleo`](https://github.com/prof-pedrelli/nucleo), cartella `v1/`: si modificano solo là.
+L'unica origine delle parti comuni è il repo [`nucleo`](https://github.com/macipensi/nucleo), cartella `v1/`: si modificano solo là.
 
 - **Logica Lab e Labirinti** le caricano dal nucleo pubblicato, senza copie.
 - **Circuiti** carica dal nucleo pubblicato la home (`home.js`, `home.css`), i colori dei temi (`temi-suite.css`, in tutte le pagine) e, nelle app 01 e 02, `levels.js`, `messages.js`, `tiles-core.js` e `session.js`. Il resto dell'interfaccia è suo. `session.js` salva in `localStorage` e si aspetta che la suite definisca `LogicaLab.apps` e `LogicaLab.sessionUI`.
 
 ## Carico ed esercizi
 
-I criteri comuni alle suite stanno in [`metaprogetto01/didattica/carico-ed-esercizi.md`](https://github.com/prof-pedrelli/metaprogetto01/blob/main/didattica/carico-ed-esercizi.md) (repo privato): leggerlo prima di progettare una prova, senza copiarlo qui.
+I criteri comuni alle suite stanno in [`metaprogetto01/didattica/carico-ed-esercizi.md`](https://github.com/macipensi/metaprogetto01/blob/main/didattica/carico-ed-esercizi.md) (repo privato): leggerlo prima di progettare una prova, senza copiarlo qui.
 
 - **App:** dichiara che cos'è una mossa e quali sono i vincoli (o perché le misure non si applicano).
 - **Prova:** ha i propri valori di Volume, Coordinazione, Spunti e Catena.

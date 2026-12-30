@@ -12,7 +12,7 @@ Legenda: **[C]** confermato dall'utente · **[P]** proposta o scelta di Claude �
 - Prove fatte solo in un browser simulato per le ultime novità: mancano PC di scuola, touchpad, tocco e telefono.
 
 ## Repo
-Tutti sotto `github.com/prof-pedrelli/`, clonati uno accanto all'altro.
+Tutti sotto `github.com/macipensi/`, clonati uno accanto all'altro.
 
 | Repo | Contenuto | Rapporto |
 |---|---|---|
