@@ -34,6 +34,7 @@ logica-lab/
 │       ├── hashi-completamento.js  motore di «ponti e numeri»: deduzioni, generatore, controllo, aiuti; funziona anche in Node
 │       ├── sudoku.js           motore comune delle app Sudoku (geometria dei riquadri, soluzione casuale, ricerca di schemi «vicini», generatore e controllo «trova gli errori»); funziona anche in Node
 │       ├── sudoku-ui.js        interfaccia comune delle app Sudoku: `LogicaLab.sudokuUI` (disegno della griglia, anche non interattiva, tastiera a frecce, tastierino, campi delle impostazioni «aiuto colori» e «correzione»)
+│       ├── star-battle-app.js interfaccia comune delle app Star Battle: `LogicaLab.starBattleApp` (regioni e stelle, partita salvata, «Annulla», «Ricomincia», aiuti, soluzione, regole); gli stili in `shared/css/star-battle.css`
 │       ├── sigle.test.js      ogni app pubblicata ha la sua sigla nel nucleo (`suite-elenco.js`): `node shared/js/sigle.test.js`
 │       └── sudoku-regioni.js   motore del «Puzzle delle regioni» (disposizioni valide dei pezzi, scelta degli indizi, controllo, aiuti); funziona anche in Node
 ├── docente/                    pagine per l’insegnante, non collegate alla Home: chiave di lezione (index.html) e dati delle prove (dati.html)
@@ -66,6 +67,11 @@ logica-lab/
 3. Aggiungi una voce in `shared/js/apps.js`, con `gruppo` (id di un gruppo esistente) e `livello` (1 = più semplice; decide l'ordine nel gruppo). Per un nuovo tipo di puzzle aggiungi prima il gruppo in `LogicaLab.gruppi`. `breve` è il nome sul tassello e `pubblicata` (AAAA-MM-GG) fa comparire «Nuova» per 30 giorni: le regole sono nel README del nucleo.
 4. Usa `LogicaLab.progress.record(id, risolto)` per i progressi.
 5. Se lo schema è una griglia, supporta le coordinate (vedi sotto): carica `coords.js`, aggiungi `LogicaLab.coords.field` alle impostazioni locali, chiama `LogicaLab.coords.mount(...)` a fine disegno e fai nominare le celle nei testi con `LogicaLab.coords.names(...)`.
+
+## App Star Battle: come sono fatte
+
+Le due app condividono l'interfaccia (`shared/js/star-battle-app.js`) e gli stili (`shared/css/star-battle.css`).
+Ogni app ha in `app.js` solo ciò che è suo (segni sullo schema, controlli, testi degli aiuti), in `style.css` i soli stili propri, e un suo generatore in `puzzles.js`: i due generatori restano separati, perché cambiarli cambierebbe lo schema che corrisponde a un codice.
 
 ## App Hashi: come sono fatte
 
