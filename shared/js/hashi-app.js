@@ -120,7 +120,7 @@ LogicaLab.hashiApp = (function () {
       // Due righe: l'intervallo comprende «zero errori», come il pulsante
       statusEl.classList.add('status-line--intervallo');
       statusEl.innerHTML = 'Il numero di errori da trovare<br>è compreso tra: zero errori e ' +
-        lvl.errors + (lvl.errors === 1 ? ' errore' : ' errori');
+        lvl.errors + (lvl.errors === 1 ? '&nbsp;errore' : '&nbsp;errori');
       // «Isole non collegate» compare solo dove questo tipo di errore può esserci
       const kinds = Hashi.LEVELS[puzzle.level].steps[puzzle.step].kinds;
       splitBtn.hidden = !kinds.includes('gruppi');
