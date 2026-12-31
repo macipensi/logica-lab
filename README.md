@@ -30,6 +30,7 @@ logica-lab/
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
 │       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, comparsa), per tutte le app Hashi
 │       ├── hashi-annota.js     pannello di annotazione per il docente nelle app Hashi (`?annota`): test `node shared/js/hashi-annota.test.js`
+│       ├── hashi-errori-ponti.js  «trova gli errori» con gli errori sui ponti: generatore e controllo di unicità (non ancora usato dalle app); test `node shared/js/hashi-errori-ponti.test.js`
 │       ├── hashi-apertura.js   motore dell'«apertura»: regola dei ponti certi, risolutore, generatore, controllo, aiuti; funziona anche in Node
 │       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
 │       ├── hashi-completamento.js  motore di «ponti e numeri»: deduzioni, generatore, controllo, aiuti; funziona anche in Node
