@@ -20,10 +20,13 @@ LogicaLab.version = (function () {
         'Negli Hashi «trova gli errori» due ponti che si incrociano si segnano con una crocetta, toccando il punto in cui si attraversano.'
       ],
       storia: [
+        { versione: '1.72.1', data: '2026-12-31', novita: [
+        'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+        ] },
         { versione: '1.72.0', data: '2026-12-31', novita: [
         'Nelle app Hashi il grado di difficoltà si sceglie con quattro pulsanti.',
         'Ogni grado ha il suo simbolo, una testa di vite diversa.'
-        ] },
+      ] },
         { versione: '1.71.2', data: '2026-12-31', novita: [
         'Il nome di ogni app Hashi ora dice tra parentesi quanti ponti ci possono essere tra due isole.'
         ] },
@@ -504,9 +507,12 @@ LogicaLab.version = (function () {
           'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.17.1', data: '2026-12-31', novita: [
+          'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+          ] },
           { versione: '1.17.0', data: '2026-12-31', novita: [
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
-          ] },
+        ] },
           { versione: '1.16.2', data: '2026-12-31', novita: [
           'L\'app ora si chiama «Hashi (1 ponte): trova gli errori».'
         ] },
@@ -572,12 +578,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-apertura': {
-        versione: '1.8.0',
+        versione: '1.8.1',
         data: '2026-12-31',
         novita: [
-          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
+          'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
         ],
         storia: [
+          { versione: '1.8.0', data: '2026-12-31', novita: [
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
+        ] },
           { versione: '1.7.0', data: '2026-12-31', novita: [
           'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
         ] },
@@ -608,9 +617,12 @@ LogicaLab.version = (function () {
           'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.16.1', data: '2026-12-31', novita: [
+          'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+          ] },
           { versione: '1.16.0', data: '2026-12-31', novita: [
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
-          ] },
+        ] },
           { versione: '1.15.1', data: '2026-12-31', novita: [
           'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
         ] },
