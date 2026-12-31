@@ -1,0 +1,26 @@
+/* I quattro pulsanti del grado di difficoltà, con la testa di vite (shared/js/gradi-vite.js).
+   Le teste hanno colori propri, uguali in tutti i temi: l'impronta chiara sta sempre sul disco scuro, quindi si legge
+   anche in alto contrasto. La forma e il nome bastano a distinguere i gradi: il colore non è l'unico segnale. */
+.vite {
+  --vite-disco: #20242b; --vite-impronta: #f4f4f2;
+  --vite-verde: #2e8b57; --vite-blu: #2f6fc4; --vite-ambra: #e0a020; --vite-grigio: #8a9099;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(5.4rem, 1fr)); gap: .4rem; flex: 1 0 100%;
+}
+.vite__scelta {
+  display: flex; flex-direction: column; align-items: center; gap: .25rem; min-width: 0; min-height: 44px;
+  padding: .4rem .15rem; font: inherit; font-size: .85rem; color: var(--text); cursor: pointer;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 10px;
+}
+.vite__scelta:hover { background: var(--brand-soft); }
+.vite__scelta:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.vite__scelta[aria-pressed="true"] {
+  background: var(--brand-soft); border-color: var(--text); box-shadow: inset 0 0 0 2px var(--text); font-weight: 700;
+}
+.vite__testa { width: 2.6rem; height: 2.6rem; flex: none; }
+.vite__testa--verde .vite__fondo { fill: var(--vite-verde); }
+.vite__testa--blu .vite__fondo { fill: var(--vite-blu); }
+.vite__testa--ambra .vite__fondo { fill: var(--vite-ambra); }
+.vite__testa--grigio .vite__fondo { fill: var(--vite-grigio); }
+.vite__disco { fill: var(--vite-disco); }
+.vite__impronta { fill: var(--vite-impronta); }
+#level.vite-origine, .topbar label[for="level"][hidden] { display: none; }

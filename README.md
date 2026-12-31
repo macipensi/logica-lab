@@ -122,6 +122,8 @@ Se un testo indica un punto, per quel tempo l'app mostra come trovarlo, senza ca
 
 ## Progressione dentro il grado di difficoltà
 
+Nelle app Hashi il grado si sceglie con quattro pulsanti a testa di vite (`shared/js/gradi-vite.js` e `shared/css/gradi-vite.css`, soluzione provvisoria): piatta, Phillips, Allen, Torx. Il selettore `#level` resta nascosto nella pagina.
+
 Il **grado** (Passeggiata, Sfida, Impresa, Leggenda) lo sceglie chi si allena e decide quanto si chiede (errori, stelle mancanti, pezzi). Il **passo**, invisibile, decide su che schema, e si regola da solo con `shared/js/ladder.js` (test: `node shared/js/ladder.test.js`):
 
 | Esito della prova | Serie | Fatica |
