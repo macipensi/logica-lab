@@ -133,7 +133,7 @@ LogicaLab.apps = [
         dettagli: [
           'Schemi piccoli, da 6 × 6 a 7 × 7. Tra due isole c\'è al massimo un ponte.',
           'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, due ponti dove ne basta uno, un\'isola con troppi ponti o troppo pochi.',
-          'A volte lo schema è già giusto: allora premi «Zero errori».'
+          'A volte lo schema è già giusto: allora premi «zero errori».'
         ]
       },
       intermedio: {
@@ -179,7 +179,7 @@ LogicaLab.apps = [
         dettagli: [
           'Schemi piccoli, da 6 × 6 a 7 × 7. Tra due isole possono esserci uno o due ponti.',
           'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, tre ponti tra due isole, un\'isola con troppi ponti o troppo pochi.',
-          'A volte lo schema è già giusto: allora premi «Zero errori».'
+          'A volte lo schema è già giusto: allora premi «zero errori».'
         ]
       },
       intermedio: {

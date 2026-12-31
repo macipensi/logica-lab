@@ -255,7 +255,7 @@
         const texts = [
           'Aiuto 1: prova a controllare una regola alla volta.',
           'Aiuto 2: confronta il numero di ogni isola con i ponti che partono da lei; poi guarda se i ponti sono dritti, se si incrociano e ' + (MAXM === 1 ? 'se tra due isole ce n\'è uno solo.' : 'se tra due isole non ce ne sono più di due.'),
-          'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «Zero errori».'
+          'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «zero errori».'
         ];
         return { id: 'valid', text: texts[level - 1], target: null, action: null };
       }
