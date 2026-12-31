@@ -21,6 +21,9 @@ LogicaLab.version = (function () {
         'Ogni grado ha il suo simbolo, una testa di vite diversa.'
       ],
       storia: [
+        { versione: '1.71.2', data: '2026-12-31', novita: [
+        'Il nome di ogni app Hashi ora dice tra parentesi quanti ponti ci possono essere tra due isole.'
+        ] },
         { versione: '1.71.1', data: '2026-12-31', novita: [
         'Negli Hashi «trova gli errori» è nuova la frase che dice quanti errori cercare, e il pulsante si chiama «zero errori».'
         ] },
@@ -498,6 +501,9 @@ LogicaLab.version = (function () {
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.16.2', data: '2026-12-31', novita: [
+          'L\'app ora si chiama «Hashi (1 ponte): trova gli errori».'
+        ] },
           { versione: '1.16.1', data: '2026-12-31', novita: [
           'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
         ] },
@@ -548,6 +554,9 @@ LogicaLab.version = (function () {
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.1.1', data: '2026-12-31', novita: [
+          'L\'app ora si chiama «Hashi (2 ponti): ponti e numeri».'
+        ] },
           { versione: '1.1.0', data: '2026-12-31', novita: [
           'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
         ] },

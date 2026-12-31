@@ -7,7 +7,7 @@ window.LogicaLab = window.LogicaLab || {};
   'use strict';
 
     const APP_ID = 'hashi-completamento';
-    const APP_TITLE = 'Hashi: ponti e numeri';
+    const APP_TITLE = 'Hashi (2 ponti): ponti e numeri';
     const Hashi = HashiCompletamento;
     const PAUSE_EVERY = 5;
     const Annota = LogicaLab.hashiAnnota;       // pannello del docente (?annota): senza, non fa nulla
