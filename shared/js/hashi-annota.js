@@ -20,6 +20,7 @@
   /* ---------- Le letture (senza pagina: si provano in Node) ---------- */
 
   const ponti = n => n === 0 ? 'nessun ponte' : n === 1 ? '1 ponte' : n + ' ponti';
+  const oraCe = n => n ? 'ora c\'è ' + ponti(n) : 'ora non c\'è nessun ponte';
   const grado = (p, i, drawn) => p.edges.reduce((s, e, k) => s + (e.a === i || e.b === i ? drawn[k] : 0), 0);
 
   /* Un ponte cambiato nelle app in cui si traccia. p.certain (apertura) o p.solution (ponti e numeri) dicono quanti
@@ -36,7 +37,7 @@
       else forse = 'Non è nella soluzione: un tentativo o un conto sbagliato?';
     } else {
       fatto = 'Con un altro tocco ha tolto ' + (from === 1 ? 'il ponte ' : 'il ponte doppio ') + tra + '.';
-      forse = from === giusti ? 'Era giusto: voleva un altro numero di ponti o ha cambiato idea?' : 'Si è accorto che non andava?';
+      forse = from === giusti ? 'Era giusto: voleva un altro numero di ponti o ha cambiato idea?' : 'Ha notato che non andava?';
     }
     const troppi = [e.a, e.b].filter(i => !(p.hidden || []).includes(i) && grado(p, i, drawn) > p.islands[i].num);
     troppi.forEach(i => {
@@ -52,7 +53,7 @@
       fatto: (messo ? 'Ha segnato ' : 'Ha tolto il segno: ') + cosa + '.',
       forse: messo
         ? (sbagliato ? 'Lì c\'è davvero un errore: ha riconosciuto la regola violata?' : 'Lì le regole sono rispettate: un\'ipotesi o una regola fraintesa?')
-        : (sbagliato ? 'Lì l\'errore c\'è: non era sicuro?' : 'Lì non c\'è errore: ha ricontrollato?')
+        : (sbagliato ? 'Lì l\'errore c\'è: aveva un dubbio?' : 'Lì non c\'è errore: ha ricontrollato?')
     };
   }
 
@@ -60,7 +61,7 @@
     const ultima = prima[prima.length - 1];
     if (ultima && ultima.tipo === 'aiuto' && Date.now() - ultima.t < 5000) return 'Scorre gli aiuti senza provare?';
     if (!prima.some(r => r.tipo === 'ponte' || r.tipo === 'segno')) return 'Non sa da dove partire?';
-    return 'Si è bloccato a questo punto?';
+    return 'Qui non sa come andare avanti?';
   }
 
   const SIMBOLI = {
@@ -74,7 +75,7 @@
   if (!attiva || !root.document) {
     return {
       attiva: false, prepara: spento, prova: spento, nota: spento, ponte: spento, segno: spento, aiuto: spento, fine: spento,
-      letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, SIMBOLI: SIMBOLI
+      letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI
     };
   }
 
@@ -274,6 +275,6 @@
       const r = corrente();
       if (r) nota('aiuto', String(testo).replace(/<[^>]*>/g, ''), letturaAiuto(r.righe));
     },
-    letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, SIMBOLI: SIMBOLI
+    letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI
   };
 });

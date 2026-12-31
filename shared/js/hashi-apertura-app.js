@@ -161,7 +161,7 @@ LogicaLab.hashiAperturaApp = (function () {
       const last = history.pop();
       drawn[last.e] = last.from;
       selected = null;
-      if (Annota.attiva) Annota.nota('annulla', 'Ha annullato: tra ' + nomeIsola(puzzle.edges[last.e].a) + ' e ' + nomeIsola(puzzle.edges[last.e].b) + ' ora c\'è ' + Annota.ponti(drawn[last.e]) + '.', 'Ci ha ripensato?');
+      if (Annota.attiva) Annota.nota('annulla', 'Ha annullato: tra ' + nomeIsola(puzzle.edges[last.e].a) + ' e ' + nomeIsola(puzzle.edges[last.e].b) + ' ' + Annota.oraCe(drawn[last.e]) + '.', 'Ci ha ripensato?');
       clearFeedback();
       render();
       saveState();
@@ -372,7 +372,7 @@ LogicaLab.hashiAperturaApp = (function () {
       LogicaLab.actions.solution(true);
       helped = true;
       tally.solution = true;
-      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Si è arreso, o vuole capire?');
+      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Rinuncia, o vuole capire?');
       Annota.fine('soluzione mostrata');
       drawn = puzzle.certain.slice();
       finish(false);

@@ -448,7 +448,7 @@ LogicaLab.hashiApp = (function () {
       LogicaLab.actions.solution(true);      // cornice «Soluzione» (shared/js/actions-zone.js)
       helped = true;
       tally.solution = true;
-      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Si è arreso, o vuole capire?');
+      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Rinuncia, o vuole capire?');
       Annota.fine('soluzione mostrata');
       finish(false);
       clearHinted();

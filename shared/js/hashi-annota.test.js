@@ -28,7 +28,7 @@ ok(/Non è nella soluzione/.test(x.forse), 'ponte fuori soluzione');
 ok(/davvero un errore/.test(A.letturaSegno('x', true, true).forse), 'segno su un errore');
 ok(/regole sono rispettate/.test(A.letturaSegno('x', true, false).forse), 'segno su una cosa giusta');
 ok(/da dove partire/.test(A.letturaAiuto([{ tipo: 'inizio', t: 0 }])), 'aiuto senza mosse');
-ok(/bloccato/.test(A.letturaAiuto([{ tipo: 'ponte', t: 0 }])), 'aiuto dopo una mossa');
+ok(/andare avanti/.test(A.letturaAiuto([{ tipo: 'ponte', t: 0 }])), 'aiuto dopo una mossa');
 
 ['hashi-errori', 'hashi-errori-2-ponti', 'hashi-apertura', 'hashi-completamento'].forEach(app => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'apps', app, 'index.html'), 'utf8');
