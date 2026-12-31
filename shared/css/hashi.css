@@ -48,7 +48,7 @@
 }
 .island .ring { fill: none; stroke: transparent; stroke-width: .07; pointer-events: none; }
 .island:focus-visible .ring { stroke: var(--focus); stroke-width: .09; }
-.island .warn, .bridge .warn { display: none; font-family: var(--font); font-weight: 700; text-anchor: middle; pointer-events: none; }
+.island .warn, .bridge .warn, .crossing .warn { display: none; font-family: var(--font); font-weight: 700; text-anchor: middle; pointer-events: none; }
 .island.is-wrong .warn { display: block; font-size: .34px; fill: var(--hint-text); }
 .island.marked .disc { fill: var(--mark-soft); stroke: var(--mark); stroke-width: .14; }
 .island.is-wrong .disc { fill: var(--hint-soft); stroke: var(--hint); stroke-width: .14; }
@@ -72,6 +72,17 @@
 .bridge.is-wrong .warn { display: block; font-size: .34px; fill: var(--hint-text); }
 .bridge.is-hinted .glow { stroke: var(--hint-soft); }
 .bridge.is-hinted .line { stroke: var(--hint); stroke-width: .14; }
+
+/* Incroci: una crocetta con un piccolo alone nel punto in cui i ponti si attraversano; i ponti restano come sono.
+   L'alone è lo stesso colore della crocetta, trasparente: i ponti si vedono sotto. */
+.crossing .halo { fill: transparent; fill-opacity: .28; stroke: transparent; stroke-width: .07; }
+.crossing .cross { fill: none; stroke: transparent; stroke-width: .11; stroke-linecap: round; }
+.crossing.marked .halo { fill: var(--mark); }
+.crossing.marked .cross { stroke: var(--mark); }
+.crossing.is-wrong .halo, .crossing.is-hinted .halo { fill: var(--hint); }
+.crossing.is-wrong .cross, .crossing.is-hinted .cross { stroke: var(--hint); }
+.crossing.is-wrong .warn { display: block; font-size: .34px; fill: var(--hint-text); }
+.crossing:focus-visible .halo { stroke: var(--focus); stroke-width: .09; }
 
 /* Apertura: un ponte che per ora non si deduce (tratteggiato, senza «!») */
 .bridge.is-early .glow { stroke: var(--hint-soft); }

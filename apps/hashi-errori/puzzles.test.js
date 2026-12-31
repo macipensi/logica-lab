@@ -115,6 +115,12 @@ ok(H.LEVELS.esploratore.errors < H.LEVELS.avventuriero.errors && H.LEVELS.avvent
   const inc = { n: 5, islands: [{ r: 0, c: 2, num: 1 }, { r: 2, c: 0, num: 1 }, { r: 2, c: 4, num: 1 }, { r: 4, c: 2, num: 1 }],
                 bridges: [{ a: 0, b: 3, m: 1 }, { a: 1, b: 2, m: 1 }] };
   ok(H.evaluate(inc).problems.some((x) => x.type === 'incrocio'), 'incrocio non riconosciuto');
+  // l'incrocio si segna nel suo punto, non sui ponti
+  ok(H.pick(inc, 2.5, 2.5) === 'x0,1', 'il punto dell\'incrocio non seleziona l\'incrocio');
+  ok(H.pick(inc, 2.5, 1.2) === 'b0' && H.pick(inc, 1.2, 2.5) === 'b1', 'lontano dall\'incrocio si deve selezionare il ponte');
+  ok(H.check(inc, ['x0,1']).found.some((x) => x.type === 'incrocio'), 'la crocetta segnata non vale come incrocio trovato');
+  const soloPonte = H.check(inc, ['b0']);
+  ok(soloPonte.missing.some((x) => x.type === 'incrocio') && soloPonte.extra.includes('b0'), 'il ponte da solo non deve valere come incrocio');
 }
 
 // Tocco: ogni ponte, anche il più corto, si prende a metà e a metà tra il centro e l'isola; le isole al centro.

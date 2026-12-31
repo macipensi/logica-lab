@@ -144,7 +144,7 @@ LogicaLab.hashiApp = (function () {
 
     function render() {
       Codice.mostra(puzzle);
-      board.render(puzzle, styleNow());
+      board.render(puzzle, styleNow(), { crossings: Hashi.crossings(puzzle) });
       marks.forEach(k => paint(k, true));
     }
 
@@ -176,6 +176,10 @@ LogicaLab.hashiApp = (function () {
       if (key === 'split') return '«Isole non collegate»';
       const nm = LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n);
       const isola = i => nm.cellText(puzzle.islands[i].r, puzzle.islands[i].c) + ' (' + puzzle.islands[i].num + ')';
+      if (key[0] === 'x') {
+        const q = Hashi.crossings(puzzle).find(x => x.key === key);
+        return 'l\'incrocio vicino a ' + nm.cellText(Math.round(q.y - 0.5), Math.round(q.x - 0.5));
+      }
       if (key[0] === 'i') return 'l\'isola ' + isola(Number(key.slice(1)));
       const b = puzzle.bridges[Number(key.slice(1))];
       return 'il ponte tra ' + isola(b.a) + ' e ' + isola(b.b);
@@ -387,7 +391,8 @@ LogicaLab.hashiApp = (function () {
       } else {
         Annota.nota('sbagliata', 'Controllo: tra i segni c\'è qualcosa che rispetta le regole.', 'Ha segnato per tentativi?');
         wrongAnswer();
-        setFeedback('hint', 'Qualcosa di ciò che hai segnato rispetta in realtà le regole. Proviamo un altro modo: controlla isola per isola, contando i ponti. Se vuoi, usa «Fornisci aiuto».');
+        setFeedback('hint', 'Qualcosa di ciò che hai segnato rispetta in realtà le regole. Proviamo un altro modo: controlla isola per isola, contando i ponti. Se vuoi, usa «Fornisci aiuto».' +
+          (ck.extra.some(k => Hashi.onCrossing(puzzle, k)) ? ' Un incrocio si segna toccando il punto in cui i ponti si attraversano.' : ''));
       }
     }
 
@@ -459,7 +464,7 @@ LogicaLab.hashiApp = (function () {
         setFeedback('info feedback--fine', 'Questo schema era corretto: nessuna regola viene violata.');
       } else {
         highlightWrong();
-        setFeedback('info feedback--fine', '<strong>Ecco gli errori</strong> (cerchiati in arancione):' + reasonsHtml() + '<p>Se vuoi, prova con un nuovo schema.</p>');
+        setFeedback('info feedback--fine', '<strong>Ecco gli errori</strong> (in arancione):' + reasonsHtml() + '<p>Se vuoi, prova con un nuovo schema.</p>');
       }
     }
 

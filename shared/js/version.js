@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.71.2',
+      versione: '1.72.0',
       data: '2026-12-31',
       novita: [
-        'Il nome di ogni app Hashi ora dice tra parentesi quanti ponti ci possono essere tra due isole.'
+        'Negli Hashi «trova gli errori» due ponti che si incrociano si segnano con una crocetta, toccando il punto in cui si attraversano.'
       ],
       storia: [
+        { versione: '1.71.2', data: '2026-12-31', novita: [
+        'Il nome di ogni app Hashi ora dice tra parentesi quanti ponti ci possono essere tra due isole.'
+        ] },
         { versione: '1.71.1', data: '2026-12-31', novita: [
         'Negli Hashi «trova gli errori» è nuova la frase che dice quanti errori cercare, e il pulsante si chiama «zero errori».'
         ] },
@@ -491,12 +494,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.16.2',
+        versione: '1.17.0',
         data: '2026-12-31',
         novita: [
-          'L\'app ora si chiama «Hashi (1 ponte): trova gli errori».'
+          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.16.2', data: '2026-12-31', novita: [
+          'L\'app ora si chiama «Hashi (1 ponte): trova gli errori».'
+          ] },
           { versione: '1.16.1', data: '2026-12-31', novita: [
           'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
           ] },
@@ -583,12 +589,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.15.1',
+        versione: '1.16.0',
         data: '2026-12-31',
         novita: [
-          'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
+          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.15.1', data: '2026-12-31', novita: [
+          'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
+          ] },
           { versione: '1.15.0', data: '2026-12-31', novita: [
           '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
           ] },
