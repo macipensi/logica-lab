@@ -36,7 +36,7 @@
    produca ESATTAMENTE un problema in più.
 
    Elementi che l'utente può segnare (chiavi):
-     'i<n>'   l'isola numero n        'b<n>'   il ponte numero n        'split'   «le isole non sono tutte collegate»
+     'i<n>'   l'isola numero n        'b<n>'   il ponte numero n        'x<n>,<m>'   l'incrocio tra i ponti n e m        'split'   «le isole non sono tutte collegate»
    ========================================================= */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -136,6 +136,26 @@
     /* Un'isola in parole brevi: «il 4 in B1» (l'1, l'8). */
     function isolaText(isl) { return (isl.num === 1 || isl.num === 8 ? 'l\'' : 'il ') + isl.num + ' in ' + cellText(isl); }
 
+    /* ---------- Incroci ----------
+       I punti in cui due ponti si attraversano, in unità di cella come in pick:
+       { key: 'x3,7', a, b (indici dei due ponti), x, y }. */
+    function crossings(p) {
+      const I = p.islands, B = p.bridges, out = [];
+      for (let i = 0; i < B.length; i++) {
+        if (B[i].m <= 0) continue;
+        for (let j = i + 1; j < B.length; j++) {
+          if (B[j].m <= 0) continue;
+          if (B[i].a === B[j].a || B[i].a === B[j].b || B[i].b === B[j].a || B[i].b === B[j].b) continue;   // si toccano solo in un'isola
+          const a1 = I[B[i].a], b1 = I[B[i].b], a2 = I[B[j].a], b2 = I[B[j].b];
+          const P1 = [a1.c, a1.r], P2 = [b1.c, b1.r], P3 = [a2.c, a2.r], P4 = [b2.c, b2.r];
+          if (!segIntersect(P1, P2, P3, P4)) continue;
+          const pt = segPoint(P1, P2, P3, P4);
+          out.push({ key: 'x' + i + ',' + j, a: i, b: j, x: pt[0] + 0.5, y: pt[1] + 0.5 });
+        }
+      }
+      return out;
+    }
+
     /* ---------- Valutazione: quali regole sono violate? ----------
        Restituisce { valid, problems, groups, deg, comps }.
        Ogni problema: { id, type, elements:[chiavi], text, zone }.
@@ -179,24 +199,14 @@
         }
       });
 
-      for (let i = 0; i < B.length; i++) {
-        if (B[i].m <= 0) continue;
-        for (let j = i + 1; j < B.length; j++) {
-          if (B[j].m <= 0) continue;
-          if (B[i].a === B[j].a || B[i].a === B[j].b || B[i].b === B[j].a || B[i].b === B[j].b) continue;   // si toccano solo in un'isola
-          const a1 = I[B[i].a], b1 = I[B[i].b], a2 = I[B[j].a], b2 = I[B[j].b];
-          const P1 = [a1.c, a1.r], P2 = [b1.c, b1.r], P3 = [a2.c, a2.r], P4 = [b2.c, b2.r];
-          if (segIntersect(P1, P2, P3, P4)) {
-            const pt = segPoint(P1, P2, P3, P4);
-            problems.push({
-              id: 'incrocio:b' + i + ',b' + j, type: 'incrocio', elements: ['b' + i, 'b' + j],
-              text: 'Due ponti si incrociano vicino a ' + N().cellText(Math.round(pt[1]), Math.round(pt[0])) +
-                    ': i ponti non possono attraversarsi.',
-              zone: zoneText(n, pt[0] + 0.5, pt[1] + 0.5)
-            });
-          }
-        }
-      }
+      crossings(p).forEach((q) => {
+        problems.push({
+          id: 'incrocio:b' + q.a + ',b' + q.b, type: 'incrocio', elements: [q.key],
+          text: 'Due ponti si incrociano vicino a ' + N().cellText(Math.round(q.y - 0.5), Math.round(q.x - 0.5)) +
+                ': i ponti non possono attraversarsi.',
+          zone: zoneText(n, q.x, q.y)
+        });
+      });
 
       /* Collegamento: gli insiemi di isole raggiungibili tra loro */
       const parent = I.map((_, i) => i);
@@ -235,6 +245,11 @@
       return { ev, valid: ev.valid, found, missing, extra, solved };
     }
 
+    /* La chiave è quella di un ponte che ne attraversa un altro? (per spiegare dove si segna un incrocio) */
+    function onCrossing(p, key) {
+      return crossings(p).some((q) => key === 'b' + q.a || key === 'b' + q.b);
+    }
+
     /* ---------- Aiuti (tre livelli, ognuno più esplicito del precedente) ---------- */
     const TECHNIQUE = {
       conteggio: 'conta i ponti che partono da ogni isola e confrontali con il numero scritto dentro.',
@@ -261,6 +276,9 @@
       }
       if (ck.missing.length) {
         const pr = ck.missing[0];
+        if (level === 3 && pr.type === 'incrocio') {
+          return { id: pr.id, target: pr.elements[0], action: 'add', text: 'Aiuto 3: la crocetta arancione indica un errore. ' + pr.text };
+        }
         if (level === 1) return { id: pr.id, text: 'Aiuto 1: prova a guardare con attenzione ' + pr.zone + '.', target: null, action: null };
         if (level === 2) return { id: pr.id, text: 'Aiuto 2: qui funziona questa tecnica: ' + TECHNIQUE[pr.type], target: null, action: null };
         return {
@@ -276,6 +294,9 @@
           'Aiuto 2: per ogni cosa segnata chiediti quale regola violerebbe; se non ne trovi nessuna, togli il segno.',
           'Aiuto 3: l\'elemento cerchiato in arancione rispetta le regole: puoi togliere il segno.'
         ];
+        if (onCrossing(p, ck.extra[0])) {
+          texts[2] = 'Aiuto 3: puoi togliere il segno dal ponte cerchiato in arancione. Un incrocio si segna toccando il punto in cui i ponti si attraversano.';
+        }
         return { id: 'extra', text: texts[level - 1], target: level === 3 ? ck.extra[0] : null, action: level === 3 ? 'remove' : null };
       }
       return { id: 'done', text: 'Hai già segnato tutto: premi il pulsante con il numero di errori che hai segnato.', target: null, action: null };
@@ -286,10 +307,11 @@
        Si sceglie in base alla distanza, non con zone di tocco sovrapposte: così anche i ponti
        più corti (una sola cella tra due isole) hanno a disposizione tutta la loro cella.
          1) un'isola, se il tocco è entro mezza cella dal suo centro;
-         2) altrimenti il ponte più vicino, se è entro 0,6 celle;
-         3) altrimenti un'isola entro 0,62 celle (tocchi un po' fuori centro).
-       Restituisce la chiave ('i3', 'b5') oppure null. */
-    const R_ISLAND = 0.5, R_BRIDGE = 0.6, R_ISLAND_FAR = 0.62;
+         2) altrimenti un incrocio, entro 0,4 celle dal punto in cui i ponti si attraversano;
+         3) altrimenti il ponte più vicino, se è entro 0,6 celle;
+         4) altrimenti un'isola entro 0,62 celle (tocchi un po' fuori centro).
+       Restituisce la chiave ('i3', 'x3,7', 'b5') oppure null. */
+    const R_ISLAND = 0.5, R_CROSS = 0.4, R_BRIDGE = 0.6, R_ISLAND_FAR = 0.62;
     function pick(p, x, y) {
       const I = p.islands;
       let bi = -1, bd = Infinity;
@@ -298,6 +320,12 @@
         if (d < bd) { bd = d; bi = i; }
       });
       if (bi >= 0 && bd <= R_ISLAND) return 'i' + bi;
+      let xk = null, xd = R_CROSS;
+      crossings(p).forEach((q) => {
+        const d = Math.hypot(x - q.x, y - q.y);
+        if (d <= xd) { xd = d; xk = q.key; }
+      });
+      if (xk) return xk;
       let bb = -1, bbd = Infinity;
       p.bridges.forEach((b, i) => {
         if (b.m <= 0) return;
@@ -666,7 +694,7 @@
 
     return {
       base,
-      LEVELS, LEVEL_ORDER, PROBLEM_OF_KIND, mulberry32, generate, evaluate, check, hint, pick, zoneText, setNames,
+      LEVELS, LEVEL_ORDER, PROBLEM_OF_KIND, mulberry32, generate, evaluate, crossings, onCrossing, check, hint, pick, zoneText, setNames,
       maxBridges: MAXM
     };
   }

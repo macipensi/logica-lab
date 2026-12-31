@@ -2,10 +2,11 @@
    e comparsa di uno schema nuovo. Non sa niente del tipo di esercizio: le app decidono che cosa fa un tocco.
 
        const board = LogicaLab.hashiBoard.create({ appId, boardEl });
-       board.render(puzzle, stileCoordinate, { island(i), bridge(b, k) });   // le etichette sono facoltative
-       board.bind({ activate(chiave), pick(x, y), size(), active() });        // chiavi: 'i3' isola, 'b5' ponte
+       board.render(puzzle, stileCoordinate, { island(i), bridge(b, k), crossings });   // tutto facoltativo
+       board.bind({ activate(chiave), pick(x, y), size(), active() });        // chiavi: 'i3' isola, 'b5' ponte, 'x3,7' incrocio
        board.svegliaSuono();  board.comparsa(conSuono, dopo);
 
+   crossings = [{ key, x, y }]: gli incroci che si possono segnare (crocetta con alone, visibile solo se serve).
    Un ponte con m = 0 non si vede, ma resta raggiungibile da tastiera. */
 window.LogicaLab = window.LogicaLab || {};
 
@@ -71,6 +72,7 @@ LogicaLab.hashiBoard = (function () {
       }
 
       const gB = el('g', {}, '', svg);
+      const gX = el('g', {}, '', svg);
       const gI = el('g', {}, '', svg);
       items = [];
 
@@ -87,6 +89,19 @@ LogicaLab.hashiBoard = (function () {
           el('path', { d: 'M' + num(x1 + ox) + ' ' + num(y1 + oy) + ' L' + num(x2 + ox) + ' ' + num(y2 + oy), pathLength: 1 }, 'line', g);
         });
         const w = el('text', { x: num((x1 + x2) / 2 - uy * 0.3), y: num((y1 + y2) / 2 + ux * 0.3 + 0.1), 'aria-hidden': 'true' }, 'warn', g);
+        w.textContent = '!';
+        items.push(g);
+      });
+
+      ((labels && labels.crossings) || []).forEach(q => {
+        const x = num(q.x), y = num(q.y), d = 0.17;
+        const cell = { r: Math.round(q.y - 0.5), c: Math.round(q.x - 0.5) };
+        const g = el('g', { 'data-key': q.key, role: 'button', tabindex: -1, 'aria-pressed': 'false',
+                            'aria-label': 'Incrocio di due ponti vicino a ' + pos(cell) }, 'crossing', gX);
+        el('circle', { cx: x, cy: y, r: 0.3 }, 'halo', g);
+        el('path', { d: 'M' + num(x - d) + ' ' + num(y - d) + ' L' + num(x + d) + ' ' + num(y + d) +
+                        ' M' + num(x - d) + ' ' + num(y + d) + ' L' + num(x + d) + ' ' + num(y - d) }, 'cross', g);
+        const w = el('text', { x: num(x + 0.32), y: num(y - 0.18), 'aria-hidden': 'true' }, 'warn', g);
         w.textContent = '!';
         items.push(g);
       });

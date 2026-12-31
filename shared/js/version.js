@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.72.1',
+      versione: '1.73.0',
       data: '2026-12-31',
       novita: [
-        'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+        'Negli Hashi «trova gli errori» due ponti che si incrociano si segnano con una crocetta, toccando il punto in cui si attraversano.'
       ],
       storia: [
+        { versione: '1.72.1', data: '2026-12-31', novita: [
+        'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+        ] },
         { versione: '1.72.0', data: '2026-12-31', novita: [
         'Nelle app Hashi il grado di difficoltà si sceglie con quattro pulsanti.',
         'Ogni grado ha il suo simbolo, una testa di vite diversa.'
@@ -498,12 +501,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.17.1',
+        versione: '1.18.0',
         data: '2026-12-31',
         novita: [
-          'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.17.1', data: '2026-12-31', novita: [
+          'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+          ] },
           { versione: '1.17.0', data: '2026-12-31', novita: [
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ] },
@@ -605,12 +611,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.16.1',
+        versione: '1.17.0',
         data: '2026-12-31',
         novita: [
-          'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.16.1', data: '2026-12-31', novita: [
+          'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
+          ] },
           { versione: '1.16.0', data: '2026-12-31', novita: [
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ] },
