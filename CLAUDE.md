@@ -19,7 +19,7 @@ Tutti sotto `github.com/macipensi/`, clonati uno accanto all'altro.
 | `logica-lab` (pubblico) | questa suite | carica il `nucleo` |
 | `nucleo` (pubblico) | parti comuni, in `v1/` | unica origine delle parti comuni |
 | `labirinti` (pubblico) | suite dei labirinti | carica il `nucleo` |
-| `circuiti` (pubblico) | suite dei circuiti | carica dal `nucleo` la Home, stile, temi, impostazioni e, nelle app 01 e 02, testata, gradi e sessioni; non ancora la lezione |
+| `circuiti` (pubblico) | suite dei circuiti | carica dal `nucleo` la Home, stile, temi, impostazioni e, nelle app 01 e 02, testata, gradi e sessioni; dal 30 dicembre 2026 anche la lezione |
 | `metaprogetto01` (privato) | documenti comuni e riassunti delle suite | niente codice delle app |
 
 ## Dipendenze
