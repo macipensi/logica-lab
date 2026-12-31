@@ -47,13 +47,13 @@ logica-lab/
     │   └── app.js              interfaccia
     ├── star-battle-ultime-stelle/   stessa struttura; in più puzzles.test.js
     │                           (test della logica: `node puzzles.test.js`)
-    ├── hashi-errori/           Hashi (un solo ponte), trova gli errori: stessa struttura e stessi test
+    ├── hashi-errori/           Hashi (1 ponte): trova gli errori, stessa struttura e stessi test
     │                           (`node apps/hashi-errori/puzzles.test.js`); lo schema è disegnato in SVG
     ├── hashi-errori-2-ponti/   Hashi (fino a 2 ponti tra le isole), trova gli errori, 4 livelli
     │                           (`node apps/hashi-errori-2-ponti/puzzles.test.js`)
     ├── hashi-apertura/         Hashi (2 ponti), l'apertura: si tracciano i soli ponti certi, 4 gradi
     │                           (`node apps/hashi-apertura/puzzles.test.js`)
-    ├── hashi-completamento/    Hashi: ponti e numeri, si completano i ponti e si scoprono i «?», 4 gradi
+    ├── hashi-completamento/    Hashi (2 ponti): ponti e numeri, si completano i ponti e si scoprono i «?», 4 gradi
     │                           (`node apps/hashi-completamento/puzzles.test.js`)
     ├── sudoku-errori/          Sudoku 6 × 6 già completo, trova gli errori (numeri cambiati o scambiati), 4 livelli
     │                           (`node apps/sudoku-errori/puzzles.test.js`)
@@ -121,6 +121,8 @@ Se un testo indica un punto, per quel tempo l'app mostra come trovarlo, senza ca
 - Fino a 860 px di larghezza il messaggio che indica un punto (con uno stile scelto: ogni messaggio) passa sotto lo schema, che resta fermo in alto (non durante la correzione del Sudoku).
 
 ## Progressione dentro il grado di difficoltà
+
+Nelle app Hashi il grado si sceglie con quattro pulsanti a testa di vite (`shared/js/gradi-vite.js` e `shared/css/gradi-vite.css`, soluzione provvisoria): piatta, Phillips, Allen, Torx. Il selettore `#level` resta nascosto nella pagina.
 
 Il **grado** (Passeggiata, Sfida, Impresa, Leggenda) lo sceglie chi si allena e decide quanto si chiede (errori, stelle mancanti, pezzi). Il **passo**, invisibile, decide su che schema, e si regola da solo con `shared/js/ladder.js` (test: `node shared/js/ladder.test.js`):
 
