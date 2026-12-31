@@ -15,6 +15,7 @@ LogicaLab.hashiAperturaApp = (function () {
     const APP_TITLE = cfg.title;
     const Hashi = cfg.engine;
     const PAUSE_EVERY = 5;
+    const Annota = LogicaLab.hashiAnnota;       // pannello del docente (?annota): senza, non fa nulla
     const LEVELS = Hashi.LEVEL_ORDER.map(id => ({ id: id, name: Hashi.LEVELS[id].name, steps: Hashi.LEVELS[id].steps.length }));
 
     LogicaLab.settings.registerLocal(APP_ID, [
@@ -80,6 +81,9 @@ LogicaLab.hashiAperturaApp = (function () {
 
     /* ---------- Lo schema ---------- */
 
+    /* Il nome di un'isola nel registro del docente. */
+    const nomeIsola = i => pos(i) + ' (' + ((puzzle.hidden || []).includes(i) ? '?' : puzzle.islands[i].num) + ')';
+
     const WORD = ['nessun ponte', 'un ponte', 'due ponti'];
     const labels = {
       island: i => {
@@ -119,11 +123,13 @@ LogicaLab.hashiAperturaApp = (function () {
       const from = drawn[k], to = (from + 1) % (Hashi.maxBridges + 1);
       if (!from && Hashi.crosses(puzzle)[k].some(j => drawn[j])) {
         LogicaLab.misure.utile();
+        Annota.nota('respinta', 'Ha provato un ponte che ne incrocerebbe un altro, tra ' + nomeIsola(puzzle.edges[k].a) + ' e ' + nomeIsola(puzzle.edges[k].b) + '.', 'Non ha visto il ponte già tracciato, o non ricorda la regola?');
         setFeedback('hint', 'Qui passa già un ponte: due ponti non possono incrociarsi.');
         return;
       }
       drawn[k] = to;
       history.push({ e: k, from: from });
+      Annota.ponte(puzzle, k, from, drawn, nomeIsola);
       LogicaLab.misure.mossa();
       clearFeedback();
       render();
@@ -135,9 +141,15 @@ LogicaLab.hashiAperturaApp = (function () {
       if (finished || LogicaLab.comparsa.inCorso()) return;
       const n = Number(key.slice(1));
       if (key[0] === 'b') { selected = null; cycle(n); return; }
-      if (selected === null || selected === n) { selected = selected === n ? null : n; LogicaLab.misure.utile(); render(); return; }
+      if (selected === null || selected === n) {
+        Annota.nota('isola', (selected === n ? 'Ha lasciato l\'isola ' : 'Ha scelto l\'isola ') + nomeIsola(n) + '.', selected === n ? 'Ci ha ripensato?' : 'Vuole tracciare da lì?');
+        selected = selected === n ? null : n; LogicaLab.misure.utile(); render(); return;
+      }
       const k = puzzle.edges.findIndex(e => (e.a === n && e.b === selected) || (e.b === n && e.a === selected));
-      if (k < 0) { selected = n; LogicaLab.misure.utile(); render(); return; }
+      if (k < 0) {
+        Annota.nota('respinta', nomeIsola(selected) + ' e ' + nomeIsola(n) + ' non si possono unire: ora è scelta la seconda.', 'Pensa che si possano unire, o ha solo cambiato isola?');
+        selected = n; LogicaLab.misure.utile(); render(); return;
+      }
       selected = null;
       cycle(k);
       render();
@@ -149,6 +161,7 @@ LogicaLab.hashiAperturaApp = (function () {
       const last = history.pop();
       drawn[last.e] = last.from;
       selected = null;
+      if (Annota.attiva) Annota.nota('annulla', 'Ha annullato: tra ' + nomeIsola(puzzle.edges[last.e].a) + ' e ' + nomeIsola(puzzle.edges[last.e].b) + ' ' + Annota.oraCe(drawn[last.e]) + '.', 'Ci ha ripensato?');
       clearFeedback();
       render();
       saveState();
@@ -156,6 +169,7 @@ LogicaLab.hashiAperturaApp = (function () {
 
     function restart() {
       LogicaLab.misure.ricomincia();
+      Annota.nota('ricomincia', 'Ha premuto «Ricomincia».', 'Vuole ripartire da capo?');
       drawn = puzzle.edges.map(() => 0);
       history = []; selected = null; hintStep = 0; hintFor = null; finished = false;
       clearFeedback();
@@ -232,6 +246,7 @@ LogicaLab.hashiAperturaApp = (function () {
       leaveProof();
       puzzle = codice.prossimo(link);
       if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
+      Annota.prova(puzzle, levelOf(puzzle.level).name);
       applyNames();
       drawn = puzzle.edges.map(() => 0);
       history = []; selected = null; finished = false; recorded = false; helped = false;
@@ -275,11 +290,14 @@ LogicaLab.hashiAperturaApp = (function () {
       selected = null;
       render();
       if (!drawn.some(Boolean)) {
+        Annota.nota('sbagliata', 'Ha chiesto il controllo senza ponti.', 'Non sa da dove partire, o sta provando il pulsante?');
         setFeedback('hint', 'Non hai ancora tracciato nulla. Cerca un\'isola che ti dica con certezza dove va almeno un ponte.');
         return;
       }
       const ck = Hashi.check(puzzle, drawn);
       if (ck.solved) {
+        Annota.nota('giusta', 'Controllo: tutti e soli i ponti certi.');
+        Annota.fine('risolta');
         finish(true);
         render();
         const next = advanceLadder();
@@ -287,6 +305,14 @@ LogicaLab.hashiAperturaApp = (function () {
         setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai tracciato tutti e soli i ponti certi: qui ci si ferma.' +
           LEGEND + reasonsHtml() + next + pauseNote());
         return;
+      }
+      if (Annota.attiva) {
+        const cose = [];
+        if (ck.wrong.length) cose.push(ck.wrong.length + (ck.wrong.length === 1 ? ' collegamento sbagliato' : ' collegamenti sbagliati'));
+        if (ck.early.length) cose.push(ck.early.length + ' non ancora deducibili');
+        if (ck.missing.length) cose.push('mancano ponti certi');
+        Annota.nota('sbagliata', 'Controllo: ' + cose.join(', ') + '.', ck.wrong.length ? 'Ha fatto un conto sbagliato?' :
+          ck.early.length ? 'Va oltre ciò che è certo: confonde possibile e certo?' : 'Crede di aver finito: ha guardato tutte le isole?');
       }
       wrongAnswer();
       let html = '';
@@ -320,6 +346,7 @@ LogicaLab.hashiAperturaApp = (function () {
       clearHighlights();
       if (h.island !== null) addClass('i' + h.island, 'is-hinted');
       if (h.edge !== null) addClass('b' + h.edge, 'is-hinted');
+      Annota.aiuto(h.text);
       setFeedback('info', h.text);
       saveState();
     }
@@ -345,6 +372,8 @@ LogicaLab.hashiAperturaApp = (function () {
       LogicaLab.actions.solution(true);
       helped = true;
       tally.solution = true;
+      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Rinuncia, o vuole capire?');
+      Annota.fine('soluzione mostrata');
       drawn = puzzle.certain.slice();
       finish(false);
       render();
@@ -404,6 +433,7 @@ LogicaLab.hashiAperturaApp = (function () {
     });
 
     updateProgress();
+    Annota.prepara(APP_ID);
     codice.avvia();                  // la partita salvata, o lo schema del link
   }
 

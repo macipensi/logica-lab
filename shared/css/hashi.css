@@ -80,3 +80,26 @@
 
 /* Nella colonna di destra «Isole non collegate» ha una riga sua, così «Zero errori» e «N errori» restano affiancati. */
 .col-nuova .col-riga > #btn-split { flex-basis: 100%; }
+
+/* ---------- Pannello di annotazione del docente (?annota, shared/js/hashi-annota.js) ---------- */
+html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidden; }          /* qui non si raccolgono sessioni */
+.annota {
+  position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: .4rem;
+  width: 21.5rem; height: 30rem; min-width: 16rem; min-height: 10rem; max-width: 100vw; max-height: 90vh;
+  padding: .5rem; overflow: hidden; resize: both;
+  background: var(--surface); color: var(--text); border: 2px solid var(--text); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28); font-size: .85rem; line-height: 1.35;
+}
+.annota--ridotto { height: auto !important; min-height: 0; resize: none; }
+.annota--ridotto .annota__scelta, .annota--ridotto .annota__lista { display: none; }
+.annota__testa { display: flex; gap: .4rem; align-items: center; cursor: move; touch-action: none; user-select: none; }
+.annota__presa, .annota__riduci { font: inherit; color: inherit; background: none; border-radius: 6px; padding: .2rem .4rem; }
+.annota__presa { flex: 1; text-align: left; font-weight: 700; border: 0; cursor: move; }
+.annota__riduci { border: 1px solid var(--text-soft); cursor: pointer; }
+.annota__scelta { font: inherit; width: 100%; color: inherit; background: var(--surface); }
+.annota__lista { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.annota__riga { display: flex; gap: .5rem; padding: .35rem 0; border-top: 1px solid var(--cell-line); }
+.annota__riga--fine { font-weight: 700; }
+.annota__simbolo { flex: 0 0 1.2rem; text-align: center; font-weight: 700; }
+.annota__ora { color: var(--text-soft); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.annota__forse { color: var(--text-soft); font-style: italic; }

@@ -19,6 +19,7 @@ LogicaLab.hashiApp = (function () {
 
     const APP_ID = cfg.appId;
     const APP_TITLE = cfg.title;
+    const Annota = LogicaLab.hashiAnnota;     // pannello del docente (?annota): senza, non fa nulla
     const Hashi = cfg.engine;                 // il motore (puzzles.js dell'app, creato da shared/js/hashi.js)
     const MAXM = Hashi.maxBridges;            // massimo di ponti tra due isole: 1 o 2
 
@@ -163,8 +164,23 @@ LogicaLab.hashiApp = (function () {
       if (finished || LogicaLab.comparsa.inCorso()) return;
       setMark(key, !marks.has(key));
       history.push(key);
+      annotaSegno(key);
       LogicaLab.misure.mossa();
       saveState();
+    }
+
+    /* Per il registro del docente: che cosa è stato segnato e se lì c'è davvero un errore. */
+    function nomeDi(key) {
+      if (key === 'split') return '«Isole non collegate»';
+      const nm = LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n);
+      const isola = i => nm.cellText(puzzle.islands[i].r, puzzle.islands[i].c) + ' (' + puzzle.islands[i].num + ')';
+      if (key[0] === 'i') return 'l\'isola ' + isola(Number(key.slice(1)));
+      const b = puzzle.bridges[Number(key.slice(1))];
+      return 'il ponte tra ' + isola(b.a) + ' e ' + isola(b.b);
+    }
+    function annotaSegno(key) {
+      if (!Annota.attiva) return;
+      Annota.segno(nomeDi(key), marks.has(key), result.problems.some(p => p.elements.includes(key)));
     }
 
     /* Annulla l'ultima segnalazione (nessuna conseguenza). */
@@ -173,12 +189,14 @@ LogicaLab.hashiApp = (function () {
       LogicaLab.misure.annulla();
       const key = history.pop();
       setMark(key, !marks.has(key));
+      if (Annota.attiva) Annota.nota('annulla', 'Ha annullato: ' + (marks.has(key) ? 'torna il segno: ' : 'via il segno: ') + nomeDi(key) + '.', 'Ci ha ripensato?');
       saveState();
     }
 
     /* Ricomincia lo stesso schema da capo. */
     function restart() {
       LogicaLab.misure.ricomincia();
+      Annota.nota('ricomincia', 'Ha premuto «Ricomincia»: via ' + (marks.size === 1 ? '1 segno' : marks.size + ' segni') + '.', 'Vuole ripartire da capo?');
       marks.clear(); history = []; hintStep = 0; hintFor = null; elapsed = 0;
       finished = false;
       clearFeedback();
@@ -285,6 +303,7 @@ LogicaLab.hashiApp = (function () {
       leaveProof();                    // prima del nuovo passo: la prova di prima era a metà?
       puzzle = codice.prossimo(link);
       if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
+      Annota.prova(puzzle, levelOf(puzzle.level).name);
       applyNames();
       result = Hashi.evaluate(puzzle);
       marks = new Set();
@@ -340,25 +359,31 @@ LogicaLab.hashiApp = (function () {
       if (finished) return;
       const ck = Hashi.check(puzzle, [...marks]);
       if (ck.valid) {
-        if (marks.size === 0) { setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
+        if (marks.size === 0) { Annota.nota('sbagliata', 'Ha chiesto il controllo senza segni; lo schema è corretto.', 'Intendeva «Zero errori»?'); setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
+        Annota.nota('sbagliata', 'Ha chiesto il controllo, ma lo schema è corretto.', 'Vede un errore dove non c\'è: quale regola ha in mente?');
         wrongAnswer();
         setFeedback('hint', 'Non ancora: in questo schema tutto rispetta le regole. Proviamo a ricontrollare con calma, isola per isola.');
         return;
       }
       if (marks.size === 0) {
+        Annota.nota('sbagliata', 'Ha chiesto il controllo senza segni.', 'Non sa da dove partire, o sta provando il pulsante?');
         setFeedback('hint', 'Non hai ancora segnato nulla. Tocca le isole o i ponti che secondo te violano una regola.');
         return;
       }
       if (ck.solved) {
         highlightWrong();
+        Annota.nota('giusta', 'Controllo: ha trovato tutti gli errori.');
+        Annota.fine('risolta');
         const nb = finish(true);
         const next = advanceLadder();
         saveState();
         setFeedback('ok', '<strong>Ottimo lavoro!</strong> Hai trovato tutti gli errori.' + reasonsHtml() + recordNote(nb) + next + pauseNote());
       } else if (ck.extra.length === 0) {
+        Annota.nota('sbagliata', 'Controllo: i segni sono giusti, ma manca ancora qualcosa.', 'Ha smesso di cercare dopo il primo errore?');
         wrongAnswer();
         setFeedback('hint', 'Quello che hai segnato va davvero rivisto, ma manca ancora qualcosa. Prova a controllare un\'altra regola: numeri, ponti dritti, incroci, ' + (MAXM === 1 ? 'ponti doppi' : 'ponti tripli') + ', collegamenti.');
       } else {
+        Annota.nota('sbagliata', 'Controllo: tra i segni c\'è qualcosa che rispetta le regole.', 'Ha segnato per tentativi?');
         wrongAnswer();
         setFeedback('hint', 'Qualcosa di ciò che hai segnato rispetta in realtà le regole. Proviamo un altro modo: controlla isola per isola, contando i ponti. Se vuoi, usa «Fornisci aiuto».');
       }
@@ -367,12 +392,15 @@ LogicaLab.hashiApp = (function () {
     function claimNoErrors() {
       if (finished) return;
       if (result.valid) {
+        Annota.nota('giusta', 'Ha risposto «Zero errori»: giusto.');
+        Annota.fine('risolta');
         const nb = finish(true);
         const next = advanceLadder();
         saveState();
         setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: ogni isola ha i suoi ponti, i ponti sono dritti, non si incrociano, ' +
                           'tra due isole ce n\'è al massimo uno e tutte le isole sono collegate.' + recordNote(nb) + next + pauseNote());
       } else {
+        Annota.nota('sbagliata', 'Ha risposto «Zero errori», ma un errore c\'è.', 'Ha controllato tutte le regole, o solo i numeri?');
         wrongAnswer();
         setFeedback('hint', 'Non ancora: in questo schema c\'è almeno un errore. Riprova a controllare con calma, oppure chiedi un aiuto.');
       }
@@ -394,6 +422,7 @@ LogicaLab.hashiApp = (function () {
         const g = boardEl.querySelector('[data-key="' + h.target + '"]');
         if (g) g.classList.add('is-hinted');
       }
+      Annota.aiuto(h.text);
       setFeedback('info', h.text);
       saveState();
     }
@@ -419,6 +448,8 @@ LogicaLab.hashiApp = (function () {
       LogicaLab.actions.solution(true);      // cornice «Soluzione» (shared/js/actions-zone.js)
       helped = true;
       tally.solution = true;
+      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Rinuncia, o vuole capire?');
+      Annota.fine('soluzione mostrata');
       finish(false);
       clearHinted();
       saveState();
@@ -502,6 +533,7 @@ LogicaLab.hashiApp = (function () {
     }, 1000);
 
     updateProgress();
+    Annota.prepara(APP_ID);
     codice.avvia();                  // la partita salvata, o lo schema del link
   }
 
