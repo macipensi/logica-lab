@@ -17,6 +17,11 @@
 /* «trova gli errori»: la frase sull'intervallo sta su due righe ravvicinate. */
 .status-line--intervallo { line-height: 1.2; font-size: .95rem; }
 
+/* Elenchi nel riquadro degli esiti e degli aiuti: stessa forma dell'elenco nella scheda del grado. */
+.feedback ul { margin: 0; padding-left: 1.1rem; }
+.feedback li { margin: 0 0 .3rem; }
+.feedback li > ul { margin-top: .3rem; }
+
 .game-col .timer { text-align: center; }
 .progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
 
