@@ -6,10 +6,11 @@
 
 .topbar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .topbar select { min-width: 0; flex: 0 1 auto; }
+/* Senza «.topbar»: sopra gli 860 px il pulsante sta nella colonna di destra. */
 .topbar #btn-split { margin-left: auto; }
-.topbar #btn-split[hidden] { display: none; }
-.topbar #btn-split[aria-pressed="true"] { background: var(--mark-soft); border-color: var(--mark); color: var(--mark-text); }
-.topbar #btn-split.is-hinted { box-shadow: 0 0 0 3px var(--hint); }
+#btn-split[hidden] { display: none; }
+#btn-split[aria-pressed="true"] { background: var(--mark-soft); border-color: var(--mark); color: var(--mark-text); }
+#btn-split.is-hinted { box-shadow: 0 0 0 3px var(--hint); }
 
 
 .status-line { margin: 0; text-align: center; font-weight: 600; color: var(--text-soft); min-height: 1.5em; }
@@ -76,3 +77,6 @@
 
 /* Il codice dello schema (shared/js/codice-schema.js) */
 .codice-schema { margin: 0; text-align: center; font-size: .85rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+
+/* Nella colonna di destra «Isole non collegate» ha una riga sua, così «Zero errori» e «N errori» restano affiancati. */
+.col-nuova .col-riga > #btn-split { flex-basis: 100%; }

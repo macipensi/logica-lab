@@ -14,13 +14,17 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.69.0',
-      data: '2026-12-30',
+      versione: '1.70.0',
+      data: '2026-12-31',
       novita: [
-        'C\'è una nuova app Hashi, «Ponti e numeri»: mancano alcuni ponti e il numero di alcune isole.',
-        'Completa i ponti e scopri il numero di ogni «?».'
+        'Sui computer la colonna di destra ha un ordine nuovo: in alto le risposte, poi che cosa resta da fare.',
+        'Più sotto ci sono «Annulla», «Ricomincia» e «Fornisci aiuto», e in fondo la soluzione e «Cambia schema».'
       ],
       storia: [
+        { versione: '1.69.0', data: '2026-12-30', novita: [
+        'C\'è una nuova app Hashi, «Ponti e numeri»: mancano alcuni ponti e il numero di alcune isole.',
+        'Completa i ponti e scopri il numero di ogni «?».'
+      ] },
         { versione: '1.68.0', data: '2026-12-30', novita: [
         'Lo schema nuovo appare in due momenti: prima la griglia o il riquadro vuoto, poi tutto il resto insieme.',
         'È così in tutte le app. Se preferisci, nelle impostazioni puoi togliere l\'effetto o aggiungere un suono leggero.'
@@ -363,12 +367,15 @@ LogicaLab.version = (function () {
     },
     apps: {
       'sudoku-regioni': {
-        versione: '1.6.0',
-        data: '2026-12-30',
+        versione: '1.7.0',
+        data: '2026-12-31',
         novita: [
-          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+          'I pezzi ora stanno nella colonna di destra, più piccoli e tre per riga.'
         ],
         storia: [
+          { versione: '1.6.0', data: '2026-12-30', novita: [
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+        ] },
           { versione: '1.5.0', data: '2026-12-29', novita: [
           'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ] },
@@ -392,12 +399,15 @@ LogicaLab.version = (function () {
         ]
       },
       'sudoku-errori': {
-        versione: '1.6.0',
-        data: '2026-12-30',
+        versione: '1.7.0',
+        data: '2026-12-31',
         novita: [
-          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
         ],
         storia: [
+          { versione: '1.6.0', data: '2026-12-30', novita: [
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+        ] },
           { versione: '1.5.0', data: '2026-12-29', novita: [
           'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ] },
@@ -421,12 +431,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-errori': {
-        versione: '1.16.0',
-        data: '2026-12-30',
+        versione: '1.17.0',
+        data: '2026-12-31',
         novita: [
-          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
         ],
         storia: [
+          { versione: '1.16.0', data: '2026-12-30', novita: [
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+        ] },
           { versione: '1.15.0', data: '2026-12-29', novita: [
           'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ] },
@@ -463,12 +476,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.15.0',
-        data: '2026-12-30',
+        versione: '1.16.0',
+        data: '2026-12-31',
         novita: [
-          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
         ],
         storia: [
+          { versione: '1.15.0', data: '2026-12-30', novita: [
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+        ] },
           { versione: '1.14.0', data: '2026-12-29', novita: [
           'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ] },
@@ -504,20 +520,27 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-completamento': {
-        versione: '1.0.0',
-        data: '2026-12-30',
+        versione: '1.1.0',
+        data: '2026-12-31',
         novita: [
-          'Completa i ponti mancanti e scopri il numero di ogni «?».'
-        ],
-        storia: []
-      },
-      'hashi-apertura': {
-        versione: '1.6.0',
-        data: '2026-12-30',
-        novita: [
-          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
         ],
         storia: [
+          { versione: '1.0.0', data: '2026-12-30', novita: [
+          'Completa i ponti mancanti e scopri il numero di ogni «?».'
+        ] }
+        ]
+      },
+      'hashi-apertura': {
+        versione: '1.7.0',
+        data: '2026-12-31',
+        novita: [
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+        ],
+        storia: [
+          { versione: '1.6.0', data: '2026-12-30', novita: [
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+        ] },
           { versione: '1.5.0', data: '2026-12-29', novita: [
           'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ] },
@@ -536,12 +559,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.14.0',
-        data: '2026-12-30',
+        versione: '1.15.0',
+        data: '2026-12-31',
         novita: [
-          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
         ],
         storia: [
+          { versione: '1.14.0', data: '2026-12-30', novita: [
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+        ] },
           { versione: '1.13.0', data: '2026-12-29', novita: [
           'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ] },
@@ -573,12 +599,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.16.0',
-        data: '2026-12-30',
+        versione: '1.17.0',
+        data: '2026-12-31',
         novita: [
-          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+          'Il pulsante «★ Stella» ora è nella colonna di destra.'
         ],
         storia: [
+          { versione: '1.16.0', data: '2026-12-30', novita: [
+          'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
+        ] },
           { versione: '1.15.0', data: '2026-12-29', novita: [
           'Tra uno schema e il successivo c\'è un secondo di spazio vuoto.'
         ] },

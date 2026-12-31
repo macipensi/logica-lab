@@ -69,6 +69,11 @@
 }
 body.is-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 
+/* Nella colonna di destra (sopra gli 860 px): pezzi a circa due terzi, tre per riga. */
+.col-nuova .dock { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.col-nuova .dock .piece { padding: .2rem; border-width: 2px; }
+.col-nuova .dock .piece__grid .cell { font-size: 1.05rem; }
+
 @media (max-width: 520px) {
   .dock { grid-template-columns: repeat(3, 1fr); gap: .5rem; }
   .piece { padding: .25rem; border-width: 2px; }
