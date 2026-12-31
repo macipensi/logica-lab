@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.71.0',
+      versione: '1.72.0',
       data: '2026-12-31',
       novita: [
-        'Miglioramenti interni: nell\'uso non cambia niente.'
+        'Nelle app Hashi il grado di difficoltà si sceglie con quattro pulsanti.',
+        'Ogni grado ha il suo simbolo, una testa di vite diversa.'
       ],
       storia: [
+        { versione: '1.71.0', data: '2026-12-31', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+      ] },
         { versione: '1.70.1', data: '2026-12-31', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ] },
@@ -485,12 +489,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.16.0',
+        versione: '1.17.0',
         data: '2026-12-31',
         novita: [
-          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.16.0', data: '2026-12-31', novita: [
+          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+        ] },
           { versione: '1.15.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
@@ -529,24 +536,30 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-completamento': {
-        versione: '1.1.0',
+        versione: '1.2.0',
         data: '2026-12-31',
         novita: [
-          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.1.0', data: '2026-12-31', novita: [
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+        ] },
           { versione: '1.0.0', data: '2026-12-30', novita: [
           'Completa i ponti mancanti e scopri il numero di ogni «?».'
         ] }
         ]
       },
       'hashi-apertura': {
-        versione: '1.7.0',
+        versione: '1.8.0',
         data: '2026-12-31',
         novita: [
-          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.7.0', data: '2026-12-31', novita: [
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+        ] },
           { versione: '1.6.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
@@ -568,12 +581,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.15.0',
+        versione: '1.16.0',
         data: '2026-12-31',
         novita: [
-          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.15.0', data: '2026-12-31', novita: [
+          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+        ] },
           { versione: '1.14.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
