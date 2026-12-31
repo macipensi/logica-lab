@@ -33,7 +33,7 @@
     if (to > from) {
       fatto = (to === 1 ? 'Ha tracciato un ponte ' : 'Ha raddoppiato il ponte ') + tra + '.';
       if (to <= giusti) forse = apertura ? 'È un ponte certo: l\'ha dedotto?' : 'È nella soluzione: l\'ha dedotto?';
-      else if (apertura) forse = giusti ? 'Il primo è certo, questo no: ha raddoppiato per abitudine?' : 'Non si deduce ancora: sta tentando?';
+      else if (apertura) forse = giusti ? 'Il primo è certo, questo no: ha raddoppiato per abitudine?' : 'L\'app non la considera ancora deducibile (guarda solo un\'isola e le sue vicine)';
       else forse = 'Non è nella soluzione: un tentativo o un conto sbagliato?';
     } else {
       fatto = 'Con un altro tocco ha tolto ' + (from === 1 ? 'il ponte ' : 'il ponte doppio ') + tra + '.';
