@@ -29,6 +29,7 @@ logica-lab/
 │       ├── hashi.js            motore comune delle app Hashi (generazione, regole, aiuti, tocco); `maxBridges` = 1 o 2 ponti tra le isole
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
 │       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, comparsa), per tutte le app Hashi
+│       ├── hashi-annota.js     pannello di annotazione per il docente nelle app Hashi (`?annota`): test `node shared/js/hashi-annota.test.js`
 │       ├── hashi-apertura.js   motore dell'«apertura»: regola dei ponti certi, risolutore, generatore, controllo, aiuti; funziona anche in Node
 │       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
 │       ├── hashi-completamento.js  motore di «ponti e numeri»: deduzioni, generatore, controllo, aiuti; funziona anche in Node
@@ -74,6 +75,8 @@ Le due app condividono l'interfaccia (`shared/js/star-battle-app.js`) e gli stil
 Ogni app ha in `app.js` solo ciò che è suo (segni sullo schema, controlli, testi degli aiuti), in `style.css` i soli stili propri, e un suo generatore in `puzzles.js`: i due generatori restano separati, perché cambiarli cambierebbe lo schema che corrisponde a un codice.
 
 ## App Hashi: come sono fatte
+
+**Pannello di annotazione (docente).** Aggiungendo `?annota` all'indirizzo di un'app Hashi (per esempio `apps/hashi-apertura/index.html?annota`; dalle app non ci sono collegamenti) compare un pannello non modale, da trascinare dove si vuole: registra ogni clic e azione con l'orario e una lettura da verificare. I registri restano solo finché la pagina è aperta. Con il pannello aperto non si salvano partite, progressi, sessioni né misure, e la prova non si può sospendere: chiudendo la pagina va persa.
 
 Le app Hashi condividono motore (`shared/js/hashi.js`), schema sullo schermo (`shared/js/hashi-board.js`) e stili (`shared/css/hashi.css`); le due «trova gli errori» anche l'interfaccia (`shared/js/hashi-app.js`).
 Ogni app ha solo: `index.html`, `puzzles.js` (livelli e passi, più la chiamata `LogicaLab.hashi.create({ maxBridges, … })`) e un `app.js` di una riga che avvia l'interfaccia.
