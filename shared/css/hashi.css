@@ -14,6 +14,8 @@
 
 
 .status-line { margin: 0; text-align: center; font-weight: 600; color: var(--text-soft); min-height: 1.5em; }
+/* «trova gli errori»: la frase sull'intervallo sta su due righe ravvicinate. */
+.status-line--intervallo { line-height: 1.2; font-size: .95rem; }
 
 .game-col .timer { text-align: center; }
 .progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }

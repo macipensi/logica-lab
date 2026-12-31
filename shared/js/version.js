@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.71.0',
+      versione: '1.71.1',
       data: '2026-12-31',
       novita: [
-        'Miglioramenti interni: nell\'uso non cambia niente.'
+        'Negli Hashi «trova gli errori» è nuova la frase che dice quanti errori cercare, e il pulsante si chiama «zero errori».'
       ],
       storia: [
+        { versione: '1.71.0', data: '2026-12-31', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.70.1', data: '2026-12-31', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ] },
@@ -485,12 +488,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.16.0',
+        versione: '1.16.1',
         data: '2026-12-31',
         novita: [
-          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
         ],
         storia: [
+          { versione: '1.16.0', data: '2026-12-31', novita: [
+          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          ] },
           { versione: '1.15.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
@@ -568,12 +574,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.15.0',
+        versione: '1.15.1',
         data: '2026-12-31',
         novita: [
-          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
         ],
         storia: [
+          { versione: '1.15.0', data: '2026-12-31', novita: [
+          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          ] },
           { versione: '1.14.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
