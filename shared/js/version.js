@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.71.0',
+      versione: '1.71.1',
       data: '2026-12-31',
       novita: [
-        'Miglioramenti interni: nell\'uso non cambia niente.'
+        'Il nome di ogni app Hashi ora dice tra parentesi quanti ponti ci possono essere tra due isole.'
       ],
       storia: [
+        { versione: '1.71.0', data: '2026-12-31', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.70.1', data: '2026-12-31', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ] },
@@ -485,12 +488,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.16.0',
+        versione: '1.16.1',
         data: '2026-12-31',
         novita: [
-          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          'L\'app ora si chiama «Hashi (1 ponte): trova gli errori».'
         ],
         storia: [
+          { versione: '1.16.0', data: '2026-12-31', novita: [
+          '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
+          ] },
           { versione: '1.15.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
@@ -529,12 +535,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-completamento': {
-        versione: '1.1.0',
+        versione: '1.1.1',
         data: '2026-12-31',
         novita: [
-          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+          'L\'app ora si chiama «Hashi (2 ponti): ponti e numeri».'
         ],
         storia: [
+          { versione: '1.1.0', data: '2026-12-31', novita: [
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+          ] },
           { versione: '1.0.0', data: '2026-12-30', novita: [
           'Completa i ponti mancanti e scopri il numero di ogni «?».'
         ] }
