@@ -14,13 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.70.0',
+      versione: '1.70.1',
       data: '2026-12-31',
       novita: [
-        'Sui computer la colonna di destra ha un ordine nuovo: in alto le risposte, poi che cosa resta da fare.',
-        'Più sotto ci sono «Annulla», «Ricomincia» e «Fornisci aiuto», e in fondo la soluzione e «Cambia schema».'
+        'Miglioramenti interni: nell\'uso non cambia niente.'
       ],
       storia: [
+        { versione: '1.70.0', data: '2026-12-31', novita: [
+        'Sui computer la colonna di destra ha un ordine nuovo: in alto le risposte, poi che cosa resta da fare.',
+        'Più sotto ci sono «Annulla», «Ricomincia» e «Fornisci aiuto», e in fondo la soluzione e «Cambia schema».'
+      ] },
         { versione: '1.69.0', data: '2026-12-30', novita: [
         'C\'è una nuova app Hashi, «Ponti e numeri»: mancano alcuni ponti e il numero di alcune isole.',
         'Completa i ponti e scopri il numero di ogni «?».'
@@ -431,12 +434,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-errori': {
-        versione: '1.17.0',
+        versione: '1.17.1',
         data: '2026-12-31',
         novita: [
-          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+          'Miglioramenti interni: nell\'uso non cambia niente.'
         ],
         storia: [
+          { versione: '1.17.0', data: '2026-12-31', novita: [
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+        ] },
           { versione: '1.16.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
@@ -599,12 +605,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.17.0',
+        versione: '1.17.1',
         data: '2026-12-31',
         novita: [
-          'Il pulsante «★ Stella» ora è nella colonna di destra.'
+          'Miglioramenti interni: nell\'uso non cambia niente.'
         ],
         storia: [
+          { versione: '1.17.0', data: '2026-12-31', novita: [
+          'Il pulsante «★ Stella» ora è nella colonna di destra.'
+        ] },
           { versione: '1.16.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },

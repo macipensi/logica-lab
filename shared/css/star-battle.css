@@ -1,0 +1,66 @@
+/* Stili comuni delle app Star Battle: le due app devono sembrare parte dello stesso set.
+   Il resto (bottoni, schede, feedback, layout a tre fasce) viene dal nucleo (base.css);
+   lo style.css di ogni app, caricato dopo questo, ha solo ciò che è suo. */
+
+.topbar { display: flex; align-items: center; gap: .5rem; }
+.topbar select { min-width: 0; flex: 0 1 auto; }
+
+.game-col .timer { text-align: center; }
+.codice-schema { margin: 0; text-align: center; font-size: .85rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+
+.board-wrap { display: flex; justify-content: center; }
+
+.board {
+  --n: 6;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--text);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: clamp(1.2rem, 6vw, 2rem);
+  color: var(--text);
+  border: 1px solid var(--cell-line);
+  background: var(--region-color, var(--surface));
+}
+
+/* Bordi spessi tra regioni diverse */
+.cell.b-top    { border-top:    3px solid var(--text); }
+.cell.b-right  { border-right:  3px solid var(--text); }
+.cell.b-bottom { border-bottom: 3px solid var(--text); }
+.cell.b-left   { border-left:   3px solid var(--text); }
+
+/* Lettera della regione (aiuta anche chi non distingue bene i colori) */
+.cell .tag-letter {
+  position: absolute;
+  top: 2px; left: 4px;
+  font-size: .55em;
+  font-weight: 700;
+  opacity: .85;
+}
+.board.hide-letters .tag-letter { display: none; }
+
+.star { line-height: 1; }
+
+.progress-note { color: var(--text-soft); font-size: .9rem; margin: 0; flex: 1; }
+
+/* Colori delle regioni (fino a 8; i valori sono nei temi, nel nucleo: themes.css) */
+.r0 { --region-color: var(--r0); }
+.r1 { --region-color: var(--r1); }
+.r2 { --region-color: var(--r2); }
+.r3 { --region-color: var(--r3); }
+.r4 { --region-color: var(--r4); }
+.r5 { --region-color: var(--r5); }
+.r6 { --region-color: var(--r6); }
+.r7 { --region-color: var(--r7); }
