@@ -14,12 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.72.0',
+      versione: '1.73.0',
       data: '2026-12-31',
       novita: [
         'Negli Hashi «trova gli errori» due ponti che si incrociano si segnano con una crocetta, toccando il punto in cui si attraversano.'
       ],
       storia: [
+        { versione: '1.72.0', data: '2026-12-31', novita: [
+        'Nelle app Hashi il grado di difficoltà si sceglie con quattro pulsanti.',
+        'Ogni grado ha il suo simbolo, una testa di vite diversa.'
+        ] },
         { versione: '1.71.2', data: '2026-12-31', novita: [
         'Il nome di ogni app Hashi ora dice tra parentesi quanti ponti ci possono essere tra due isole.'
         ] },
@@ -28,7 +32,7 @@ LogicaLab.version = (function () {
         ] },
         { versione: '1.71.0', data: '2026-12-31', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
-        ] },
+      ] },
         { versione: '1.70.1', data: '2026-12-31', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ] },
@@ -494,21 +498,24 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.17.0',
+        versione: '1.18.0',
         data: '2026-12-31',
         novita: [
           'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.17.0', data: '2026-12-31', novita: [
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
+          ] },
           { versione: '1.16.2', data: '2026-12-31', novita: [
           'L\'app ora si chiama «Hashi (1 ponte): trova gli errori».'
-          ] },
+        ] },
           { versione: '1.16.1', data: '2026-12-31', novita: [
           'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
-          ] },
+        ] },
           { versione: '1.16.0', data: '2026-12-31', novita: [
           '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
-          ] },
+        ] },
           { versione: '1.15.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
@@ -547,27 +554,33 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-completamento': {
-        versione: '1.1.1',
+        versione: '1.2.0',
         data: '2026-12-31',
         novita: [
-          'L\'app ora si chiama «Hashi (2 ponti): ponti e numeri».'
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.1.1', data: '2026-12-31', novita: [
+          'L\'app ora si chiama «Hashi (2 ponti): ponti e numeri».'
+        ] },
           { versione: '1.1.0', data: '2026-12-31', novita: [
           'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
-          ] },
+        ] },
           { versione: '1.0.0', data: '2026-12-30', novita: [
           'Completa i ponti mancanti e scopri il numero di ogni «?».'
         ] }
         ]
       },
       'hashi-apertura': {
-        versione: '1.7.0',
+        versione: '1.8.0',
         data: '2026-12-31',
         novita: [
-          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.7.0', data: '2026-12-31', novita: [
+          'La colonna di destra ha un ordine nuovo: le risposte sono in alto.'
+        ] },
           { versione: '1.6.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
@@ -589,18 +602,21 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.16.0',
+        versione: '1.17.0',
         data: '2026-12-31',
         novita: [
           'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
         ],
         storia: [
+          { versione: '1.16.0', data: '2026-12-31', novita: [
+          'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
+          ] },
           { versione: '1.15.1', data: '2026-12-31', novita: [
           'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
-          ] },
+        ] },
           { versione: '1.15.0', data: '2026-12-31', novita: [
           '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
-          ] },
+        ] },
           { versione: '1.14.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },
