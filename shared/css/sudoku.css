@@ -96,3 +96,7 @@ div.cell { cursor: default; }
 
 /* Il codice dello schema (shared/js/codice-schema.js) */
 .codice-schema { margin: 0; text-align: center; font-size: .85rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+
+/* Nuovo ordine della colonna di destra: le sei cifre stanno in una riga, dentro la colonna. */
+.col-nuova .keypad { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; }
+.col-nuova .keypad__key { min-width: 0; padding-left: 0; padding-right: 0; }
