@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.73.0',
+      versione: '1.73.1',
       data: '2026-12-31',
       novita: [
-        'Negli Hashi «trova gli errori» due ponti che si incrociano si segnano con una crocetta, toccando il punto in cui si attraversano.'
+        'La crocetta sugli incroci è più grande e si vede meglio.'
       ],
       storia: [
+        { versione: '1.73.0', data: '2026-12-31', novita: [
+        'Negli Hashi «trova gli errori» due ponti che si incrociano si segnano con una crocetta, toccando il punto in cui si attraversano.'
+        ] },
         { versione: '1.72.1', data: '2026-12-31', novita: [
         'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
         ] },
@@ -501,12 +504,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.18.0',
+        versione: '1.18.1',
         data: '2026-12-31',
         novita: [
-          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
+          'La crocetta sugli incroci è più grande e si vede meglio.'
         ],
         storia: [
+          { versione: '1.18.0', data: '2026-12-31', novita: [
+          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
+          ] },
           { versione: '1.17.1', data: '2026-12-31', novita: [
           'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
           ] },
@@ -611,12 +617,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.17.0',
+        versione: '1.17.1',
         data: '2026-12-31',
         novita: [
-          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
+          'La crocetta sugli incroci è più grande e si vede meglio.'
         ],
         storia: [
+          { versione: '1.17.0', data: '2026-12-31', novita: [
+          'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
+          ] },
           { versione: '1.16.1', data: '2026-12-31', novita: [
           'Negli Hashi gli elenchi nel riquadro con l\'esito sono allineati a sinistra e si leggono meglio.'
           ] },

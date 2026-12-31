@@ -71,6 +71,7 @@ LogicaLab.hashiBoard = (function () {
         if (!occ.has(r * n + c)) el('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.035 }, 'dot', svg);
       }
 
+      const gU = el('g', {}, '', svg);
       const gB = el('g', {}, '', svg);
       const gX = el('g', {}, '', svg);
       const gI = el('g', {}, '', svg);
@@ -93,17 +94,27 @@ LogicaLab.hashiBoard = (function () {
         items.push(g);
       });
 
+      /* Alone e fondo della crocetta stanno sotto i ponti (gU), crocetta e «!» sopra (gX). I bracci seguono i due ponti. */
       ((labels && labels.crossings) || []).forEach(q => {
-        const x = num(q.x), y = num(q.y), d = 0.17;
+        const x = num(q.x), y = num(q.y);
+        const arms = [q.a, q.b].map(bi => {
+          const b = puzzle.bridges[bi], A = puzzle.islands[b.a], Z = puzzle.islands[b.b];
+          const k = 0.55 / Math.hypot(Z.c - A.c, Z.r - A.r), dx = (Z.c - A.c) * k, dy = (Z.r - A.r) * k;
+          return 'M' + num(x - dx) + ' ' + num(y - dy) + ' L' + num(x + dx) + ' ' + num(y + dy);
+        }).join(' ');
+        const under = el('g', { 'aria-hidden': 'true' }, 'crossing', gU);
+        el('circle', { cx: x, cy: y, r: 0.46 }, 'halo', under);
+        el('path', { d: arms }, 'bed', under);
         const cell = { r: Math.round(q.y - 0.5), c: Math.round(q.x - 0.5) };
         const g = el('g', { 'data-key': q.key, role: 'button', tabindex: -1, 'aria-pressed': 'false',
                             'aria-label': 'Incrocio di due ponti vicino a ' + pos(cell) }, 'crossing', gX);
-        el('circle', { cx: x, cy: y, r: 0.3 }, 'halo', g);
-        el('path', { d: 'M' + num(x - d) + ' ' + num(y - d) + ' L' + num(x + d) + ' ' + num(y + d) +
-                        ' M' + num(x - d) + ' ' + num(y + d) + ' L' + num(x + d) + ' ' + num(y - d) }, 'cross', g);
-        const w = el('text', { x: num(x + 0.32), y: num(y - 0.18), 'aria-hidden': 'true' }, 'warn', g);
+        el('circle', { cx: x, cy: y, r: 0.46 }, 'ring', g);
+        el('path', { d: arms }, 'cross', g);
+        const w = el('text', { x: num(x + 0.36), y: num(y - 0.2), 'aria-hidden': 'true' }, 'warn', g);
         w.textContent = '!';
         items.push(g);
+        // le app segnano l'elemento con data-key: la parte di sotto ne copia le classi
+        new MutationObserver(() => under.setAttribute('class', g.getAttribute('class'))).observe(g, { attributes: true, attributeFilter: ['class'] });
       });
 
       const islandEls = [];
