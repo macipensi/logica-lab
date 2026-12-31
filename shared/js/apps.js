@@ -129,7 +129,7 @@ LogicaLab.apps = [
     icon: '🌉',
     fasce: {
       base: {
-        livello: 'esploratore', significato: 'Al massimo 1 errore da trovare',
+        livello: 'esploratore', significato: 'fino a 1 errore',
         dettagli: [
           'Schemi piccoli, da 6 × 6 a 7 × 7. Tra due isole c\'è al massimo un ponte.',
           'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, due ponti dove ne basta uno, un\'isola con troppi ponti o troppo pochi.',
@@ -137,21 +137,21 @@ LogicaLab.apps = [
         ]
       },
       intermedio: {
-        livello: 'avventuriero', significato: 'Fino a 2 errori',
+        livello: 'avventuriero', significato: 'fino a 2 errori',
         dettagli: [
           'Schemi da 6 × 6 a 8 × 8. Tra due isole c\'è al massimo un ponte.',
           'Fino a 2 errori, anche di tipi diversi: ponti storti o doppi, ponti che si incrociano, isole con il numero di ponti sbagliato.'
         ]
       },
       avanzato: {
-        livello: 'esperto', significato: 'Fino a 3 errori',
+        livello: 'esperto', significato: 'fino a 3 errori',
         dettagli: [
           'Schemi da 7 × 7 a 9 × 9. Tra due isole c\'è al massimo un ponte.',
           'Fino a 3 errori. Può capitare che le isole formino due gruppi separati: devono essere tutte collegate.'
         ]
       },
       maestro: {
-        livello: 'maestro', significato: 'Fino a 4 errori, schemi più grandi',
+        livello: 'maestro', significato: 'fino a 4 errori',
         dettagli: [
           'Schemi da 8 × 8 a 9 × 9, con molte isole.',
           'Fino a 4 errori: tutti i tipi di errore possono comparire insieme.',
@@ -175,7 +175,7 @@ LogicaLab.apps = [
     icon: '🏝️',
     fasce: {
       base: {
-        livello: 'esploratore', significato: 'Al massimo 1 errore da trovare',
+        livello: 'esploratore', significato: 'fino a 1 errore',
         dettagli: [
           'Schemi piccoli, da 6 × 6 a 7 × 7. Tra due isole possono esserci uno o due ponti.',
           'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, tre ponti tra due isole, un\'isola con troppi ponti o troppo pochi.',
@@ -183,21 +183,21 @@ LogicaLab.apps = [
         ]
       },
       intermedio: {
-        livello: 'avventuriero', significato: 'Fino a 2 errori',
+        livello: 'avventuriero', significato: 'fino a 2 errori',
         dettagli: [
           'Schemi da 6 × 6 a 8 × 8. Tra due isole possono esserci uno o due ponti.',
           'Fino a 2 errori, anche di tipi diversi: ponti storti, ponti che si incrociano, tre ponti tra due isole, isole con il numero di ponti sbagliato.'
         ]
       },
       avanzato: {
-        livello: 'esperto', significato: 'Fino a 3 errori',
+        livello: 'esperto', significato: 'fino a 3 errori',
         dettagli: [
           'Schemi da 7 × 7 a 9 × 9. Tra due isole possono esserci uno o due ponti.',
           'Fino a 3 errori. Può capitare che le isole formino due gruppi separati: devono essere tutte collegate.'
         ]
       },
       maestro: {
-        livello: 'maestro', significato: 'Fino a 4 errori, schemi più grandi',
+        livello: 'maestro', significato: 'fino a 4 errori',
         dettagli: [
           'Schemi da 8 × 8 a 9 × 9, con molte isole.',
           'Fino a 4 errori: tutti i tipi di errore possono comparire insieme.',
