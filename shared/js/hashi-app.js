@@ -117,8 +117,10 @@ LogicaLab.hashiApp = (function () {
     function updateStatus() {
       if (!puzzle) return;
       const lvl = levelOf(puzzle.level);
-      statusEl.textContent = 'Da trovare: al massimo ' +
-        lvl.errors + (lvl.errors === 1 ? ' errore' : ' errori');
+      // Due righe: l'intervallo comprende «zero errori», come il pulsante
+      statusEl.classList.add('status-line--intervallo');
+      statusEl.innerHTML = 'Il numero di errori da trovare<br>è compreso tra: zero errori e ' +
+        lvl.errors + (lvl.errors === 1 ? '&nbsp;errore' : '&nbsp;errori');
       // «Isole non collegate» compare solo dove questo tipo di errore può esserci
       const kinds = Hashi.LEVELS[puzzle.level].steps[puzzle.step].kinds;
       splitBtn.hidden = !kinds.includes('gruppi');
@@ -359,7 +361,7 @@ LogicaLab.hashiApp = (function () {
       if (finished) return;
       const ck = Hashi.check(puzzle, [...marks]);
       if (ck.valid) {
-        if (marks.size === 0) { Annota.nota('sbagliata', 'Ha chiesto il controllo senza segni; lo schema è corretto.', 'Intendeva «Zero errori»?'); setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «Zero errori».'); return; }
+        if (marks.size === 0) { Annota.nota('sbagliata', 'Ha chiesto il controllo senza segni; lo schema è corretto.', 'Intendeva «zero errori»?'); setFeedback('hint', 'Non hai segnato nulla. Se pensi che lo schema sia giusto, premi «zero errori».'); return; }
         Annota.nota('sbagliata', 'Ha chiesto il controllo, ma lo schema è corretto.', 'Vede un errore dove non c\'è: quale regola ha in mente?');
         wrongAnswer();
         setFeedback('hint', 'Non ancora: in questo schema tutto rispetta le regole. Proviamo a ricontrollare con calma, isola per isola.');
@@ -392,7 +394,7 @@ LogicaLab.hashiApp = (function () {
     function claimNoErrors() {
       if (finished) return;
       if (result.valid) {
-        Annota.nota('giusta', 'Ha risposto «Zero errori»: giusto.');
+        Annota.nota('giusta', 'Ha risposto «zero errori»: giusto.');
         Annota.fine('risolta');
         const nb = finish(true);
         const next = advanceLadder();
@@ -400,7 +402,7 @@ LogicaLab.hashiApp = (function () {
         setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: ogni isola ha i suoi ponti, i ponti sono dritti, non si incrociano, ' +
                           'tra due isole ce n\'è al massimo uno e tutte le isole sono collegate.' + recordNote(nb) + next + pauseNote());
       } else {
-        Annota.nota('sbagliata', 'Ha risposto «Zero errori», ma un errore c\'è.', 'Ha controllato tutte le regole, o solo i numeri?');
+        Annota.nota('sbagliata', 'Ha risposto «zero errori», ma un errore c\'è.', 'Ha controllato tutte le regole, o solo i numeri?');
         wrongAnswer();
         setFeedback('hint', 'Non ancora: in questo schema c\'è almeno un errore. Riprova a controllare con calma, oppure chiedi un aiuto.');
       }

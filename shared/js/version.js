@@ -21,6 +21,9 @@ LogicaLab.version = (function () {
         'Ogni grado ha il suo simbolo, una testa di vite diversa.'
       ],
       storia: [
+        { versione: '1.71.1', data: '2026-12-31', novita: [
+        'Negli Hashi «trova gli errori» è nuova la frase che dice quanti errori cercare, e il pulsante si chiama «zero errori».'
+        ] },
         { versione: '1.71.0', data: '2026-12-31', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ] },
@@ -495,6 +498,9 @@ LogicaLab.version = (function () {
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.16.1', data: '2026-12-31', novita: [
+          'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
+        ] },
           { versione: '1.16.0', data: '2026-12-31', novita: [
           '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
         ] },
@@ -587,6 +593,9 @@ LogicaLab.version = (function () {
           'Il grado di difficoltà si sceglie con quattro pulsanti, ognuno con la sua testa di vite.'
         ],
         storia: [
+          { versione: '1.15.1', data: '2026-12-31', novita: [
+          'La frase che dice quanti errori cercare è nuova: «è compreso tra: zero errori e…». Anche il pulsante si chiama «zero errori».'
+        ] },
           { versione: '1.15.0', data: '2026-12-31', novita: [
           '«Isole non collegate» ora è in alto nella colonna di destra, con le altre risposte.'
         ] },
