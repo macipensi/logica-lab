@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.74.0',
+      versione: '1.74.1',
       data: '2026-12-31',
       novita: [
-        'Negli Hashi il grado di difficoltà si sceglie da un menu, con la sua testa di vite.'
+        'La crocetta sugli incroci è più grande e si vede meglio.'
       ],
       storia: [
+        { versione: '1.74.0', data: '2026-12-31', novita: [
+        'Negli Hashi il grado di difficoltà si sceglie da un menu, con la sua testa di vite.'
+        ] },
         { versione: '1.73.0', data: '2026-12-31', novita: [
         'Negli Hashi «trova gli errori» due ponti che si incrociano si segnano con una crocetta, toccando il punto in cui si attraversano.'
         ] },
@@ -504,13 +507,16 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori': {
-        versione: '1.19.0',
+        versione: '1.19.1',
         data: '2026-12-31',
         novita: [
-          'Il grado di difficoltà si sceglie di nuovo da un menu, con la testa di vite di ogni grado.',
-          'Accanto al nome del grado si legge «fino a 1 errore», «fino a 2 errori» e così via.'
+          'La crocetta sugli incroci è più grande e si vede meglio.'
         ],
         storia: [
+          { versione: '1.19.0', data: '2026-12-31', novita: [
+          'Il grado di difficoltà si sceglie di nuovo da un menu, con la testa di vite di ogni grado.',
+          'Accanto al nome del grado si legge «fino a 1 errore», «fino a 2 errori» e così via.'
+          ] },
           { versione: '1.18.0', data: '2026-12-31', novita: [
           'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
           ] },
@@ -624,13 +630,16 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.18.0',
+        versione: '1.18.1',
         data: '2026-12-31',
         novita: [
-          'Il grado di difficoltà si sceglie di nuovo da un menu, con la testa di vite di ogni grado.',
-          'Accanto al nome del grado si legge «fino a 1 errore», «fino a 2 errori» e così via.'
+          'La crocetta sugli incroci è più grande e si vede meglio.'
         ],
         storia: [
+          { versione: '1.18.0', data: '2026-12-31', novita: [
+          'Il grado di difficoltà si sceglie di nuovo da un menu, con la testa di vite di ogni grado.',
+          'Accanto al nome del grado si legge «fino a 1 errore», «fino a 2 errori» e così via.'
+          ] },
           { versione: '1.17.0', data: '2026-12-31', novita: [
           'Due ponti che si incrociano si segnano con una crocetta: tocca il punto in cui si attraversano.'
           ] },

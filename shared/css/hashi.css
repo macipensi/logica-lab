@@ -78,16 +78,21 @@
 .bridge.is-hinted .glow { stroke: var(--hint-soft); }
 .bridge.is-hinted .line { stroke: var(--hint); stroke-width: .14; }
 
-/* Incroci: una crocetta con un piccolo alone nel punto in cui i ponti si attraversano; i ponti restano come sono.
-   L'alone è lo stesso colore della crocetta, trasparente: i ponti si vedono sotto. */
-.crossing .halo { fill: transparent; fill-opacity: .28; stroke: transparent; stroke-width: .07; }
-.crossing .cross { fill: none; stroke: transparent; stroke-width: .11; stroke-linecap: round; }
-.crossing.marked .halo { fill: var(--mark); }
+/* Incroci: nel punto in cui i ponti si attraversano, una crocetta con i bracci lungo i due ponti, un fondo chiaro e un
+   alone tondo. I ponti restano come sono. Nessuna trasparenza; dove color-mix non c'è, l'alone usa il colore tenue. */
+.crossing .halo { fill: transparent; }
+.crossing .bed, .crossing .cross { fill: none; stroke: transparent; stroke-linecap: round; }
+.crossing .bed { stroke-width: .42; }
+.crossing .cross { stroke-width: .15; }
+.crossing.marked .halo { fill: var(--mark-soft); fill: color-mix(in srgb, var(--mark) 36%, var(--surface)); }
+.crossing.marked .bed { stroke: var(--mark-soft); }
 .crossing.marked .cross { stroke: var(--mark); }
-.crossing.is-wrong .halo, .crossing.is-hinted .halo { fill: var(--hint); }
+.crossing.is-wrong .halo, .crossing.is-hinted .halo { fill: var(--hint-soft); fill: color-mix(in srgb, var(--hint) 36%, var(--surface)); }
+.crossing.is-wrong .bed, .crossing.is-hinted .bed { stroke: var(--hint-soft); }
 .crossing.is-wrong .cross, .crossing.is-hinted .cross { stroke: var(--hint); }
 .crossing.is-wrong .warn { display: block; font-size: .34px; fill: var(--hint-text); }
-.crossing:focus-visible .halo { stroke: var(--focus); stroke-width: .09; }
+.crossing .ring { fill: none; stroke: transparent; stroke-width: .09; }
+.crossing:focus-visible .ring { stroke: var(--focus); }
 
 /* Apertura: un ponte che per ora non si deduce (tratteggiato, senza «!») */
 .bridge.is-early .glow { stroke: var(--hint-soft); }
