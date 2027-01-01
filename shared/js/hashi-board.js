@@ -154,6 +154,10 @@ LogicaLab.hashiBoard = (function () {
         linee(g, b, false);
         const w = el('text', { x: num((x1 + x2) / 2 - uy * 0.3), y: num((y1 + y2) / 2 + ux * 0.3 + 0.1), 'aria-hidden': 'true' }, 'warn', g);
         w.textContent = '!';
+        /* «?» (ponte non ancora deducibile): sopra un ponte orizzontale, a destra di uno verticale. */
+        const inPiedi = A.c === Z.c;
+        const q = el('text', { x: num((x1 + x2) / 2 + (inPiedi ? 0.37 : 0)), y: num((y1 + y2) / 2 + (inPiedi ? 0.13 : -0.23)), 'aria-hidden': 'true' }, 'dubbio', g);
+        q.textContent = '?';
         items.push(g);
       });
 

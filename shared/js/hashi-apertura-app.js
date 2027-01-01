@@ -324,8 +324,8 @@ LogicaLab.hashiAperturaApp = (function () {
       }
       if (ck.early.length) {
         ck.early.forEach(k => addClass('b' + k, 'is-early'));
-        html += '<p>Guardando solo un\'isola e le sue vicine, ' + (ck.early.length === 1 ? 'il ponte tratteggiato' : 'i ponti tratteggiati') +
-          ' per ora non si ' + (ck.early.length === 1 ? 'deduce' : 'deducono') +
+        html += '<p>Guardando solo un\'isola e le sue vicine, ' + (ck.early.length === 1 ? 'il ponte segnato' : 'i ponti segnati') +
+          ' con «?» per ora non si ' + (ck.early.length === 1 ? 'deduce' : 'deducono') +
           (ck.early.some(k => puzzle.certain[k]) ? ' del tutto (un ponte sì, il secondo non ancora)' : '') + '.</p>';
       }
       if (ck.missing.length) {

@@ -94,9 +94,10 @@
 .crossing .ring { fill: none; stroke: transparent; stroke-width: .09; }
 .crossing:focus-visible .ring { stroke: var(--focus); }
 
-/* Apertura: un ponte che per ora non si deduce (tratteggiato, senza «!») */
+/* Apertura: un ponte che per ora non si deduce. Il ponte resta com'è, con l'alone e un «?» accanto (senza cerchio: richiamerebbe l'isola). */
+.bridge .dubbio { display: none; font-family: var(--font); font-weight: 700; font-size: .36px; fill: var(--hint-text); text-anchor: middle; pointer-events: none; }
 .bridge.is-early .glow { stroke: var(--hint-soft); }
-.bridge.is-early .line { stroke: var(--hint); stroke-width: .12; stroke-dasharray: .18 .12; }
+.bridge.is-early .dubbio { display: block; }
 
 /* Il codice dello schema (shared/js/codice-schema.js) */
 .codice-schema { margin: 0; text-align: center; font-size: .85rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
