@@ -30,6 +30,7 @@ logica-lab/
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
 │       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, comparsa), per tutte le app Hashi
 │       ├── hashi-annota.js     pannello di annotazione per il docente nelle app Hashi (`?annota`): test `node shared/js/hashi-annota.test.js`
+│       ├── hashi-persistenza.js  indizi di persistenza mostrati nel pannello `?annota`, con i tempi standard; test `node shared/js/hashi-persistenza.test.js`
 │       ├── hashi-errori-ponti.js  «trova gli errori» con gli errori sui ponti: generatore, controllo di unicità, segni e aiuti di Hashi (2 ponti): trova gli errori; test `node shared/js/hashi-errori-ponti.test.js`
 │       ├── hashi-apertura.js   motore dell'«apertura»: regola dei ponti certi, risolutore, generatore, controllo, aiuti; funziona anche in Node
 │       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
@@ -78,6 +79,8 @@ Ogni app ha in `app.js` solo ciò che è suo (segni sullo schema, controlli, tes
 ## App Hashi: come sono fatte
 
 **Pannello di annotazione (docente).** Aggiungendo `?annota` all'indirizzo di un'app Hashi (per esempio `apps/hashi-apertura/index.html?annota`; dalle app non ci sono collegamenti) compare un pannello non modale, da trascinare dove si vuole: registra ogni clic e azione con l'orario e una lettura da verificare. I registri restano solo finché la pagina è aperta. Con il pannello aperto non si salvano partite, progressi, sessioni né misure, e la prova non si può sospendere: chiudendo la pagina va persa.
+
+**Indizi di persistenza (sperimentali).** Sotto il registro di ogni prova il pannello elenca gli indizi ricavati dai conteggi (verifiche sbagliate, anche solo incomplete, «Ricomincia», esito, tempo, aiuti): fatto, verso, «da verificare» e lettura alternativa, senza punteggi. Il «blocco» non si vede. Il tempo lo conta il pannello (fermo a pagina nascosta, tra due schemi, con una finestra aperta e dopo 2 minuti senza gesti). Il tempo standard di «Ricomincia» è in `shared/js/hashi-persistenza.js` (`STANDARD`, in secondi, per app e grado o codice dello schema), per ora vuoto: senza, «Ricomincia» non ha verso.
 
 Le app Hashi condividono motore (`shared/js/hashi.js`), schema sullo schermo (`shared/js/hashi-board.js`) e stili (`shared/css/hashi.css`); le due «trova gli errori» anche l'interfaccia (`shared/js/hashi-app.js`).
 Ogni app ha solo: `index.html`, `puzzles.js` (livelli e passi, più la chiamata `LogicaLab.hashi.create({ maxBridges, … })`) e un `app.js` di una riga che avvia l'interfaccia.
