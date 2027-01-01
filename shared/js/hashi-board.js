@@ -156,7 +156,7 @@ LogicaLab.hashiBoard = (function () {
         w.textContent = '!';
         /* «?» (ponte non ancora deducibile): sopra un ponte orizzontale, a destra di uno verticale. */
         const inPiedi = A.c === Z.c;
-        const q = el('text', { x: num((x1 + x2) / 2 + (inPiedi ? 0.37 : 0)), y: num((y1 + y2) / 2 + (inPiedi ? 0.13 : -0.24)), 'aria-hidden': 'true' }, 'dubbio', g);
+        const q = el('text', { x: num((x1 + x2) / 2 + (inPiedi ? 0.37 : 0)), y: num((y1 + y2) / 2 + (inPiedi ? 0.13 : -0.23)), 'aria-hidden': 'true' }, 'dubbio', g);
         q.textContent = '?';
         items.push(g);
       });
