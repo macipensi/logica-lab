@@ -219,6 +219,45 @@
     pannello.style.top = Math.max(0, Math.min(y, h - pannello.offsetHeight)) + 'px';
   }
 
+  /* Larghezza e altezza: si trascinano il lato destro, il lato in basso o l'angolo, sempre dentro la finestra. */
+  function misura(larga, alta) {
+    const r = pannello.getBoundingClientRect();
+    const limita = (v, max) => Math.max(0, Math.min(v, max)) + 'px';           // il minimo è nel CSS
+    if (larga !== null) pannello.style.width = limita(larga, doc.documentElement.clientWidth - r.left);
+    if (alta !== null) pannello.style.height = limita(alta, root.innerHeight - r.top);
+  }
+
+  function maniglia(dove, inX, inY) {
+    const m = el(inX && inY ? 'button' : 'div', 'annota__maniglia annota__maniglia--' + dove);
+    if (inX && inY) {                                          // solo l'angolo è raggiungibile da tastiera
+      m.type = 'button';
+      m.setAttribute('aria-label', 'Ridimensiona il pannello (frecce)');
+      m.title = 'Trascina per allargare o allungare (da tastiera: frecce)';
+    } else m.setAttribute('aria-hidden', 'true');
+    let presaA = null;
+    m.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      const r = pannello.getBoundingClientRect();
+      presaA = { dx: r.right - e.clientX, dy: r.bottom - e.clientY };
+      m.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    m.addEventListener('pointermove', e => {
+      if (!presaA) return;
+      const r = pannello.getBoundingClientRect();
+      misura(inX ? e.clientX + presaA.dx - r.left : null, inY ? e.clientY + presaA.dy - r.top : null);
+    });
+    ['pointerup', 'pointercancel'].forEach(n => m.addEventListener(n, () => { presaA = null; }));
+    m.addEventListener('keydown', e => {
+      const passo = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
+      if (!passo) return;
+      e.preventDefault();
+      const r = pannello.getBoundingClientRect();
+      misura(passo[0] ? r.width + passo[0] : null, passo[1] ? r.height + passo[1] : null);
+    });
+    return m;
+  }
+
   function costruisci() {
     pannello = el('section', 'annota');
     pannello.setAttribute('role', 'dialog');                  // non modale: la prova resta usabile
@@ -240,7 +279,8 @@
     indizi.tabIndex = 0;
     indizi.setAttribute('aria-label', 'Indizi di persistenza della prova');
     indizi.setAttribute('role', 'region');
-    pannello.append(testa, scelta, lista, indizi);
+    pannello.append(testa, scelta, lista, indizi,
+      maniglia('destra', true, false), maniglia('basso', false, true), maniglia('angolo', true, true));
     doc.body.append(pannello);
     sposta(12, 132);
 
