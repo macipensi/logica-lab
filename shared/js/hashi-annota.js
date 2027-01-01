@@ -1,10 +1,11 @@
 /* Logica Lab – pannello di sessione delle app Hashi, per il docente.
    Si apre solo aggiungendo ?annota all'indirizzo di un'app Hashi (dalle app non ci sono collegamenti). Senza, ogni
    chiamata qui sotto non fa nulla.
-   Tre livelli: «Riepilogo» della sessione (per serie, con i quattro indicatori: definiti sono orientamento,
+   Quattro schede: «Riepilogo» della sessione (per serie, con i quattro indicatori: definiti sono orientamento,
    osservanza e persistenza),
-   «Prove» in ordine (app, grado, esito, indizi, che stanno solo qui) e «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
-   lettura da verificare, con il «?»). Nessun punteggio o media.
+   «Prove» in ordine (app, grado, esito, indizi, che stanno solo qui), «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
+   lettura da verificare, con il «?») e «Radar» (orientamento, osservanza e persistenza su tre assi, per ognuno la quota
+   degli indizi a favore). Nessuna media fra indicatori.
    - La sessione è l'unica cosa che si salva (hashi-sessione.js): non si salvano partite, progressi, sessioni dei
      ragazzi, passi né misure. Una prova vi entra al primo gesto sullo schema.
    - La prova si chiude con «risolta», «soluzione mostrata» o con il passaggio a un altro schema; «Ricomincia» non la
@@ -119,7 +120,7 @@
 
   let appId = '', azione = 0, da = null, cur = null;
   let visto = null, vista = 'azioni', scritte = 0, motivo = null;
-  let pannello = null, lista = null, scelta = null, nuovoSel = null, riepilogoEl = null, proveEl = null, avviso = null;
+  let pannello = null, lista = null, scelta = null, nuovoSel = null, riepilogoEl = null, proveEl = null, radarEl = null, avviso = null;
   const linguette = {}, viste = {};
   let S, memoria;
   const due = n => (n < 10 ? '0' : '') + n;
@@ -326,10 +327,63 @@
     proveEl.append(ol);
   }
 
+  /* Un elemento del disegno. */
+  function svg(tag, attr, testo) {
+    const e = doc.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attr).forEach(k => e.setAttribute(k, attr[k]));
+    if (testo !== undefined) e.textContent = testo;
+    return e;
+  }
+
+  /* Tre assi da 0 a 100%. L'area c'è solo se i tre hanno un valore; un asse senza dati non ha il punto. */
+  function disegno(assi) {
+    const cx = 130, cy = 112, r = 82;
+    const xy = (i, q) => {
+      const g = (-90 + 120 * i) * Math.PI / 180;
+      return [+(cx + r * q * Math.cos(g)).toFixed(1), +(cy + r * q * Math.sin(g)).toFixed(1)];
+    };
+    const giro = q => assi.map((_, i) => xy(i, q).join(',')).join(' ');
+    const d = svg('svg', { viewBox: '0 0 260 184', class: 'annota__radar', 'aria-hidden': 'true' });
+    [.25, .5, .75, 1].forEach(q => d.append(svg('polygon', { points: giro(q), class: 'annota__griglia' })));
+    assi.forEach((a, i) => {
+      const fine = xy(i, 1);
+      d.append(svg('line', { x1: cx, y1: cy, x2: fine[0], y2: fine[1], class: 'annota__griglia' }));
+      const t = [[cx, cy - r - 9, 'middle'], [fine[0], fine[1] + 16, 'middle'], [fine[0], fine[1] + 16, 'middle']][i];
+      d.append(svg('text', { x: t[0], y: t[1], 'text-anchor': t[2], class: 'annota__sigla' },
+        a.sigla + ' ' + (a.percento === null ? '–' : a.percento + '%')));
+    });
+    [[.5, '50%'], [1, '100%']].forEach(([q, t]) =>
+      d.append(svg('text', { x: cx + 3, y: xy(0, q)[1] + 10, class: 'annota__scala' }, t)));
+    const punti = assi.map((a, i) => a.percento === null ? null : xy(i, a.percento / 100));
+    if (punti.every(Boolean)) d.append(svg('polygon', { points: punti.map(p => p.join(',')).join(' '), class: 'annota__area-radar' }));
+    punti.forEach(p => {
+      if (!p) return;
+      d.append(svg('line', { x1: cx, y1: cy, x2: p[0], y2: p[1], class: 'annota__raggio' }),
+        svg('circle', { cx: p[0], cy: p[1], r: 5, class: 'annota__punto' }));
+    });
+    return d;
+  }
+
+  function disegnaRadar() {
+    const assi = S.radar(prove(false), indiziDi, L.hashiOsservanza, L.hashiOrientamento);
+    radarEl.textContent = '';
+    radarEl.append(el('h2', 'annota__titolo', 'Serie Hashi'),
+      el('p', 'annota__forse', 'Misura sperimentale: indizi da verificare, non una valutazione.'), disegno(assi));
+    const ul = el('ul', 'annota__elenco');
+    assi.forEach(a => {
+      const li = el('li');
+      li.append(el('strong', '', a.nome + ' (' + a.sigla + ')'), el('div', '', S.testoAsse(a)),
+        el('div', 'annota__ora', a.fonte ? 'Solo da ' + nomeApp(a.fonte) + '.' : 'Da tutte le app Hashi.'));
+      ul.append(li);
+    });
+    radarEl.append(ul);
+  }
+
   function ridisegna() {
     if (!pannello) return;
     if (vista === 'riepilogo') disegnaRiepilogo();
     else if (vista === 'prove') disegnaProve();
+    else if (vista === 'radar') disegnaRadar();
   }
 
   function apri(nome) {
@@ -487,7 +541,7 @@
 
     const barra = el('div', 'annota__linguette');
     barra.setAttribute('role', 'tablist');
-    const nomi = { riepilogo: 'Riepilogo', prove: 'Prove', azioni: 'Azioni' };
+    const nomi = { riepilogo: 'Riepilogo', prove: 'Prove', azioni: 'Azioni', radar: 'Radar' };
     Object.keys(nomi).forEach(k => {
       const b = el('button', 'annota__linguetta', nomi[k]);
       b.type = 'button';
@@ -514,7 +568,8 @@
 
     riepilogoEl = viste.riepilogo;
     proveEl = viste.prove;
-    riepilogoEl.tabIndex = proveEl.tabIndex = 0;
+    radarEl = viste.radar;
+    riepilogoEl.tabIndex = proveEl.tabIndex = radarEl.tabIndex = 0;
 
     scelta = el('select', 'annota__scelta');
     scelta.setAttribute('aria-label', 'Registro della prova');
@@ -527,7 +582,7 @@
     lista.setAttribute('aria-label', 'Annotazioni, la più recente in alto');
     viste.azioni.append(scelta, etichettaNuovo, lista);
 
-    pannello.append(testa, barra, viste.riepilogo, viste.prove, viste.azioni, comandi(),
+    pannello.append(testa, barra, viste.riepilogo, viste.prove, viste.azioni, viste.radar, comandi(),
       maniglia('destra', true, false), maniglia('basso', false, true), maniglia('angolo', true, true));
     doc.body.append(pannello);
     Object.keys(viste).forEach(k => {

@@ -1,7 +1,8 @@
 /* Logica Lab – la sessione del pannello del docente (?annota): memoria, conteggi e testo da copiare.
    È la sola cosa che il pannello salva, sotto una chiave sua: non legge né scrive partite, progressi e sessioni dei ragazzi.
    Resta al cambio di schema, di app Hashi e dopo aver ricaricato; la svuota solo «Nuova sessione».
-   Nessun punteggio né media, e nessun confronto tra serie diverse.
+   Nessuna media fra indicatori e nessun confronto tra serie diverse. La scheda «Radar» mostra, per indicatore, la sola
+   quota degli indizi a favore tra quelli con un verso: è una misura sperimentale, non una valutazione.
    Funziona anche in Node (per i test):  node shared/js/hashi-sessione.test.js */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -97,6 +98,26 @@
       ' · discordi: ' + c.discordi + ' · senza verso: ' + c.senzaVerso + '.';
   }
 
+  /* Sotto questo numero di indizi con verso un asse del radar non ha un valore (mai zero per un dato mancante). */
+  const MINIMO = 2;
+
+  /* Gli assi del radar: quota a favore su (a favore + contro). Senza verso, discordi e non osservati non contano.
+     Orientamento conta indizi, osservanza controlli, persistenza prove. fonte = id dell'app, o null se sono tutte. */
+  function radar(prove, indizi, oss, ori) {
+    const asse = (sigla, c, unita, uno, fonte) => {
+      const con = c.favore + c.contro;
+      return { sigla: sigla, nome: INDICATORI.find(x => x[0] === sigla)[1], fonte: fonte, favore: c.favore, contro: c.contro,
+        con: con, unita: con === 1 ? uno : unita, percento: con < MINIMO ? null : Math.round(100 * c.favore / con) };
+    };
+    return [asse('ORI', ori.conta(prove), 'indizi', 'indizio', ori.APP),
+      asse('OSS', oss.conta(prove), 'controlli', 'controllo', oss.APP),
+      asse('PER', conta(prove, indizi), 'prove', 'prova', null)];
+  }
+
+  const testoAsse = a => a.percento === null
+    ? 'dati insufficienti (' + a.con + ' ' + a.unita + ' con verso, ne servono ' + MINIMO + ').'
+    : a.percento + '%: ' + a.favore + ' a favore su ' + a.con + ' ' + a.unita + ' con verso.';
+
   /* Per un abbandono si mostra la prova che è venuta dopo, senza verso. */
   function dopo(prove, i, nomeApp) {
     if (prove[i].esito !== 'abbandonata') return '';
@@ -145,5 +166,5 @@
 
   return { CHIAVE: CHIAVE, LIMITE: LIMITE, APP: APP, INDICATORI: INDICATORI, gesto: gesto, leggi: leggi, salva: salva,
     svuota: svuota, elenco: elenco, occasione: occasione, conta: conta, testoProve: testoProve,
-    testoPersistenza: testoPersistenza, dopo: dopo, orario: orario, testo: testo };
+    testoPersistenza: testoPersistenza, MINIMO: MINIMO, radar: radar, testoAsse: testoAsse, dopo: dopo, orario: orario, testo: testo };
 });
