@@ -171,14 +171,14 @@ LogicaLab.apps = [
     title: 'Hashi (2 ponti): trova gli errori',
     breve: 'Trova errori, 2\u00a0ponti',
     pubblicata: '2026-12-17',
-    description: 'Come l\'altro Hashi, ma tra due isole ci può essere anche un ponte doppio: individua cosa non rispetta le regole.',
+    description: 'Uno schema Hashi da correggere: numeri sbagliati, ponti di troppo e ponti mancanti, da disegnare.',
     icon: '🏝️',
     fasce: {
       base: {
         livello: 'esploratore', significato: 'fino a 1 errore',
         dettagli: [
           'Schemi piccoli, da 6 × 6 a 7 × 7. Tra due isole possono esserci uno o due ponti.',
-          'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, tre ponti tra due isole, un\'isola con troppi ponti o troppo pochi.',
+          'Si cerca al massimo un errore, e all\'inizio si nota facilmente: un ponte storto, tre ponti tra due isole, un numero che non torna.',
           'A volte lo schema è già giusto: allora premi «zero errori».'
         ]
       },
@@ -186,7 +186,7 @@ LogicaLab.apps = [
         livello: 'avventuriero', significato: 'fino a 2 errori',
         dettagli: [
           'Schemi da 6 × 6 a 8 × 8. Tra due isole possono esserci uno o due ponti.',
-          'Fino a 2 errori, anche di tipi diversi: ponti storti, ponti che si incrociano, tre ponti tra due isole, isole con il numero di ponti sbagliato.'
+          'Fino a 2 errori, anche di tipi diversi: numeri sbagliati, ponti di troppo (storti, incrociati, tripli) o mancanti.'
         ]
       },
       avanzato: {

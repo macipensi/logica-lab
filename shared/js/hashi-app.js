@@ -1,5 +1,6 @@
 /* Logica Lab – interfaccia comune delle app Hashi «trova gli errori» (un solo ponte, due ponti).
-   Lo schema (isole e ponti) è già completo: bisogna scoprire cosa viola le regole.
+   Con un solo ponte lo schema è completo e si segna cosa viola le regole. Con due ponti (motore con `correzioni`,
+   hashi-errori-ponti.js) si dice come correggere: numero sbagliato, linea di troppo, linea mancante da disegnare.
    La generazione, il controllo e gli aiuti stanno nel motore (shared/js/hashi.js, configurato dal puzzles.js
    di ogni app); i progressi in shared/js/progress.js, la sessione e il certificato in session.js e certificate.js.
    Gli stili stanno in shared/css/hashi.css.
@@ -22,6 +23,8 @@ LogicaLab.hashiApp = (function () {
     const Annota = LogicaLab.hashiAnnota;     // pannello del docente (?annota): senza, non fa nulla
     const Hashi = cfg.engine;                 // il motore (puzzles.js dell'app, creato da shared/js/hashi.js)
     const MAXM = Hashi.maxBridges;            // massimo di ponti tra due isole: 1 o 2
+    const PONTI = !!Hashi.correzioni;         // errori sui ponti: si disegna e si corregge
+    const VERSIONE = PONTI ? 2 : 1;           // forma dello schema salvato
 
     // Livelli con gli stessi nomi (non giudicanti) delle altre app, tutti sbloccati fin dall'inizio.
     const LEVELS = Hashi.LEVEL_ORDER.map(id => ({
@@ -55,6 +58,8 @@ LogicaLab.hashiApp = (function () {
     let result = null;          // esito di Hashi.evaluate
     let marks = new Set();      // chiavi segnate dall'utente: 'i3' (isola), 'b5' (ponte), 'split'
     let history = [];           // ordine delle segnalazioni, per «Annulla»
+    let appunti = new Set();    // solo PONTI: «per me è giusto» su isole e ponti; non si valutano
+    let posti = [];             // solo PONTI: i ponti disegnati e le coppie vuote, nell'ordine della tavola ('b<k>')
     let finished = false;       // schema già concluso (risolto o rivelato)
     let recorded = false;       // progressi già registrati per questo schema
     let hintStep = 0, hintFor = null;
@@ -123,7 +128,7 @@ LogicaLab.hashiApp = (function () {
         lvl.errors + (lvl.errors === 1 ? '&nbsp;errore' : '&nbsp;errori');
       // «Isole non collegate» compare solo dove questo tipo di errore può esserci
       const kinds = Hashi.LEVELS[puzzle.level].steps[puzzle.step].kinds;
-      splitBtn.hidden = !kinds.includes('gruppi');
+      splitBtn.hidden = PONTI || !kinds.includes('gruppi');
       splitBtn.setAttribute('aria-pressed', marks.has('split') ? 'true' : 'false');
     }
 
@@ -132,7 +137,7 @@ LogicaLab.hashiApp = (function () {
       LogicaLab.misure.conto(tally);
       if (history.length) tally.moved = true;
       LogicaLab.progress.saveGame(APP_ID, {
-        level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history,
+        level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history, appunti: [...appunti],
         finished: finished, recorded: recorded, helped: helped, tally: tally, hintStep: hintStep, hintFor: hintFor,
         elapsed: elapsed
       });
@@ -144,8 +149,66 @@ LogicaLab.hashiApp = (function () {
 
     function render() {
       Codice.mostra(puzzle);
+      if (PONTI) {
+        posti = Hashi.posti(puzzle);
+        board.render({ n: puzzle.n, islands: puzzle.islands, bridges: posti }, styleNow());
+        posti.forEach(q => dipingi(q.base));
+        marks.forEach(k => dipingi(Hashi.baseDi(k)));
+        appunti.forEach(base => board.appunto(chiaveTavola(base), true));
+        return;
+      }
       board.render(puzzle, styleNow(), { crossings: Hashi.crossings(puzzle) });
       marks.forEach(k => paint(k, true));
+    }
+
+    /* ---------- Solo PONTI: dalla tavola ai segni ---------- */
+
+    /* La tavola chiama i ponti 'b<k>'; i segni usano le isole ai capi ('p2-5'), che non cambiano. */
+    const baseDaTavola = key => key[0] === 'b' ? posti[Number(key.slice(1))].base : key;
+    const chiaveTavola = base => base[0] === 'p' ? 'b' + posti.findIndex(q => q.base === base) : base;
+    const segniSu = base => [...marks].filter(k => Hashi.baseDi(k) === base);
+
+    function nomiIsole() {
+      const nm = LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n);
+      return i => nm.cellText(puzzle.islands[i].r, puzzle.islands[i].c) + ' (' + puzzle.islands[i].num + ')';
+    }
+
+    /* Aspetto e descrizione di un elemento secondo i segni. */
+    function dipingi(base) {
+      const key = chiaveTavola(base), g = boardEl.querySelector('[data-key="' + key + '"]');
+      if (!g) return;
+      const stato = Hashi.statoDi([...marks], base), on = base[0] === 'i' ? marks.has(base) : !!stato;
+      g.classList.toggle('marked', on);
+      g.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const nota = appunti.has(base) ? ', il tuo appunto: giusto' : '';
+      const isola = nomiIsole();
+      if (base[0] === 'i') {
+        board.etichetta(key, 'Isola ' + isola(Number(base.slice(1))) + (on ? ', segnata: numero sbagliato' : '') + nota);
+        return;
+      }
+      const q = posti[Number(key.slice(1))];
+      board.disegna(Number(key.slice(1)), stato === 'add');
+      const cosa = q.m === 0 ? 'nessun ponte' : q.m === 1 ? 'ponte' : q.m === 2 ? 'ponte doppio' : 'ponte triplo';
+      board.etichetta(key, 'Tra ' + isola(q.a) + ' e ' + isola(q.b) + ': ' + cosa +
+        (stato === 'err' ? ', segnato di troppo' : stato === 'add' ? ', linea aggiunta da te' : '') + nota);
+    }
+
+    /* Mette (o toglie, con '') il segno su un elemento. */
+    function metti(base, segno) {
+      segniSu(base).forEach(k => marks.delete(k));
+      if (segno) marks.add(segno);
+      dipingi(base);
+    }
+
+    /* Appunto: tasto destro, pressione lunga o tasto A. Non conta e non si annulla con «Annulla». */
+    function annota(key) {
+      if (finished || LogicaLab.comparsa.inCorso()) return;
+      const base = baseDaTavola(key);
+      if (appunti.has(base)) appunti.delete(base); else appunti.add(base);
+      board.appunto(key, appunti.has(base));
+      dipingi(base);
+      if (Annota.attiva) Annota.nota('comando', (appunti.has(base) ? 'Ha preso un appunto «giusto»: ' : 'Ha tolto l\'appunto: ') + nomeDi(base) + '.', 'Sta escludendo ciò che ha già controllato?');
+      saveState();
     }
 
     /* Segna o toglie il segno dall'aspetto di un elemento. */
@@ -164,9 +227,17 @@ LogicaLab.hashiApp = (function () {
 
     function toggleMark(key) {
       if (finished || LogicaLab.comparsa.inCorso()) return;
-      setMark(key, !marks.has(key));
-      history.push(key);
-      annotaSegno(key);
+      if (PONTI) {
+        const base = baseDaTavola(key), prima = segniSu(base)[0] || '', dopo = Hashi.prossimo(puzzle, base, [...marks]);
+        if (dopo === prima) return;
+        metti(base, dopo);
+        history.push({ base: base, via: prima });
+        annotaSegno(dopo || prima);
+      } else {
+        setMark(key, !marks.has(key));
+        history.push(key);
+        annotaSegno(key);
+      }
       LogicaLab.misure.mossa();
       saveState();
     }
@@ -174,6 +245,12 @@ LogicaLab.hashiApp = (function () {
     /* Per il registro del docente: che cosa è stato segnato e se lì c'è davvero un errore. */
     function nomeDi(key) {
       if (key === 'split') return '«Isole non collegate»';
+      if (PONTI) {
+        const isola = nomiIsole(), base = Hashi.baseDi(key), stato = key.split(':')[1];
+        if (base[0] === 'i') return 'l\'isola ' + isola(Number(base.slice(1)));
+        const [a, b] = base.slice(1).split('-').map(Number);
+        return (stato === 'add' ? 'una linea aggiunta' : stato === 'err' ? 'una linea di troppo' : 'il ponte') + ' tra ' + isola(a) + ' e ' + isola(b);
+      }
       const nm = LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), puzzle.n);
       const isola = i => nm.cellText(puzzle.islands[i].r, puzzle.islands[i].c) + ' (' + puzzle.islands[i].num + ')';
       if (key[0] === 'x') {
@@ -193,9 +270,15 @@ LogicaLab.hashiApp = (function () {
     function undo() {
       if (finished || history.length === 0) return;
       LogicaLab.misure.annulla();
-      const key = history.pop();
-      setMark(key, !marks.has(key));
-      if (Annota.attiva) Annota.nota('annulla', 'Ha annullato: ' + (marks.has(key) ? 'torna il segno: ' : 'via il segno: ') + nomeDi(key) + '.', 'Ci ha ripensato?');
+      if (PONTI) {
+        const passo = history.pop(), tolto = segniSu(passo.base)[0] || '';
+        metti(passo.base, passo.via);
+        if (Annota.attiva) Annota.nota('annulla', 'Ha annullato: ' + (passo.via ? 'torna il segno: ' : 'via il segno: ') + nomeDi(passo.via || tolto) + '.', 'Ci ha ripensato?');
+      } else {
+        const key = history.pop();
+        setMark(key, !marks.has(key));
+        if (Annota.attiva) Annota.nota('annulla', 'Ha annullato: ' + (marks.has(key) ? 'torna il segno: ' : 'via il segno: ') + nomeDi(key) + '.', 'Ci ha ripensato?');
+      }
       saveState();
     }
 
@@ -203,7 +286,7 @@ LogicaLab.hashiApp = (function () {
     function restart() {
       LogicaLab.misure.ricomincia();
       Annota.nota('ricomincia', 'Ha premuto «Ricomincia»: via ' + (marks.size === 1 ? '1 segno' : marks.size + ' segni') + '.', 'Vuole ripartire da capo?');
-      marks.clear(); history = []; hintStep = 0; hintFor = null; elapsed = 0;
+      marks.clear(); history = []; appunti.clear(); hintStep = 0; hintFor = null; elapsed = 0;
       finished = false;
       clearFeedback();
       render();
@@ -239,6 +322,17 @@ LogicaLab.hashiApp = (function () {
     }
 
     function highlightWrong() {
+      if (PONTI) {
+        result.problems.forEach(pr => {
+          const f = pr.fix, base = Hashi.baseDi(pr.elements[0]), key = chiaveTavola(base);
+          const g = boardEl.querySelector('[data-key="' + key + '"]');
+          if (!g) return;
+          if (f.t === 'aggiungi') board.disegna(Number(key.slice(1)), true);
+          g.classList.add('is-wrong');
+          if (f.t === 'numero') board.isoletta(f.i, f.num);
+        });
+        return;
+      }
       result.problems.forEach(pr => pr.elements.forEach(k => {
         const g = boardEl.querySelector('[data-key="' + k + '"]');
         if (g) g.classList.add('is-wrong');
@@ -314,6 +408,7 @@ LogicaLab.hashiApp = (function () {
       result = Hashi.evaluate(puzzle);
       marks = new Set();
       history = [];
+      appunti = new Set();
       finished = false;
       tally = LogicaLab.progress.newTally(levelOf(puzzle.level).name);
       recorded = false; helped = false;
@@ -339,13 +434,14 @@ LogicaLab.hashiApp = (function () {
     /* Riprende lo schema lasciato a metà (se c'è). Restituisce true se l'ha ripreso. */
     function restore() {
       const s = LogicaLab.progress.loadGame(APP_ID);
-      if (!s || !s.puzzle || s.puzzle.v !== 1 || !s.puzzle.islands || !LEVELS.some(l => l.id === s.level) || s.puzzle.level !== s.level) return false;
+      if (!s || !s.puzzle || s.puzzle.v !== VERSIONE || !s.puzzle.islands || !LEVELS.some(l => l.id === s.level) || s.puzzle.level !== s.level) return false;
       levelEl.value = s.level;
       puzzle = s.puzzle;
       applyNames();
       result = Hashi.evaluate(puzzle);
       marks = new Set(s.marks || []);
       history = s.history || [];
+      appunti = new Set(s.appunti || []);
       finished = !!s.finished;
       recorded = !!s.recorded; helped = !!s.helped;
       tally = LogicaLab.progress.newTally(levelOf(s.level).name, s.tally);
@@ -373,7 +469,8 @@ LogicaLab.hashiApp = (function () {
       }
       if (marks.size === 0) {
         Annota.nota('sbagliata', 'Ha chiesto il controllo senza segni.', 'Non sa da dove partire, o sta provando il pulsante?');
-        setFeedback('hint', 'Non hai ancora segnato nulla. Tocca le isole o i ponti che secondo te violano una regola.');
+        setFeedback('hint', PONTI ? 'Non hai ancora segnato nulla. Tocca un numero sbagliato, un ponte di troppo o il posto dove ne manca uno.'
+                                  : 'Non hai ancora segnato nulla. Tocca le isole o i ponti che secondo te violano una regola.');
         return;
       }
       if (ck.solved) {
@@ -387,10 +484,18 @@ LogicaLab.hashiApp = (function () {
       } else if (ck.extra.length === 0) {
         Annota.nota('sbagliata', 'Controllo: i segni sono giusti, ma manca ancora qualcosa.', 'Ha smesso di cercare dopo il primo errore?');
         wrongAnswer();
-        setFeedback('hint', 'Quello che hai segnato va davvero rivisto, ma manca ancora qualcosa. Prova a controllare un\'altra regola: numeri, ponti dritti, incroci, ' + (MAXM === 1 ? 'ponti doppi' : 'ponti tripli') + ', collegamenti.');
+        setFeedback('hint', PONTI
+          ? 'Quello che hai segnato va bene, ma manca ancora qualcosa. Controlla le altre isole: numeri, ponti di troppo o mancanti, incroci, collegamenti.'
+          : 'Quello che hai segnato va davvero rivisto, ma manca ancora qualcosa. Prova a controllare un\'altra regola: numeri, ponti dritti, incroci, ponti doppi, collegamenti.');
       } else {
         Annota.nota('sbagliata', 'Controllo: tra i segni c\'è qualcosa che rispetta le regole.', 'Ha segnato per tentativi?');
         wrongAnswer();
+        if (PONTI) {
+          setFeedback('hint', Hashi.dueNumeri(puzzle, ck.extra)
+            ? 'Vale la correzione con meno modifiche: prima di cambiare due numeri, guarda se basta correggere un ponte.'
+            : 'Qualcosa di ciò che hai segnato non va. Controlla isola per isola, contando le linee. Se vuoi, usa «Fornisci aiuto».');
+          return;
+        }
         setFeedback('hint', 'Qualcosa di ciò che hai segnato rispetta in realtà le regole. Proviamo un altro modo: controlla isola per isola, contando i ponti. Se vuoi, usa «Fornisci aiuto».' +
           (ck.extra.some(k => Hashi.onCrossing(puzzle, k)) ? ' Un incrocio si segna toccando il punto in cui i ponti si attraversano.' : ''));
       }
@@ -405,7 +510,7 @@ LogicaLab.hashiApp = (function () {
         const next = advanceLadder();
         saveState();
         setFeedback('ok', '<strong>Esatto!</strong> Questo schema è corretto: ogni isola ha i suoi ponti, i ponti sono dritti, non si incrociano, ' +
-                          'tra due isole ce n\'è al massimo uno e tutte le isole sono collegate.' + recordNote(nb) + next + pauseNote());
+                          'tra due isole ce n\'è al massimo ' + (MAXM === 1 ? 'uno' : 'due') + ' e tutte le isole sono collegate.' + recordNote(nb) + next + pauseNote());
       } else {
         Annota.nota('sbagliata', 'Ha risposto «zero errori», ma un errore c\'è.', 'Ha controllato tutte le regole, o solo i numeri?');
         wrongAnswer();
@@ -426,7 +531,7 @@ LogicaLab.hashiApp = (function () {
       clearHinted();
       if (h.target === 'split') { splitBtn.classList.add('is-hinted'); showGroups(); }
       else if (h.target) {
-        const g = boardEl.querySelector('[data-key="' + h.target + '"]');
+        const g = boardEl.querySelector('[data-key="' + (PONTI ? chiaveTavola(Hashi.baseDi(h.target)) : h.target) + '"]');
         if (g) g.classList.add('is-hinted');
       }
       Annota.aiuto(h.text);
@@ -464,7 +569,7 @@ LogicaLab.hashiApp = (function () {
         setFeedback('info feedback--fine', 'Questo schema era corretto: nessuna regola viene violata.');
       } else {
         highlightWrong();
-        setFeedback('info feedback--fine', '<strong>Ecco gli errori</strong> (in arancione):' + reasonsHtml() + '<p>Se vuoi, prova con un nuovo schema.</p>');
+        setFeedback('info feedback--fine', '<strong>' + (PONTI ? 'Ecco le correzioni' : 'Ecco gli errori') + '</strong> (in arancione):' + reasonsHtml() + '<p>Se vuoi, prova con un nuovo schema.</p>');
       }
     }
 
@@ -491,7 +596,11 @@ LogicaLab.hashiApp = (function () {
           '<li>i ponti <strong>non si incrociano</strong>;</li>' +
           '<li>tutte le isole devono formare <strong>un unico gruppo</strong>: da ogni isola si arriva a tutte le altre seguendo i ponti.</li>' +
         '</ul>' +
-        '<p>In questo allenamento i ponti sono già disegnati: tocca a te scoprire se qualcosa viola una regola. ' +
+        (PONTI
+          ? '<p>In questo allenamento lo schema è da correggere. Uno sbaglio può essere un numero, un ponte di troppo o un ponte mancante: ' +
+            'se non torna una sola isola è il numero, se non tornano le due isole ai capi è il ponte. Vale la correzione con meno modifiche.</p>'
+          : '<p>In questo allenamento i ponti sono già disegnati: tocca a te scoprire se qualcosa viola una regola. ') +
+        (PONTI ? '<p>' : '') +
         'Nei gradi di difficoltà più semplici le isole sono sempre tutte collegate; più avanti può capitare che formino gruppi separati.</p>';
       LogicaLab.ui.dialog('Regole dell\'Hashi', box, {
         spiega: 'L\'Hashi (detto anche «Ponti») si gioca su una griglia con delle isole numerate. Le isole si collegano con dei ponti così:'
@@ -500,7 +609,13 @@ LogicaLab.hashiApp = (function () {
 
     board.bind({
       activate: toggleMark,
-      pick: (x, y) => puzzle ? Hashi.pick(puzzle, x, y) : null,
+      pick: (x, y) => {
+        if (!puzzle) return null;
+        if (!PONTI) return Hashi.pick(puzzle, x, y);
+        const base = Hashi.pick(puzzle, x, y, [...marks]);
+        return base && chiaveTavola(base);
+      },
+      annota: PONTI ? annota : null,
       size: () => puzzle ? puzzle.n : 0,
       active: () => !finished && !LogicaLab.comparsa.inCorso()
     });

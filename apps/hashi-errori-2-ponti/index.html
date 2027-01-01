@@ -27,11 +27,13 @@
       <!-- Regole: in alto, richiudibili (aperte solo la prima volta) -->
       <details class="card rules-panel" id="rules-details" open>
         <summary><h2>Come si usa</h2></summary>
-        <p>Lo schema è già completo, con i suoi ponti. Qui tra due isole ci può essere un ponte singolo o doppio: controlla se tutto rispetta le regole dell'Hashi.</p>
+        <p>Lo schema ha dei ponti, singoli o doppi, ma qualcosa può essere sbagliato: dillo tu come correggerlo.</p>
         <ul>
-          <li>Se trovi qualcosa che non va, <strong>toccalo</strong> per segnarlo: può essere un'isola, un ponte o il punto in cui due ponti si incrociano.</li>
+          <li><strong>Numero sbagliato</strong>: tocca l'isola. <strong>Ponte di troppo</strong>: tocca il ponte.</li>
+          <li><strong>Ponte mancante</strong>: disegnalo. Tocca lo spazio tra due isole; su un ponte singolo tocca due volte. Ciò che disegni è tratteggiato.</li>
+          <li>Vale la correzione con <strong>meno modifiche</strong>. Gli errori sono al massimo da <strong>1</strong> a <strong>4</strong>, secondo il grado; possono essere meno.</li>
           <li>Se pensi che tutto sia in ordine, premi «zero errori».</li>
-          <li>Il grado di difficoltà decide quanti errori al massimo ci sono: da <strong>1</strong> a <strong>4</strong>.</li>
+          <li>Tasto destro, pressione lunga o tasto A: un appunto su ciò che per te è giusto. Non viene valutato.</li>
           <li>Puoi chiedere un aiuto quando vuoi: è una strategia come un'altra.</li>
         </ul>
         <button id="btn-rules" class="btn">Regole dell'Hashi</button>
@@ -131,6 +133,7 @@
   <script src="../../shared/js/coords.js"></script>
   <script src="../../shared/js/codice-schema.js"></script>
   <script src="../../shared/js/hashi.js"></script>
+  <script src="../../shared/js/hashi-errori-ponti.js"></script>
   <script src="../../shared/js/hashi-board.js"></script>
   <script src="../../shared/js/hashi-app.js"></script>
   <script src="puzzles.js"></script>
