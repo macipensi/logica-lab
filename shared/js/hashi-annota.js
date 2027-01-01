@@ -171,12 +171,27 @@
     ridisegna();
   }
 
+  /* Il verso di un indizio: simbolo, parole e colore. Senza verso si distingue se c'è stata l'occasione (testo del fatto). */
+  const VERSI = { favore: ['▲', 'A favore'], contro: ['▼', 'Contro'], senza: ['●', 'Senza verso'], non: ['○', 'Non osservato'] };
+  const chiave = x => x.verso === 'a favore' ? 'favore' : x.verso === 'contro' ? 'contro' : /non osservat|non registrat/.test(x.fatto) ? 'non' : 'senza';
+  function verso(x) {
+    const k = chiave(x), d = el('div', 'annota__verso'), m = el('span', 'annota__evid annota__evid--' + k);
+    const s = el('span', '', VERSI[k][0] + ' '); s.setAttribute('aria-hidden', 'true');
+    m.append(s, doc.createTextNode(VERSI[k][1]));
+    d.append(m);
+    if (x.daVerificare) d.append(el('span', 'annota__daver', ', da verificare'));
+    return d;
+  }
   function indizio(x) {
-    const li = el('li');
-    li.append(el('div', '', x.fatto));
-    if (x.verso) li.append(el('div', 'annota__verso', x.verso.charAt(0).toUpperCase() + x.verso.slice(1) + (x.daVerificare ? ', da verificare' : '')));
+    const li = el('li', 'annota__indizio annota__indizio--' + chiave(x));
+    li.append(verso(x), el('div', '', x.fatto));
     if (x.alternativa) li.append(el('div', 'annota__forse', 'Oppure: ' + x.alternativa));
     return li;
+  }
+  function riquadro(titolo) {
+    const d = el('section', 'annota__riquadro');
+    d.append(el('h3', 'annota__indicatore', titolo));
+    return d;
   }
 
   /* Gli indizi di osservanza guardano anche le prove prima («già capito»): si passa tutta la sessione. */
@@ -194,14 +209,14 @@
     if (!r) return;
     const blocco = (titolo, elenco) => {
       if (!elenco.length) return;
-      indizi.append(el('h2', 'annota__titolo', titolo));
-      const ul = el('ul', 'annota__elenco');
+      const q = riquadro(titolo), ul = el('ul', 'annota__elenco');
       elenco.forEach(x => ul.append(indizio(x)));
-      indizi.append(ul);
+      q.append(ul);
+      indizi.append(q);
     };
-    blocco('Indizi di orientamento', orientamentoDi(r));
-    blocco('Indizi di persistenza', indiziDi(r));
-    blocco('Indizi di osservanza', osservanzaDi(r));
+    blocco('Orientamento (ORI)', orientamentoDi(r));
+    blocco('Persistenza (PER)', indiziDi(r));
+    blocco('Osservanza (OSS)', osservanzaDi(r));
   }
 
   /* Solo «ponti e numeri»: se il collegamento serve, e lo schema intero a ogni «Controlla lo schema». */
@@ -286,26 +301,18 @@
     const tutte = prove(false), c = S.conta(tutte, indiziDi);
     riepilogoEl.textContent = '';
     riepilogoEl.append(el('h2', 'annota__titolo', 'Serie Hashi'), el('p', 'annota__nota', S.testoProve(c)));
-    const dl = el('dl', 'annota__indicatori');
     S.INDICATORI.forEach(([sigla, nome]) => {
-      dl.append(el('dt', '', nome + ' (' + sigla + ')'));
-      if (sigla === 'ORI') {
-        const o = L.hashiOrientamento;
-        dl.append(el('dd', 'annota__perapp', nomeApp(o.APP) + ': ' + o.testo(o.conta(tutte))),
-          el('dd', 'annota__forse', 'Altre app Hashi: non ancora definito.'));
-        return;
+      const q = riquadro(nome + ' (' + sigla + ')');
+      if (sigla === 'ORI' || sigla === 'OSS') {
+        const o = sigla === 'ORI' ? L.hashiOrientamento : L.hashiOsservanza;
+        q.append(el('div', '', nomeApp(o.APP) + ': ' + o.testo(o.conta(tutte))), el('div', 'annota__forse', 'Altre app Hashi: non ancora definito.'));
+      } else if (sigla !== 'PER') q.append(el('div', 'annota__forse', 'Non ancora definito.'));
+      else {
+        q.append(el('div', '', 'Serie: ' + S.testoPersistenza(c)));
+        S.APP.forEach(a => q.append(el('div', 'annota__perapp', nomeApp(a) + ': ' + S.testoPersistenza(S.conta(tutte.filter(p => p.app === a), indiziDi)))));
       }
-      if (sigla === 'OSS') {
-        const o = L.hashiOsservanza;
-        dl.append(el('dd', 'annota__perapp', nomeApp(o.APP) + ': ' + o.testo(o.conta(tutte))),
-          el('dd', 'annota__forse', 'Altre app Hashi: non ancora definito.'));
-        return;
-      }
-      if (sigla !== 'PER') { dl.append(el('dd', 'annota__forse', 'Non ancora definito.')); return; }
-      dl.append(el('dd', '', 'Serie: ' + S.testoPersistenza(c)));
-      S.APP.forEach(a => dl.append(el('dd', 'annota__perapp', nomeApp(a) + ': ' + S.testoPersistenza(S.conta(tutte.filter(p => p.app === a), indiziDi)))));
+      riepilogoEl.append(q);
     });
-    riepilogoEl.append(dl);
     ['Star Battle', 'Sudoku'].forEach(serie => {
       riepilogoEl.append(el('h2', 'annota__titolo', 'Serie ' + serie));
       const ul = el('ul', 'annota__elenco');
@@ -324,16 +331,20 @@
       const b = el('button', 'annota__prova', etichetta(p, i));
       b.type = 'button';
       b.addEventListener('click', () => { apri('azioni'); mostra(p.id); linguette.azioni.focus(); });
-      const ul = el('ul', 'annota__elenco');
-      orientamentoDi(p).forEach(x => ul.append(el('li', '', 'Orientamento: ' + x.fatto + (x.verso ? ' → ' + x.verso : ''))));
-      indiziDi(p).forEach(x => ul.append(el('li', '', x.fatto + (x.verso ? ' → ' + x.verso : ''))));
+      const ul = el('div');
+      const gruppo = (titolo, elenco) => {
+        if (!elenco.length) return;
+        const q = riquadro(titolo), l = el('ul', 'annota__elenco');
+        elenco.forEach(x => { const r = el('li', 'annota__indizio annota__indizio--' + chiave(x)); r.append(verso(x), el('div', '', x.fatto)); l.append(r); });
+        q.append(l); ul.append(q);
+      };
+      gruppo('Orientamento (ORI)', orientamentoDi(p));
+      gruppo('Persistenza (PER)', indiziDi(p));
       const oss = L.hashiOsservanza.indizi(tutte, i), conVerso = oss.filter(x => x.verso);
-      conVerso.forEach(x => ul.append(el('li', '', 'Osservanza: ' + x.fatto + ' → ' + x.verso)));
-      if (oss.length && !conVerso.length) {
-        const n = p.osservanza ? p.osservanza.controlli.length : 0;
-        ul.append(el('li', '', 'Osservanza: ' + (n && p.osservanza.serve !== 'no'
-          ? (n === 1 ? '1 controllo' : n + ' controlli') + ', nessun verso.' : oss[0].fatto)));
-      }
+      const n = p.osservanza ? p.osservanza.controlli.length : 0;
+      const riassunto = oss.length && !conVerso.length && [{ verso: null, fatto: n && p.osservanza.serve !== 'no'
+        ? (n === 1 ? '1 controllo' : n + ' controlli') + ', nessun verso.' : oss[0].fatto }];
+      gruppo('Osservanza (OSS)', riassunto || conVerso);
       const poi = S.dopo(tutte, i, nomeApp);
       const durata = L.hashiPersistenza.durataDi(p);
       li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
