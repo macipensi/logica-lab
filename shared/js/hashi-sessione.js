@@ -111,21 +111,26 @@
   }
   const nuovo = v => v === true ? 'sì' : v === false ? 'no' : 'non indicato';
 
-  /* L'intera sessione, da copiare. */
-  function testo(prove, indizi, nomeApp) {
+  /* L'intera sessione, da copiare. tempi = hashiPersistenza (durataDi, dopoDi). */
+  function testo(prove, indizi, nomeApp, tempi) {
     const r = ['SESSIONE HASHI (pannello del docente)', '', 'RIEPILOGO', testoProve(conta(prove, indizi)),
       'Orientamento, osservanza, pianificazione: non ancora definito.',
       'Persistenza, serie: ' + testoPersistenza(conta(prove, indizi))];
     APP.forEach(a => r.push('Persistenza, ' + nomeApp(a) + ': ' + testoPersistenza(conta(prove.filter(p => p.app === a), indizi))));
     r.push('', 'PROVE');
     prove.forEach((p, i) => {
-      r.push('', (i + 1) + '. ' + nomeApp(p.app) + ' · ' + p.grado + ' · ' + p.codice + ' · ' + orario(p.inizio) + ' · ' + (p.esito || 'in corso'),
+      const durata = tempi.durataDi(p);
+      r.push('', (i + 1) + '. ' + nomeApp(p.app) + ' · ' + p.grado + ' · ' + p.codice + ' · ' + orario(p.inizio) + ' · ' + (p.esito || 'in corso') +
+        (durata ? ' · durata ' + durata : ''),
         '   Schema nuovo: ' + nuovo(p.nuovo));
       indizi(p).forEach(x => r.push('   - ' + x.fatto + (x.verso ? ' [' + x.verso + (x.daVerificare ? ', da verificare' : '') + ']' : '') +
         (x.alternativa ? ' Oppure: ' + x.alternativa : '')));
       if (dopo(prove, i, nomeApp)) r.push('   ' + dopo(prove, i, nomeApp));
       if (p.tagliata) r.push('   Azioni non più conservate (spazio esaurito).');
-      p.righe.forEach(x => r.push('   ' + orario(x.t).slice(6) + '  ' + x.fatto + (x.forse ? '  (' + x.forse + ')' : '')));
+      p.righe.forEach(x => {
+        const dopoRiga = tempi.dopoDi(x);
+        r.push('   ' + orario(x.t).slice(6) + (dopoRiga ? ' · ' + dopoRiga : '') + '  ' + x.fatto + (x.forse ? '  (' + x.forse + ')' : ''));
+      });
     });
     return r.join('\n');
   }

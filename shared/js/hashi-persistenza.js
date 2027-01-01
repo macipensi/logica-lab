@@ -27,13 +27,28 @@
   }
 
   const minuti = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+  /* I tempi si conservano in millisecondi e si arrotondano al decimo solo qui: «0,6 s», da un minuto «2:05,3».
+     Le prove salvate prima (senza prova.ms e riga.dopoMs) sono in secondi interi e restano così. */
+  const decimi = ms => Math.round(ms / 100);
+  function alDecimo(ms) {
+    const d = decimi(ms), s = Math.floor(d / 10);
+    return s < 60 ? s + ',' + d % 10 + ' s' : minuti(s) + ',' + d % 10;
+  }
+  const durataDi = p => p.tempo === undefined ? '' : p.ms ? alDecimo(p.tempo) : p.tempo < 60 ? p.tempo + ' s' : minuti(p.tempo);
+  /* L'intervallo dall'azione precedente, o '' se non c'è. */
+  function dopoDi(riga) {
+    if (typeof riga.dopoMs === 'number') return 'dopo ' + alDecimo(riga.dopoMs);
+    return typeof riga.dopo === 'number' ? 'dopo ' + riga.dopo + ' s' : '';
+  }
   const errori = n => n === 1 ? '1 errore' : n + ' errori';
   const indizio = (fatto, verso, alternativa) => ({
     fatto: fatto, verso: verso || null, daVerificare: verso === 'a favore' || verso === 'contro', alternativa: alternativa || ''
   });
 
   /* prova = { errori, aiuti, esito: null (in corso) | 'risolta' | 'soluzione mostrata' | 'abbandonata' | 'interrotta',
-               ricomincia: [secondi dall'inizio della prova a ogni «Ricomincia»], standard: secondi o null } */
+               ricomincia: [tempo della prova a ogni «Ricomincia»], ms: true se quei tempi sono in millisecondi (se manca, secondi),
+               standard: secondi o null } */
   function indizi(prova) {
     const n = prova.errori || 0, volte = prova.ricomincia || [], std = prova.standard || null;
     const lista = [];
@@ -57,11 +72,13 @@
         lista.push(indizio(errori(n) + ', prova ancora in corso.', null, ''));
       }
     }
-    const quando = v => (v.length === 1 ? '' : v.length + ' volte ') + 'dopo ' + v.map(minuti).join(', ');
+    const scrivi = prova.ms ? alDecimo : minuti;
+    const quando = v => (v.length === 1 ? '' : v.length + ' volte ') + 'dopo ' + v.map(scrivi).join(prova.ms ? '; ' : ', ');
+    const nelTempo = t => prova.ms ? decimi(t) <= std * 10 : t <= std;            // si confronta il valore mostrato
     if (volte.length && !std) {
       lista.push(indizio('Ha premuto «Ricomincia» ' + quando(volte) + '. Tempo standard non fissato.', null, ''));
     } else if (volte.length) {
-      const entro = volte.filter(t => t <= std), oltre = volte.filter(t => t > std);
+      const entro = volte.filter(nelTempo), oltre = volte.filter(t => !nelTempo(t));
       if (entro.length) {
         lista.push(indizio('Ha premuto «Ricomincia» ' + quando(entro) + ', entro il tempo standard di ' + minuti(std) + '.', 'contro',
           'Può essersi accorto presto di una strada sbagliata, o aver toccato il pulsante per caso.'));
@@ -75,5 +92,6 @@
     return lista;
   }
 
-  return { STANDARD: STANDARD, standardDi: standardDi, indizi: indizi, minuti: minuti };
+  return { STANDARD: STANDARD, standardDi: standardDi, indizi: indizi, minuti: minuti,
+    alDecimo: alDecimo, durataDi: durataDi, dopoDi: dopoDi };
 });

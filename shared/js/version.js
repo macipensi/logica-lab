@@ -20,6 +20,9 @@ LogicaLab.version = (function () {
         'In «Hashi (2 ponti): l\'apertura» un ponte che per ora non si deduce resta ben visibile, con un «?» accanto.'
       ],
       storia: [
+        { versione: '1.78.0', data: '2027-01-01', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.77.0', data: '2027-01-01', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
