@@ -74,11 +74,27 @@
     comando: ['▸', 'Comando'], fine: ['■', 'Fine della prova']
   };
 
+  /* ---------- Il tempo ---------- */
+
+  const FERMO_MS = 2 * 60 * 1000;               // come nelle misure del nucleo: dopo questo silenzio il tempo non si conta
+  const PASSO_MS = 100;                         // ogni quanto si guarda se il tempo scorre
+  const BUCO_MS = 1000;                         // se il computer si è fermato (sospensione), il buco non si conta
+
+  /* I millisecondi da aggiungere: da = da quando il tempo scorre (null se è fermo), azione = l'ultimo gesto. */
+  const tratto = (da, adesso, azione) =>
+    da === null ? 0 : Math.max(0, Math.min(adesso, azione + FERMO_MS, da + BUCO_MS) - da);
+
+  /* L'intervallo di una riga: dall'azione prima, e mai da prima che lo schema fosse comparso del tutto.
+     null = non c'è (prima riga, o gesto fatto mentre lo schema compariva). */
+  const intervallo = (prima, t, comparso, inComparsa) =>
+    !prima || inComparsa ? null : Math.max(0, t - Math.max(prima.t, comparso || 0));
+
   const spento = () => {};
   if (!attiva || !root.document) {
     return {
       attiva: false, prepara: spento, prova: spento, nota: spento, ponte: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
-      letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI
+      letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI,
+      tratto: tratto, intervallo: intervallo
     };
   }
 
@@ -99,8 +115,7 @@
 
   /* ---------- Il registro ---------- */
 
-  const FERMO_MS = 2 * 60 * 1000;               // come nelle misure del nucleo: dopo questo silenzio il tempo non si conta
-  let appId = '', azione = 0, indizi = null, cur = null;
+  let appId = '', azione = 0, da = null, indizi = null, cur = null;
   let visto = null, vista = 'azioni', scritte = 0, motivo = null;
   let pannello = null, lista = null, scelta = null, nuovoSel = null, riepilogoEl = null, proveEl = null, avviso = null;
   const linguette = {}, viste = {};
@@ -122,8 +137,9 @@
 
   function nota(tipo, fatto, forse) {
     if (!cur) return;
+    aggiorna();
     const t = Date.now(), ultima = cur.righe[cur.righe.length - 1];
-    const riga = { tipo: tipo, fatto: fatto, forse: forse || '', t: t, dopo: ultima ? Math.round((t - ultima.t) / 1000) : null };
+    const riga = { tipo: tipo, fatto: fatto, forse: forse || '', t: t, dopoMs: intervallo(ultima, t, cur.comparso, inComparsa()) };
     cur.righe.push(riga);
     scritte++;
     contaRicomincia(cur, tipo);
@@ -171,12 +187,18 @@
   }
 
   /* Il tempo della prova: fermo a pagina nascosta, tra due schemi, mentre lo schema compare, con una finestra aperta
-     e dopo 2 minuti senza gesti. «Ricomincia» non lo azzera. */
-  function conta() {
-    const r = cur;
-    if (!r || r.esito || doc.hidden || doc.querySelector('dialog[open]')) return;
-    if ((L.pausa && L.pausa.inCorso()) || (L.comparsa && L.comparsa.inCorso())) { azione = Date.now(); return; }
-    if (Date.now() - azione <= FERMO_MS) r.tempo++;
+     e dopo 2 minuti senza gesti. «Ricomincia» non lo azzera. Si somma in millisecondi dagli istanti: a ogni passo, a ogni
+     gesto e quando la pagina si nasconde o torna. */
+  const inPausa = () => !!(L.pausa && L.pausa.inCorso());
+  const inComparsa = () => !!(L.comparsa && L.comparsa.inCorso());
+  function aggiorna() {
+    const r = cur, t = Date.now();
+    if (!r) return;
+    if (!r.esito) r.tempo += tratto(da, t, azione);
+    const pausa = inPausa(), compare = inComparsa();
+    if (pausa || compare) azione = t;
+    else if (r.righe.length && !r.comparso) r.comparso = t;          // lo schema è comparso del tutto
+    da = r.esito || doc.hidden || pausa || compare || doc.querySelector('dialog[open]') ? null : t;
   }
 
   const etichetta = (r, i) => 'Prova ' + (i + 1) + ' · ' + nomeApp(r.app) + ' · ' + r.grado + ' · ' + r.codice + ' · ' + (r.esito || 'in corso');
@@ -189,6 +211,7 @@
 
   function fine(esito, fatto) {
     if (!cur || cur.esito) return;
+    aggiorna();
     nota('fine', fatto || 'Prova conclusa: ' + esito + '.');
     cur.esito = esito;
     salva(cur);
@@ -202,11 +225,13 @@
     motivo = null;
     const t = Date.now();
     cur = { id: t.toString(36) + Math.random().toString(36).slice(2, 7), app: appId, grado: nomeGrado,
-      codice: puzzle.codice || 'schema', inizio: t, esito: null, righe: [], errori: 0, aiuti: 0, tempo: 0, ricomincia: [],
+      codice: puzzle.codice || 'schema', inizio: t, esito: null, righe: [], errori: 0, aiuti: 0, ms: true, tempo: 0, ricomincia: [], comparso: 0,
       fatto: false, entrata: false, nuovo: null, standard: L.hashiPersistenza.standardDi(appId, puzzle.level, puzzle.codice) };
     azione = t;
+    da = null;
     mostra(cur.id);
     nota('inizio', 'Nuovo schema ' + (puzzle.codice || '') + ', grado ' + nomeGrado + ', ' + puzzle.islands.length + ' isole.');
+    root.setTimeout(aggiorna, 0);                    // dopo che l'app ha avviato la comparsa (se è spenta, è già comparso)
   }
 
   /* Il registro di una prova nel livello «Azioni». */
@@ -256,7 +281,8 @@
       const ul = el('ul', 'annota__elenco');
       indiziDi(p).forEach(x => ul.append(el('li', '', x.fatto + (x.verso ? ' → ' + x.verso : ''))));
       const poi = S.dopo(tutte, i, nomeApp);
-      li.append(b, el('div', 'annota__ora', S.orario(p.inizio)), ul);
+      const durata = L.hashiPersistenza.durataDi(p);
+      li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
       if (poi) li.append(el('div', 'annota__forse', poi));
       ol.append(li);
     });
@@ -292,7 +318,7 @@
   }
 
   function copia() {
-    const testo = S.testo(prove(false), indiziDi, nomeApp);
+    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza);
     const aMano = () => {
       const area = el('textarea', 'annota__area');
       area.value = testo;
@@ -357,7 +383,8 @@
     simbolo.setAttribute('role', 'img');
     simbolo.setAttribute('aria-label', s[1]);
     const corpo = el('div');
-    corpo.append(el('div', 'annota__ora', ora(riga.t) + (riga.dopo === null ? '' : ' · dopo ' + riga.dopo + ' s')), el('div', '', riga.fatto));
+    const dopo = L.hashiPersistenza.dopoDi(riga);
+    corpo.append(el('div', 'annota__ora', ora(riga.t) + (dopo ? ' · ' + dopo : '')), el('div', '', riga.fatto));
     if (riga.forse) corpo.append(el('div', 'annota__forse', riga.forse));
     li.append(simbolo, corpo);
     lista.prepend(li);
@@ -488,7 +515,8 @@
       if (vera) { vera.nuovo = r.nuovo; S.salva(memoria, vera); }
     });
     root.addEventListener('storage', e => { if (e.key === S.CHIAVE) { aggiornaScelta(); ridisegna(); } });
-    root.addEventListener('pagehide', () => { if (cur) salva(cur); });
+    root.addEventListener('pagehide', () => { if (cur) { aggiorna(); salva(cur); } });
+    doc.addEventListener('visibilitychange', () => { if (cur) { aggiorna(); salva(cur); } });
     riduci.addEventListener('click', () => {
       const chiuso = pannello.classList.toggle('annota--ridotto');
       riduci.textContent = chiuso ? 'Apri' : 'Riduci';
@@ -565,8 +593,8 @@
     C.styleOf = x => x === id ? C.textStyle(id) : vero(x);
     costruisci();
     ascolta();
-    ['pointerdown', 'keydown'].forEach(n => root.addEventListener(n, () => { azione = Date.now(); }, true));
-    root.setInterval(conta, 1000);
+    ['pointerdown', 'keydown'].forEach(n => root.addEventListener(n, () => { aggiorna(); azione = Date.now(); aggiorna(); }, true));
+    root.setInterval(aggiorna, PASSO_MS);
   }
 
   return {

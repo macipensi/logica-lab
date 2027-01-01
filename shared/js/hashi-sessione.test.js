@@ -63,8 +63,14 @@ ok(esito.tagliate >= 1 && e.length === 3 && e[0].tagliata && !e[0].righe.length 
   'si tagliano le più vecchie');
 
 /* Il testo da copiare */
-const t = S.testo([prova('1', { nuovo: true, righe: [riga('Ha tracciato un ponte.')] })], P.indizi, nome);
+const t = S.testo([prova('1', { nuovo: true, righe: [riga('Ha tracciato un ponte.')] })], P.indizi, nome, P);
 ok(/RIEPILOGO/.test(t) && /Schema nuovo: sì/.test(t) && /Ha tracciato un ponte/.test(t) && /Orientamento, osservanza, pianificazione/.test(t), 'testo');
+
+/* I tempi nel testo: al decimo per le prove nuove, secondi interi per quelle salvate prima */
+const nuova = S.testo([prova('1', { ms: true, tempo: 125340, righe: [Object.assign(riga('Uno.'), { dopoMs: null }), Object.assign(riga('Due.'), { dopoMs: 640 })] })], P.indizi, nome, P);
+ok(/durata 2:05,3/.test(nuova) && /dopo 0,6 s  Due\./.test(nuova) && !/dopo[^\n]*Uno\./.test(nuova), 'testo al decimo');
+const vecchia = S.testo([prova('1', { tempo: 40, righe: [Object.assign(riga('Due.'), { dopo: 3 })] })], P.indizi, nome, P);
+ok(/durata 40 s/.test(vecchia) && /dopo 3 s  Due\./.test(vecchia) && !/\d,\d/.test(vecchia), 'vecchia sessione senza decimi');
 
 ok(!S.gesto('inizio') && !S.gesto('comando') && S.gesto('ponte') && S.gesto('appunto') && S.gesto('sbagliata'), 'che cosa è un gesto');
 

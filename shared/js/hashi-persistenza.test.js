@@ -33,6 +33,16 @@ ok(versi(prova({ ricomincia: [61], standard: 60 })).join() === 'a favore', 'oltr
 x = prova({ ricomincia: [10, 20, 90, 100], standard: 60 });
 ok(versi(x).join() === 'contro,a favore' && x.every(i => i.daVerificare), 'discordi: tutti, uno per verso');
 
+/* Tempi al decimo */
+ok(P.alDecimo(0) === '0,0 s' && P.alDecimo(640) === '0,6 s' && P.alDecimo(59940) === '59,9 s' &&
+  P.alDecimo(59960) === '1:00,0' && P.alDecimo(125340) === '2:05,3', 'formato');
+x = prova({ ms: true, ricomincia: [40040, 130460] });
+ok(/2 volte dopo 40,0 s; 2:10,5/.test(x[0].fatto), '«Ricomincia» al decimo');
+ok(versi(prova({ ms: true, ricomincia: [90040], standard: 90 })).join() === 'contro', 'mostrato 1:30,0: entro');
+ok(versi(prova({ ms: true, ricomincia: [90400], standard: 90 })).join() === 'a favore', 'mostrato 1:30,4: oltre');
+ok(P.durataDi({ tempo: 125 }) === '2:05' && P.durataDi({ tempo: 40 }) === '40 s' && P.durataDi({ tempo: 400, ms: true }) === '0,4 s', 'durata');
+ok(P.dopoDi({ dopo: 3 }) === 'dopo 3 s' && P.dopoDi({ dopoMs: 300 }) === 'dopo 0,3 s' && P.dopoDi({ dopo: null }) === '' && P.dopoDi({ dopoMs: null }) === '', 'intervallo');
+
 /* Discordi tra errore e «Ricomincia», aiuti solo come numero */
 x = prova({ errori: 1, esito: 'risolta', ricomincia: [5], standard: 60, aiuti: 3 });
 ok(versi(x).join() === 'a favore,contro,' && /Aiuti chiesti: 3/.test(x[2].fatto), 'errore, «Ricomincia» e aiuti');
