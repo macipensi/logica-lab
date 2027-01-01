@@ -64,7 +64,7 @@ ok(esito.tagliate >= 1 && e.length === 3 && e[0].tagliata && !e[0].righe.length 
 
 /* Il testo da copiare */
 const t = S.testo([prova('1', { nuovo: true, righe: [riga('Ha tracciato un ponte.')] })], P.indizi, nome, P);
-ok(/RIEPILOGO/.test(t) && /Schema nuovo: sì/.test(t) && /Ha tracciato un ponte/.test(t) && /Orientamento, osservanza, pianificazione/.test(t), 'testo');
+ok(/RIEPILOGO/.test(t) && /Schema nuovo: sì/.test(t) && /Ha tracciato un ponte/.test(t) && /Orientamento, pianificazione: non ancora definito/.test(t), 'testo');
 
 /* I tempi nel testo: al decimo per le prove nuove, secondi interi per quelle salvate prima */
 const nuova = S.testo([prova('1', { ms: true, tempo: 125340, righe: [Object.assign(riga('Uno.'), { dopoMs: null }), Object.assign(riga('Due.'), { dopoMs: 640 })] })], P.indizi, nome, P);

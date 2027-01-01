@@ -243,6 +243,7 @@ window.LogicaLab = window.LogicaLab || {};
       puzzle = codice.prossimo(link);
       if (!puzzle) { setFeedback('info', 'Non sono riuscito a preparare lo schema. Riprova con «Cambia schema».'); return; }
       Annota.prova(puzzle, levelOf(puzzle.level).name);
+      if (Annota.attiva) Annota.serve(Hashi.serveCollegamento(puzzle));
       applyNames();
       drawn = puzzle.given.slice();
       history = []; selected = null; finished = false; recorded = false; helped = false;
@@ -291,6 +292,7 @@ window.LogicaLab = window.LogicaLab || {};
         return;
       }
       const ck = Hashi.check(puzzle, drawn);
+      if (Annota.attiva) Annota.controllo(puzzle, drawn, ck, nomeIsola);
       if (ck.solved) {
         Annota.nota('giusta', 'Controllo: schema completato.');
         Annota.fine('risolta');

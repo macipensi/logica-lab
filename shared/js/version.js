@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.78.0',
+      versione: '1.80.0',
       data: '2027-01-01',
       novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ],
       storia: [
+        { versione: '1.78.0', data: '2027-01-01', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.77.0', data: '2027-01-01', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },

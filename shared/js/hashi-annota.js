@@ -92,7 +92,7 @@
   const spento = () => {};
   if (!attiva || !root.document) {
     return {
-      attiva: false, prepara: spento, prova: spento, nota: spento, ponte: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
+      attiva: false, prepara: spento, prova: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
       letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI,
       tratto: tratto, intervallo: intervallo
     };
@@ -176,14 +176,41 @@
     return li;
   }
 
+  /* Gli indizi di osservanza guardano anche le prove prima («già capito»): si passa tutta la sessione. */
+  function osservanzaDi(p) {
+    const tutte = prove(p === cur);
+    const i = tutte.findIndex(x => x.id === p.id);
+    return i < 0 ? [] : L.hashiOsservanza.indizi(tutte, i);
+  }
+
   function mostraIndizi() {
     const r = provaVista();
     indizi.textContent = '';
     if (!r) return;
-    indizi.append(el('h2', 'annota__titolo', 'Indizi di persistenza'));
-    const ul = el('ul', 'annota__elenco');
-    indiziDi(r).forEach(x => ul.append(indizio(x)));
-    indizi.append(ul);
+    const blocco = (titolo, elenco) => {
+      if (!elenco.length) return;
+      indizi.append(el('h2', 'annota__titolo', titolo));
+      const ul = el('ul', 'annota__elenco');
+      elenco.forEach(x => ul.append(indizio(x)));
+      indizi.append(ul);
+    };
+    blocco('Indizi di persistenza', indiziDi(r));
+    blocco('Indizi di osservanza', osservanzaDi(r));
+  }
+
+  /* Solo «ponti e numeri»: se il collegamento serve, e lo schema intero a ogni «Controlla lo schema». */
+  function serve(risposta) {
+    if (!cur) return;
+    cur.osservanza = { serve: risposta, controlli: [] };
+    ridisegna();
+  }
+
+  function controllo(puzzle, drawn, esito, nome) {
+    if (!cur || cur.esito || !cur.osservanza) return;
+    L.hashiOsservanza.aggiungi(cur.osservanza, drawn, Object.assign(L.hashiOsservanza.stato(puzzle, drawn, nome),
+      { giusto: esito.solved, arancione: esito.wrong.length > 0, aiuti: cur.aiuti }));
+    salva(cur);
+    ridisegna();
   }
 
   /* Il tempo della prova: fermo a pagina nascosta, tra due schemi, mentre lo schema compare, con una finestra aperta
@@ -255,6 +282,12 @@
     const dl = el('dl', 'annota__indicatori');
     S.INDICATORI.forEach(([sigla, nome]) => {
       dl.append(el('dt', '', nome + ' (' + sigla + ')'));
+      if (sigla === 'OSS') {
+        const o = L.hashiOsservanza;
+        dl.append(el('dd', 'annota__perapp', nomeApp(o.APP) + ': ' + o.testo(o.conta(tutte))),
+          el('dd', 'annota__forse', 'Altre app Hashi: non ancora definito.'));
+        return;
+      }
       if (sigla !== 'PER') { dl.append(el('dd', 'annota__forse', 'Non ancora definito.')); return; }
       dl.append(el('dd', '', 'Serie: ' + S.testoPersistenza(c)));
       S.APP.forEach(a => dl.append(el('dd', 'annota__perapp', nomeApp(a) + ': ' + S.testoPersistenza(S.conta(tutte.filter(p => p.app === a), indiziDi)))));
@@ -280,6 +313,13 @@
       b.addEventListener('click', () => { apri('azioni'); mostra(p.id); linguette.azioni.focus(); });
       const ul = el('ul', 'annota__elenco');
       indiziDi(p).forEach(x => ul.append(el('li', '', x.fatto + (x.verso ? ' → ' + x.verso : ''))));
+      const oss = L.hashiOsservanza.indizi(tutte, i), conVerso = oss.filter(x => x.verso);
+      conVerso.forEach(x => ul.append(el('li', '', 'Osservanza: ' + x.fatto + ' → ' + x.verso)));
+      if (oss.length && !conVerso.length) {
+        const n = p.osservanza ? p.osservanza.controlli.length : 0;
+        ul.append(el('li', '', 'Osservanza: ' + (n && p.osservanza.serve !== 'no'
+          ? (n === 1 ? '1 controllo' : n + ' controlli') + ', nessun verso.' : oss[0].fatto)));
+      }
       const poi = S.dopo(tutte, i, nomeApp);
       const durata = L.hashiPersistenza.durataDi(p);
       li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
@@ -318,7 +358,7 @@
   }
 
   function copia() {
-    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza);
+    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza, L.hashiOsservanza);
     const aMano = () => {
       const area = el('textarea', 'annota__area');
       area.value = testo;
@@ -598,7 +638,7 @@
   }
 
   return {
-    attiva: true, prepara: prepara, prova: prova, nota: nota, fine: fine, conto: conto,
+    attiva: true, prepara: prepara, prova: prova, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
     ponte: (p, k, from, drawn, nome) => { const x = letturaPonte(p, k, from, drawn, nome); nota('ponte', x.fatto, x.forse); },
     segno: (cosa, messo, sbagliato) => { const x = letturaSegno(cosa, messo, sbagliato); nota('segno', x.fatto, x.forse); },
     aiuto: testo => {

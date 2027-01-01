@@ -111,10 +111,11 @@
   }
   const nuovo = v => v === true ? 'sì' : v === false ? 'no' : 'non indicato';
 
-  /* L'intera sessione, da copiare. tempi = hashiPersistenza (durataDi, dopoDi). */
-  function testo(prove, indizi, nomeApp, tempi) {
+  /* L'intera sessione, da copiare. tempi = hashiPersistenza (durataDi, dopoDi); oss = hashiOsservanza. */
+  function testo(prove, indizi, nomeApp, tempi, oss) {
     const r = ['SESSIONE HASHI (pannello del docente)', '', 'RIEPILOGO', testoProve(conta(prove, indizi)),
-      'Orientamento, osservanza, pianificazione: non ancora definito.',
+      'Orientamento, pianificazione: non ancora definito.',
+      'Osservanza, ' + (oss ? nomeApp(oss.APP) + ': ' + oss.testo(oss.conta(prove)) : 'non ancora definito.'),
       'Persistenza, serie: ' + testoPersistenza(conta(prove, indizi))];
     APP.forEach(a => r.push('Persistenza, ' + nomeApp(a) + ': ' + testoPersistenza(conta(prove.filter(p => p.app === a), indizi))));
     r.push('', 'PROVE');
@@ -123,8 +124,13 @@
       r.push('', (i + 1) + '. ' + nomeApp(p.app) + ' · ' + p.grado + ' · ' + p.codice + ' · ' + orario(p.inizio) + ' · ' + (p.esito || 'in corso') +
         (durata ? ' · durata ' + durata : ''),
         '   Schema nuovo: ' + nuovo(p.nuovo));
-      indizi(p).forEach(x => r.push('   - ' + x.fatto + (x.verso ? ' [' + x.verso + (x.daVerificare ? ', da verificare' : '') + ']' : '') +
-        (x.alternativa ? ' Oppure: ' + x.alternativa : '')));
+      const riga = (x, prima) => '   - ' + prima + x.fatto + (x.verso ? ' [' + x.verso + (x.daVerificare ? ', da verificare' : '') + ']' : '') +
+        (x.alternativa ? ' Oppure: ' + x.alternativa : '');
+      indizi(p).forEach(x => r.push(riga(x, '')));
+      if (oss) {
+        if (p.app === oss.APP && p.osservanza) r.push('   Serve il collegamento: ' + p.osservanza.serve + '.');
+        oss.indizi(prove, i).forEach(x => r.push(riga(x, 'Osservanza. ')));
+      }
       if (dopo(prove, i, nomeApp)) r.push('   ' + dopo(prove, i, nomeApp));
       if (p.tagliata) r.push('   Azioni non più conservate (spazio esaurito).');
       p.righe.forEach(x => {
