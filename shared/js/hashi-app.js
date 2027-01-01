@@ -208,7 +208,7 @@ LogicaLab.hashiApp = (function () {
       if (appunti.has(base)) appunti.delete(base); else appunti.add(base);
       board.appunto(key, appunti.has(base));
       dipingi(base);
-      if (Annota.attiva) Annota.nota('comando', (appunti.has(base) ? 'Ha preso un appunto «giusto»: ' : 'Ha tolto l\'appunto: ') + nomeDi(base) + '.', 'Sta escludendo ciò che ha già controllato?');
+      if (Annota.attiva) Annota.nota('appunto', (appunti.has(base) ? 'Ha preso un appunto «giusto»: ' : 'Ha tolto l\'appunto: ') + nomeDi(base) + '.', 'Sta escludendo ciò che ha già controllato?');
       saveState();
     }
 

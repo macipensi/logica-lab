@@ -123,7 +123,7 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__maniglia--basso::after { left: 50%; top: .25rem; height: 4px; width: 2.5rem; margin-left: -1.25rem; }
 .annota__maniglia--angolo { right: 0; bottom: 0; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; cursor: nwse-resize;
   background: linear-gradient(135deg, transparent 50%, var(--text) 50%); border-radius: 0 0 8px 0; }
-.annota--ridotto .annota__scelta, .annota--ridotto .annota__lista, .annota--ridotto .annota__indizi { display: none; }
+.annota--ridotto > :not(.annota__testa) { display: none; }
 .annota__testa { display: flex; gap: .4rem; align-items: center; cursor: move; touch-action: none; user-select: none; }
 .annota__presa, .annota__riduci { font: inherit; color: inherit; background: none; border-radius: 6px; padding: .2rem .4rem; }
 .annota__presa { flex: 1; text-align: left; font-weight: 700; border: 0; cursor: move; }
@@ -140,6 +140,29 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__elenco { margin: 0; padding: 0; list-style: none; }
 .annota__elenco li { padding: .35rem 0; border-top: 1px solid var(--cell-line); }
 .annota__verso { font-weight: 700; }
+.annota__linguette { display: flex; gap: .25rem; border-bottom: 1px solid var(--text-soft); }
+.annota__linguetta, .annota__comando, .annota__prova { font: inherit; color: inherit; background: none; cursor: pointer; }
+.annota__linguetta { border: 0; border-bottom: 3px solid transparent; padding: .25rem .6rem; }
+.annota__linguetta[aria-selected="true"] { border-bottom-color: var(--text); font-weight: 700; }
+.annota__vista { flex: 1; min-height: 0; overflow-y: auto; }
+.annota__vista--azioni { display: flex; flex-direction: column; gap: .4rem; overflow: hidden; }
+.annota__vista[hidden], .annota__bottoni[hidden] { display: none; }
+.annota__nuovo select { font: inherit; color: inherit; background: var(--surface); }
+.annota__nota { margin: .25rem 0; }
+.annota__indicatori { margin: 0; }
+.annota__indicatori dt { font-weight: 700; margin-top: .35rem; }
+.annota__indicatori dd { margin: 0; }
+.annota__indicatori .annota__perapp { padding-left: .8rem; color: var(--text-soft); }
+.annota__prova { text-align: left; font-weight: 700; border: 0; padding: 0; text-decoration: underline; }
+.annota__vista--prove li li { border: 0; padding: .1rem 0; }
+.annota__piede { display: flex; flex-direction: column; gap: .3rem; border-top: 1px solid var(--text-soft); padding-top: .35rem; padding-right: 1rem; }
+.annota__bottoni { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.annota__comando { border: 1px solid var(--text-soft); border-radius: 6px; padding: .2rem .6rem; }
+.annota__app { display: flex; flex-wrap: wrap; gap: .1rem .7rem; font-size: .8rem; }
+.annota__app a { color: inherit; }
+.annota__app span { font-weight: 700; }
+.annota__avviso:empty { display: none; }
+.annota__area { position: absolute; opacity: 0; }
 
 /* ---------- Errori sui ponti (Hashi 2 ponti) ---------- */
 /* Il tratteggio è ciò che disegna lo studente (e, nella soluzione, ciò che mancava). */

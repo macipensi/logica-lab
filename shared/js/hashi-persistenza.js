@@ -32,7 +32,7 @@
     fatto: fatto, verso: verso || null, daVerificare: verso === 'a favore' || verso === 'contro', alternativa: alternativa || ''
   });
 
-  /* prova = { errori, aiuti, esito: null (in corso) | 'risolta' | 'soluzione mostrata' | 'abbandonata',
+  /* prova = { errori, aiuti, esito: null (in corso) | 'risolta' | 'soluzione mostrata' | 'abbandonata' | 'interrotta',
                ricomincia: [secondi dall'inizio della prova a ogni «Ricomincia»], standard: secondi o null } */
   function indizi(prova) {
     const n = prova.errori || 0, volte = prova.ricomincia || [], std = prova.standard || null;
@@ -48,6 +48,8 @@
       } else if (prova.esito === 'abbandonata') {
         lista.push(indizio('Dopo ' + errori(n) + ' ha lasciato la prova.', 'contro',
           'Può essere finito il tempo, o qualcuno ha chiesto di cambiare.'));
+      } else if (prova.esito === 'interrotta') {
+        lista.push(indizio(errori(n) + ', prova interrotta.', null, ''));
       } else if (prova.esito === 'soluzione mostrata') {
         lista.push(indizio('Dopo ' + errori(n) + ' ha chiesto la soluzione.', null,
           'Può essere una rinuncia o il desiderio di capire.'));
