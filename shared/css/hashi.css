@@ -126,3 +126,15 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__simbolo { flex: 0 0 1.2rem; text-align: center; font-weight: 700; }
 .annota__ora { color: var(--text-soft); font-size: .75rem; font-variant-numeric: tabular-nums; }
 .annota__forse { color: var(--text-soft); font-style: italic; }
+
+/* ---------- Errori sui ponti (Hashi 2 ponti) ---------- */
+/* Il tratteggio è ciò che disegna lo studente (e, nella soluzione, ciò che mancava). */
+.bridge .line--aggiunta { stroke-dasharray: .18 .12; }
+/* Il numero giusto accanto all'isola. */
+.isoletta circle { fill: var(--hint-soft); stroke: var(--hint); stroke-width: .045; }
+.isoletta text { font-family: var(--font); font-weight: 700; font-size: .24px; fill: var(--text); text-anchor: middle; }
+.island.is-wrong:has(.isoletta) .warn { display: none; }
+/* Appunto dello studente: neutro, non dice «corretto». */
+.appunto { fill: var(--text-soft); stroke: var(--surface); stroke-width: .035; }
+/* Pressione lunga: niente selezione né menu del telefono sullo schema. */
+.hashi-svg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

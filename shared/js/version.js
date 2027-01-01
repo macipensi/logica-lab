@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.74.1',
-      data: '2026-12-31',
+      versione: '1.75.0',
+      data: '2027-01-01',
       novita: [
-        'La crocetta sugli incroci è più grande e si vede meglio.'
+        'In «Hashi (2 ponti): trova gli errori» lo schema si corregge: si segnano numeri sbagliati e ponti di troppo, e i ponti mancanti si disegnano.'
       ],
       storia: [
+        { versione: '1.74.1', data: '2026-12-31', novita: [
+        'La crocetta sugli incroci è più grande e si vede meglio.'
+        ] },
         { versione: '1.74.0', data: '2026-12-31', novita: [
         'Negli Hashi il grado di difficoltà si sceglie da un menu, con la sua testa di vite.'
         ] },
@@ -630,12 +633,16 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-errori-2-ponti': {
-        versione: '1.18.1',
-        data: '2026-12-31',
+        versione: '1.19.0',
+        data: '2027-01-01',
         novita: [
-          'La crocetta sugli incroci è più grande e si vede meglio.'
+          'Lo schema si corregge: tocca un numero sbagliato o un ponte di troppo, e disegna i ponti che mancano.',
+          'Vale la correzione con meno modifiche. Con il tasto destro o tenendo premuto lasci un appunto su ciò che per te è giusto.'
         ],
         storia: [
+          { versione: '1.18.1', data: '2026-12-31', novita: [
+          'La crocetta sugli incroci è più grande e si vede meglio.'
+          ] },
           { versione: '1.18.0', data: '2026-12-31', novita: [
           'Il grado di difficoltà si sceglie di nuovo da un menu, con la testa di vite di ogni grado.',
           'Accanto al nome del grado si legge «fino a 1 errore», «fino a 2 errori» e così via.'

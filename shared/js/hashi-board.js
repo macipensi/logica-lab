@@ -7,7 +7,11 @@
        board.svegliaSuono();  board.comparsa(conSuono, dopo);
 
    crossings = [{ key, x, y }]: gli incroci che si possono segnare (crocetta con alone, visibile solo se serve).
-   Un ponte con m = 0 non si vede, ma resta raggiungibile da tastiera. */
+   Un ponte con m = 0 non si vede, ma resta raggiungibile da tastiera.
+   Per Hashi con gli errori sui ponti ci sono anche:
+       board.disegna(k, aggiunto)   ridisegna il ponte k, con in più la linea tratteggiata dello studente
+       board.etichetta(chiave, testo), board.isoletta(i, numero), board.appunto(chiave, si)
+   e, in bind(), annota(chiave): tasto destro, pressione lunga o tasto A. */
 window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.hashiBoard = (function () {
@@ -43,6 +47,7 @@ LogicaLab.hashiBoard = (function () {
       const isl = puzzle.islands[i];
       const links = [];
       puzzle.bridges.forEach(b => {
+        if (b.m < 1) return;
         if (b.a === i) links.push(dirWord(isl, puzzle.islands[b.b]) + (b.m > 1 ? ' (' + MWORD[b.m] + ')' : ''));
         else if (b.b === i) links.push(dirWord(isl, puzzle.islands[b.a]) + (b.m > 1 ? ' (' + MWORD[b.m] + ')' : ''));
       });
@@ -53,6 +58,68 @@ LogicaLab.hashiBoard = (function () {
       const A = puzzle.islands[b.a], Z = puzzle.islands[b.b];
       return 'Ponte tra l\'isola in ' + pos(A) + ' e l\'isola in ' + pos(Z) +
         (b.m > 1 ? ', ' + MWORD[b.m] : '') + (A.r !== Z.r && A.c !== Z.c ? ', in diagonale' : '');
+    }
+
+    /* Le linee di un ponte; `aggiunto` = più la linea tratteggiata disegnata dallo studente (accanto a quella che c'è). */
+    function linee(g, b, aggiunto) {
+      g.querySelectorAll('.line').forEach(e => e.remove());
+      const A = puzzle.islands[b.a], Z = puzzle.islands[b.b];
+      const x1 = A.c + 0.5, y1 = A.r + 0.5, x2 = Z.c + 0.5, y2 = Z.r + 0.5;
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const tot = b.m + (aggiunto ? 1 : 0);
+      const offs = tot < 1 ? [] : tot > 2 ? [-0.21, 0, 0.21] : tot > 1 ? [-0.1, 0.1] : [0];
+      const prima = g.querySelector('.warn');
+      offs.forEach((o, k) => {
+        const ox = -uy * o, oy = ux * o;
+        const tratto = aggiunto && k === offs.length - 1;
+        const attrs = { d: 'M' + num(x1 + ox) + ' ' + num(y1 + oy) + ' L' + num(x2 + ox) + ' ' + num(y2 + oy) };
+        if (!tratto) attrs.pathLength = 1;
+        g.insertBefore(el('path', attrs, tratto ? 'line line--aggiunta' : 'line'), prima);
+      });
+    }
+
+    const elemento = key => boardEl.querySelector('[data-key="' + key + '"]');
+    function disegna(k, aggiunto) {
+      const g = elemento('b' + k);
+      if (g) linee(g, puzzle.bridges[k], aggiunto);
+    }
+    function etichetta(key, testo) {
+      const g = elemento(key);
+      if (g) g.setAttribute('aria-label', testo);
+    }
+
+    /* Il numero giusto, piccolo, accanto all'isola: in alto a destra; se lì parte un ponte diagonale, in alto a sinistra,
+       poi in basso a destra, poi in basso a sinistra. */
+    function isoletta(i, numero) {
+      const g = elemento('i' + i), isl = puzzle.islands[i];
+      if (!g || g.querySelector('.isoletta')) return;
+      const occupati = puzzle.bridges.filter(b => b.m > 0 && (b.a === i || b.b === i)).map(b => {
+        const o = puzzle.islands[b.a === i ? b.b : b.a];
+        return Math.sign(o.c - isl.c) + ',' + Math.sign(o.r - isl.r);
+      });
+      const posto = [[1, -1], [-1, -1], [1, 1], [-1, 1]].find(v => !occupati.includes(v[0] + ',' + v[1])) || [1, -1];
+      const x = isl.c + 0.5 + 0.32 * posto[0], y = isl.r + 0.5 + 0.32 * posto[1];
+      const s = el('g', { 'aria-hidden': 'true' }, 'isoletta', g);
+      el('circle', { cx: num(x), cy: num(y), r: 0.175 }, '', s);
+      el('text', { x: num(x), y: num(y + 0.085) }, '', s).textContent = numero;
+    }
+
+    /* Appunto dello studente («per me è giusto»): un pallino neutro, non valutato. */
+    function appunto(key, si) {
+      const g = elemento(key);
+      if (!g) return;
+      const vecchio = g.querySelector('.appunto');
+      if (vecchio) vecchio.remove();
+      if (!si) return;
+      let x, y;
+      if (key[0] === 'i') {
+        const isl = puzzle.islands[Number(key.slice(1))];
+        x = isl.c + 0.77; y = isl.r + 0.77;
+      } else {
+        const b = puzzle.bridges[Number(key.slice(1))], A = puzzle.islands[b.a], Z = puzzle.islands[b.b];
+        x = (A.c + Z.c) / 2 + 0.5; y = (A.r + Z.r) / 2 + 0.5;
+      }
+      el('circle', { cx: num(x), cy: num(y), r: 0.095 }, 'appunto', g);
     }
 
     function render(p, style, labels) {
@@ -84,11 +151,7 @@ LogicaLab.hashiBoard = (function () {
         const g = el('g', { 'data-key': 'b' + bi, role: 'button', tabindex: -1, 'aria-pressed': 'false',
                             'aria-label': bridgeText(b, bi) }, 'bridge', gB);
         el('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 }, 'glow', g);
-        const offs = b.m < 1 ? [] : b.m > 2 ? [-0.21, 0, 0.21] : b.m > 1 ? [-0.1, 0.1] : [0];
-        offs.forEach(o => {
-          const ox = -uy * o, oy = ux * o;
-          el('path', { d: 'M' + num(x1 + ox) + ' ' + num(y1 + oy) + ' L' + num(x2 + ox) + ' ' + num(y2 + oy), pathLength: 1 }, 'line', g);
-        });
+        linee(g, b, false);
         const w = el('text', { x: num((x1 + x2) / 2 - uy * 0.3), y: num((y1 + y2) / 2 + ux * 0.3 + 0.1), 'aria-hidden': 'true' }, 'warn', g);
         w.textContent = '!';
         items.push(g);
@@ -159,6 +222,9 @@ LogicaLab.hashiBoard = (function () {
     function svegliaSuono() { if (suoni()) LogicaLab.comparsa.svegliaSuono(); }
 
     function bind(h) {
+      /* Appunti (solo dove l'app li prevede): tasto destro o menu contestuale, pressione lunga, tasto A. */
+      let lunga = null, daTocco = false, saltaClic = false;
+      const ferma = () => { clearTimeout(lunga); lunga = null; };
       /* Tastiera: un solo punto di sosta nello schema, poi si naviga con le frecce; Invio o Spazio segnano. */
       boardEl.addEventListener('focusin', e => {
         const it = e.target.closest && e.target.closest('[data-key]');
@@ -175,6 +241,7 @@ LogicaLab.hashiBoard = (function () {
         else if (e.key === 'Home') to = 0;
         else if (e.key === 'End') to = items.length - 1;
         else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.activate(it.dataset.key); return; }
+        else if ((e.key === 'a' || e.key === 'A') && h.annota && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); h.annota(it.dataset.key); return; }
         if (to >= 0) { e.preventDefault(); items[to].focus(); }
       });
       /* Il tocco si interpreta in base alla distanza (Hashi.pick): i ponti corti sono facili da prendere. */
@@ -185,16 +252,40 @@ LogicaLab.hashiBoard = (function () {
         return h.pick((e.clientX - r.left) / r.width * h.size(), (e.clientY - r.top) / r.height * h.size());
       }
       boardEl.addEventListener('click', e => {
+        if (saltaClic) { saltaClic = false; return; }
         const key = keyAt(e);
         if (key) h.activate(key);
       });
+      if (h.annota) {
+        let inizio = null;
+        boardEl.addEventListener('pointerdown', e => {
+          daTocco = e.pointerType !== 'mouse';
+          saltaClic = false;
+          ferma();
+          if (!daTocco) return;
+          const key = keyAt(e);
+          inizio = { x: e.clientX, y: e.clientY };
+          if (key) lunga = setTimeout(() => { saltaClic = true; h.annota(key); }, 550);
+        });
+        boardEl.addEventListener('pointermove', e => {
+          if (lunga && Math.hypot(e.clientX - inizio.x, e.clientY - inizio.y) > 10) ferma();
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => boardEl.addEventListener(n, ferma));
+        boardEl.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          if (daTocco) return;                      // al tocco ci pensa la pressione lunga
+          const it = e.target.closest && e.target.closest('[data-key]');
+          const key = it ? it.dataset.key : keyAt(e);
+          if (key) h.annota(key);
+        });
+      }
       boardEl.addEventListener('pointermove', e => {
         if (e.pointerType === 'touch') return;
         boardEl.style.cursor = h.active() && keyAt(e) ? 'pointer' : '';
       });
     }
 
-    return { render, bind, svegliaSuono, comparsa };
+    return { render, bind, svegliaSuono, comparsa, disegna, etichetta, isoletta, appunto };
   }
 
   return { create: create };

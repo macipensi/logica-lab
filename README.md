@@ -30,7 +30,7 @@ logica-lab/
 │       ├── hashi-app.js        interfaccia comune delle app Hashi: `LogicaLab.hashiApp.start({ appId, title, engine })`
 │       ├── hashi-board.js      lo schema Hashi sullo schermo (SVG, tastiera, tocco, comparsa), per tutte le app Hashi
 │       ├── hashi-annota.js     pannello di annotazione per il docente nelle app Hashi (`?annota`): test `node shared/js/hashi-annota.test.js`
-│       ├── hashi-errori-ponti.js  «trova gli errori» con gli errori sui ponti: generatore e controllo di unicità (non ancora usato dalle app); test `node shared/js/hashi-errori-ponti.test.js`
+│       ├── hashi-errori-ponti.js  «trova gli errori» con gli errori sui ponti: generatore, controllo di unicità, segni e aiuti di Hashi (2 ponti): trova gli errori; test `node shared/js/hashi-errori-ponti.test.js`
 │       ├── hashi-apertura.js   motore dell'«apertura»: regola dei ponti certi, risolutore, generatore, controllo, aiuti; funziona anche in Node
 │       ├── hashi-apertura-app.js  interfaccia dell'«apertura»
 │       ├── hashi-completamento.js  motore di «ponti e numeri»: deduzioni, generatore, controllo, aiuti; funziona anche in Node
@@ -82,6 +82,10 @@ Ogni app ha in `app.js` solo ciò che è suo (segni sullo schema, controlli, tes
 Le app Hashi condividono motore (`shared/js/hashi.js`), schema sullo schermo (`shared/js/hashi-board.js`) e stili (`shared/css/hashi.css`); le due «trova gli errori» anche l'interfaccia (`shared/js/hashi-app.js`).
 Ogni app ha solo: `index.html`, `puzzles.js` (livelli e passi, più la chiamata `LogicaLab.hashi.create({ maxBridges, … })`) e un `app.js` di una riga che avvia l'interfaccia.
 Per una nuova variante basta copiare una delle due cartelle e cambiare `maxBridges`, i livelli e i testi della pagina.
+
+### Trova gli errori, due ponti (`apps/hashi-errori-2-ponti/`)
+
+Lo schema si corregge (`shared/js/hashi-errori-ponti.js`, sopra il motore comune): numero sbagliato (non torna una sola isola), linea di troppo o mancante (non tornano le due isole ai capi). I numeri non vengono mai ritoccati per far tornare un ponte sbagliato. Gli errori sono da 0 al massimo del grado; vale la correzione con meno modifiche e gli schemi con un'altra altrettanto breve si scartano. Lo studente disegna le linee mancanti (tratteggiate); un ponte doppio non manca mai per intero. Gli appunti (tasto destro, pressione lunga, tasto A) non si valutano. L'app a un ponte usa ancora la sola valutazione delle regole.
 
 ### L'apertura (`apps/hashi-apertura/`)
 

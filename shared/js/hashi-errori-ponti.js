@@ -1,7 +1,7 @@
 /* =========================================================
    Logica Lab – Hashi «trova gli errori» con gli errori sui ponti: generatore e controllo di unicità.
    Nessuna dipendenza dal DOM; funziona nel browser (LogicaLab.hashiErroriPonti) e in Node (require).
-   Non è ancora usato dalle app: l'interfaccia arriva con la seconda fase.
+   Lo usa Hashi (2 ponti): trova gli errori (interfaccia in hashi-app.js).
 
        const G = LogicaLab.hashiErroriPonti.create(Hashi);      // Hashi = il motore di un'app (hashi.js)
        G.generate(levelId, stepIndex, seed, wantValid)  → schema
@@ -15,8 +15,9 @@
    I numeri non vengono mai ritoccati per far tornare un ponte sbagliato (anche triplo, diagonale o incrociato).
 
    Uno schema è { v: 2, level, step, seed, n, faults, islands: [{r,c,num}], bridges: [{a,b,m}], fix: [...] }:
-   islands e bridges sono ciò che si vede, fix è l'unica correzione con al massimo tanti sbagli quanti
-   ne ammette il grado. faults[i] = famiglia di fix[i], per il futuro discorso sul livello:
+   islands e bridges sono ciò che si vede, fix è la correzione. Gli sbagli sono da 1 al massimo del grado
+   (0 se lo schema è corretto). Vale la correzione con meno modifiche: fix è l'unica fatta di così poche; gli schemi
+   con un'altra correzione altrettanto breve si scartano. faults[i] = famiglia di fix[i], per il futuro discorso sul livello:
    'conti', 'forma' (triplo, diagonale), 'disposizione' (incrocio), 'collegamento'.
 
    I gradi e i passi (e i tipi di errore di ogni passo, `kinds`) sono quelli del motore:
@@ -259,7 +260,8 @@
       return null;
     }
 
-    /* Tipi usati: prima tutti diversi, poi si ripetono; «gruppi» al massimo una volta e per primo. */
+    /* Tipi usati: prima tutti diversi, poi si ripetono; «gruppi» al massimo una volta.
+       Si inseriscono per primi quelli che hanno meno posto: «gruppi», poi «incrocio» (vuole quattro isole libere). */
     function scegliTipi(rng, pool, quanti) {
       const out = [];
       let sacco = [];
@@ -267,23 +269,28 @@
         if (!sacco.length) sacco = rng.shuffle(pool.filter((k) => !(k === 'gruppi' && out.includes('gruppi'))));
         out.push(sacco.shift());
       }
-      return out.sort((x, y) => (y === 'gruppi') - (x === 'gruppi'));
+      const peso = (k) => (k === 'gruppi' ? 2 : k === 'incrocio' ? 1 : 0);
+      return out.sort((x, y) => peso(y) - peso(x));
     }
 
-    /* Stesso seed = stesso schema. wantValid = schema già corretto. `conta` (facoltativo) raccoglie gli scarti. */
-    function generate(levelId, stepIndex, seed, wantValid, conta) {
-      const L = LEVELS[levelId] || LEVELS[engine.LEVEL_ORDER[0]];
+    /* Stesso seed = stesso schema. wantValid = schema già corretto. `quanti` (facoltativo) fissa il numero di sbagli,
+       altrimenti lo decide il seed, da 1 al massimo del grado. `conta` (facoltativo) raccoglie gli scarti. */
+    function generate(levelId, stepIndex, seed, wantValid, conta, quanti) {
+      const level = LEVELS[levelId] ? levelId : engine.LEVEL_ORDER[0];
+      const L = LEVELS[level];
       const step = Math.max(0, Math.min(stepIndex | 0, L.steps.length - 1));
       const st = L.steps[step];
       seed = (seed === undefined ? Math.floor(Math.random() * 2147483647) : seed) >>> 0;
+      const errori = wantValid ? 0 : quanti || 1 + makeRng((seed ^ 0x5BD1E995) >>> 0).int(L.errors);
 
       let tipi = null;
-      for (let attempt = 0; attempt < 200; attempt++) {
+      for (let attempt = 0; attempt < 400; attempt++) {
         const rng = makeRng((seed + Math.imul(attempt + 1, 0x9E3779B1)) >>> 0);
         const base = engine.base(st.n, st.k, st.extra, st.double || 0, (seed + Math.imul(attempt + 1, 0x85EBCA6B)) >>> 0);
         if (!base || !engine.evaluate(base).valid) continue;
-        // i tipi si scelgono una volta sola: scartare uno schema non deve rendere più rari quelli difficili
-        if (!tipi) tipi = wantValid ? [] : scegliTipi(rng, st.kinds, L.errors);
+        /* I tipi si scelgono una volta: scartare uno schema non deve rendere più rari quelli difficili. Solo se dopo molti
+           tentativi non stanno insieme (per esempio incrocio e diagonale in uno schema piccolo) si cambiano. */
+        if (!tipi || attempt % 100 === 0) tipi = errori ? scegliTipi(rng, st.kinds, errori) : [];
         let S = copia(base);
         const prot = new Set(), fix = [];
         for (const kind of tipi) {
@@ -295,17 +302,197 @@
         if (fix.length !== tipi.length) continue;
         S.bridges.sort((x, y) => (x.a - y.a) || (x.b - y.b));
         const puzzle = {
-          v: 2, level: levelId, step: step, seed: seed, n: S.n, faults: tipi.map((k) => FAMIGLIA[k]),
+          v: 2, level: level, step: step, seed: seed, n: S.n, faults: tipi.map((k) => FAMIGLIA[k]),
           islands: S.islands, bridges: S.bridges, fix: fix
         };
-        if (tipi.length && solve(puzzle, L.errors, 2).length !== 1) { if (conta) conta.doppie = (conta.doppie || 0) + 1; continue; }
+        if (tipi.length && solve(puzzle, tipi.length, 2).length !== 1) { if (conta) conta.doppie = (conta.doppie || 0) + 1; continue; }
         return puzzle;
       }
-      throw new Error('Hashi: impossibile generare lo schema (' + levelId + ', passo ' + step + ', seed ' + seed + ')');
+      throw new Error('Hashi: impossibile generare lo schema (' + level + ', passo ' + step + ', seed ' + seed + ')');
     }
 
     return { generate, solve };
   }
 
-  return { create: create, solve: solve };
+  /* =========================================================
+     CIÒ CHE SERVE ALL'INTERFACCIA: segni, controllo, aiuti, tocco.
+
+     I segni dello studente sono stringhe, una per ogni modifica:
+       'i3'        l'isola 3 ha il numero sbagliato
+       'p2-5:err'  tra le isole 2 e 5 c'è una linea di troppo
+       'p2-5:add'  tra le isole 2 e 5 manca una linea (disegnata dallo studente, tratteggiata)
+     'i3' e 'p2-5' (senza stato) sono le «basi»: l'elemento su cui si agisce.
+     ========================================================= */
+
+  const baseDi = (segno) => segno.split(':')[0];
+  const basePonte = (a, b) => 'p' + chiave(a, b);
+  const segnoDi = (f) => f.t === 'numero' ? 'i' + f.i : basePonte(f.a, f.b) + (f.t === 'togli' ? ':err' : ':add');
+  const statoDi = (marks, base) => (marks.includes(base + ':err') ? 'err' : marks.includes(base + ':add') ? 'add' : '');
+
+  /* Tutti i posti dove c'è, o può esserci, un ponte: quelli disegnati e le coppie vuote. */
+  function posti(p) {
+    const out = new Map();
+    coppie(p.islands, p.n).forEach((e) => { out.set(chiave(e.a, e.b), { a: Math.min(e.a, e.b), b: Math.max(e.a, e.b), m: 0 }); });
+    p.bridges.forEach((b) => { out.set(chiave(b.a, b.b), { a: b.a, b: b.b, m: b.m }); });
+    return [...out.values()].sort((x, y) => (x.a - y.a) || (x.b - y.b)).map((e) => Object.assign(e, { base: basePonte(e.a, e.b) }));
+  }
+
+  /* Si può aggiungere una linea lì? Solo tra isole in linea, e senza attraversare ciò che resta dello schema. */
+  function siPuoAggiungere(p, posto, marks) {
+    const I = p.islands;
+    if (!dritto(I, posto) || posto.m >= MAXM) return false;
+    return posti(p).every((q) => {
+      if (q.base === posto.base || !dritto(I, q)) return true;
+      const stato = statoDi(marks, q.base);
+      const resta = stato === 'add' || (q.m > 0 && !(stato === 'err' && q.m === 1));
+      return !resta || !siIncrociano(I, posto, q);
+    });
+  }
+
+  /* Lo stato dopo un altro tocco. Singolo: errato, doppio, com'era. Doppio, triplo, diagonale: errato, com'era.
+     Vuoto: aggiunto, vuoto. */
+  function prossimo(p, base, marks) {
+    if (base[0] === 'i') return marks.includes(base) ? '' : base;
+    const posto = posti(p).find((q) => q.base === base);
+    if (!posto) return '';
+    const stato = statoDi(marks, base), aggiungibile = siPuoAggiungere(p, posto, marks);
+    if (stato === 'add') return '';
+    if (posto.m === 0) return aggiungibile ? base + ':add' : '';
+    if (stato === '') return base + ':err';
+    return posto.m === 1 && aggiungibile ? base + ':add' : '';
+  }
+
+  /* Come il Hashi di hashi.js, con gli errori sui ponti: l'app lo usa al posto di quello (correzioni: true). */
+  function perApp(engine) {
+    const G = create(engine);
+    let NAMES = null;
+    function setNames(nm) { NAMES = nm; engine.setNames(nm); }
+    const COORDS = (typeof LogicaLab !== 'undefined' && LogicaLab.coords) ||
+                   (typeof require === 'function' ? require('./coords.js') : null);
+    const names = () => NAMES || COORDS.names('none', 9);
+    const isola = (p, i) => {
+      const x = p.islands[i];
+      return (x.num === 1 || x.num === 8 ? 'l\'' : 'il ') + x.num + ' in ' + names().cellText(x.r, x.c);
+    };
+    const tra = (p, a, b) => 'tra ' + isola(p, a) + ' e ' + isola(p, b);
+    const maiuscola = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+    /* La frase che spiega uno sbaglio. */
+    function frase(p, f, famiglia) {
+      if (f.t === 'numero') return 'Numero sbagliato: ' + isola(p, f.i) + ' dovrebbe essere ' + f.num + '.';
+      const disegnato = p.bridges.find((b) => chiave(b.a, b.b) === chiave(f.a, f.b));
+      const m = disegnato ? disegnato.m : 0;
+      if (f.t === 'aggiungi') {
+        return m ? 'Manca una linea: ' + tra(p, f.a, f.b) + ' il ponte è doppio.'
+                 : 'Ponte mancante: ne serve uno ' + tra(p, f.a, f.b) + '.';
+      }
+      if (!dritto(p.islands, f)) return 'Ponte di troppo: quello ' + tra(p, f.a, f.b) + ' è in diagonale.';
+      if (m > MAXM) return 'Linea di troppo: ' + tra(p, f.a, f.b) + ' ci sono tre ponti, al massimo sono due.';
+      if (m > 1) return 'Linea di troppo: ' + tra(p, f.a, f.b) + ' il ponte è singolo, non doppio.';
+      return 'Ponte di troppo: quello ' + tra(p, f.a, f.b) + (famiglia === 'disposizione' ? ' ne attraversa un altro.' : ' non ci deve essere.');
+    }
+
+    function zona(p, f) {
+      const I = p.islands;
+      const x = f.t === 'numero' ? I[f.i].c + 0.5 : (I[f.a].c + I[f.b].c) / 2 + 0.5;
+      const y = f.t === 'numero' ? I[f.i].r + 0.5 : (I[f.a].r + I[f.b].r) / 2 + 0.5;
+      return engine.zoneText(p.n, x, y);
+    }
+
+    function evaluate(p) {
+      const problems = p.fix.map((f, k) => ({
+        id: segnoDi(f), type: f.t, famiglia: p.faults[k], elements: [segnoDi(f)], fix: f, text: frase(p, f, p.faults[k])
+      }));
+      return { valid: problems.length === 0, problems: problems, groups: null };
+    }
+
+    function check(p, marks) {
+      const ev = evaluate(p);
+      const giusti = new Set(ev.problems.map((x) => x.elements[0]));
+      const extra = marks.filter((k) => !giusti.has(k));
+      const found = ev.problems.filter((x) => marks.includes(x.elements[0]));
+      const missing = ev.problems.filter((x) => !marks.includes(x.elements[0]));
+      return { ev: ev, valid: ev.valid, found: found, missing: missing, extra: extra, solved: !missing.length && !extra.length };
+    }
+
+    /* Due numeri segnati tra isole collegate (o collegabili), dove non è quella la risposta: forse basta un ponte. */
+    function dueNumeri(p, extra) {
+      const isole = extra.filter((k) => k[0] === 'i').map((k) => Number(k.slice(1)));
+      return coppie(p.islands, p.n).concat(p.bridges).some((e) => isole.includes(e.a) && isole.includes(e.b));
+    }
+
+    const TECNICA = {
+      conti: 'conta le linee che partono da ogni isola. Se non torna una sola isola è il numero; se non tornano due isole è il ponte tra loro.',
+      forma: 'controlla la forma dei ponti: dritti, in orizzontale o in verticale, e al massimo due tra due isole.',
+      disposizione: 'cerca due ponti che si attraversano: uno dei due è di troppo, e i numeri dicono quale.',
+      collegamento: 'scegli un\'isola e segui i ponti: riesci ad arrivare a tutte le altre?'
+    };
+
+    function hint(p, marks, level) {
+      const ck = check(p, marks);
+      const dai = (id, testi, target, action) => ({
+        id: id, text: testi[level - 1], target: level === 3 ? target : null, action: level === 3 ? action : null
+      });
+      if (ck.valid && !marks.length) {
+        return dai('valid', [
+          'Aiuto 1: prova a controllare una regola alla volta.',
+          'Aiuto 2: confronta il numero di ogni isola con le linee che partono da lei; poi guarda se i ponti sono dritti, se si incrociano e se le isole sono tutte collegate.',
+          'Aiuto 3: in questo schema nessuna regola viene violata. Puoi premere «zero errori».'
+        ], null, null);
+      }
+      if (ck.missing.length) {
+        const pr = ck.missing[0], giusto = pr.elements[0];
+        const segnato = marks.some((k) => baseDi(k) === baseDi(giusto));
+        const dove = pr.fix.t === 'aggiungi' ? 'dove c\'è la fascia arancione' : 'l\'elemento cerchiato in arancione';
+        return dai(pr.id, [
+          'Aiuto 1: prova a guardare con attenzione ' + zona(p, pr.fix) + '.',
+          'Aiuto 2: qui funziona questa tecnica: ' + TECNICA[pr.famiglia],
+          'Aiuto 3: ' + (segnato ? 'quel ponte va cambiato in un altro modo. ' : 'guarda ' + dove + '. ') + pr.text
+        ], giusto, 'add');
+      }
+      if (ck.extra.length) {
+        return dai('extra', [
+          'Aiuto 1: hai già trovato tutti gli errori, ma qualcosa di ciò che hai segnato va tolto.',
+          'Aiuto 2: per ogni segno chiediti se senza di lui lo schema rispetta ancora le regole.',
+          'Aiuto 3: puoi togliere il segno dall\'elemento in arancione.'
+        ], ck.extra[0], 'remove');
+      }
+      return { id: 'done', text: 'Hai già segnato tutto: premi il pulsante con il numero di errori che hai segnato.', target: null, action: null };
+    }
+
+    /* Che cosa si tocca? Come pick di hashi.js; qui si toccano anche i posti vuoti dove si può disegnare un ponte.
+       Restituisce la base ('i3', 'p2-5') oppure null. */
+    function pick(p, x, y, marks) {
+      const I = p.islands;
+      let bi = -1, bd = Infinity;
+      I.forEach((s, i) => {
+        const d = Math.hypot(x - (s.c + 0.5), y - (s.r + 0.5));
+        if (d < bd) { bd = d; bi = i; }
+      });
+      if (bi >= 0 && bd <= 0.5) return 'i' + bi;
+      let best = null, dist = Infinity;
+      posti(p).forEach((q) => {
+        const vuoto = !q.m && statoDi(marks || [], q.base) !== 'add';
+        if (vuoto && !siPuoAggiungere(p, q, marks || [])) return;
+        const ax = I[q.a].c + 0.5, ay = I[q.a].r + 0.5, dx = I[q.b].c + 0.5 - ax, dy = I[q.b].r + 0.5 - ay;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+        const d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
+        // un posto vuoto vuole un tocco più preciso: non si disegna per sbaglio
+        if (d <= (vuoto ? 0.45 : 0.6) && d < dist) { dist = d; best = q.base; }
+      });
+      if (best) return best;
+      return bi >= 0 && bd <= 0.62 ? 'i' + bi : null;
+    }
+
+    return {
+      correzioni: true, maxBridges: MAXM,
+      LEVELS: engine.LEVELS, LEVEL_ORDER: engine.LEVEL_ORDER,
+      generate: G.generate, solve: G.solve,
+      evaluate: evaluate, check: check, dueNumeri: dueNumeri, hint: hint, pick: pick, setNames: setNames,
+      crossings: () => [], onCrossing: () => false,
+      posti: posti, prossimo: prossimo, statoDi: statoDi, baseDi: baseDi, frase: frase
+    };
+  }
+
+  return { create: create, perApp: perApp, solve: solve };
 });
