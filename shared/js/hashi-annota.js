@@ -1,14 +1,16 @@
 /* Logica Lab – pannello di sessione delle app Hashi, per il docente.
    Si apre solo aggiungendo ?annota all'indirizzo di un'app Hashi (dalle app non ci sono collegamenti). Senza, ogni
    chiamata qui sotto non fa nulla.
-   Tre livelli: «Riepilogo» della sessione (per serie, con i quattro indicatori: definita è solo la persistenza),
+   Tre livelli: «Riepilogo» della sessione (per serie, con i quattro indicatori: definiti sono orientamento,
+   osservanza e persistenza),
    «Prove» in ordine (app, grado, esito, indizi) e «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
    lettura da verificare, con il «?»). Nessun punteggio o media.
    - La sessione è l'unica cosa che si salva (hashi-sessione.js): non si salvano partite, progressi, sessioni dei
      ragazzi, passi né misure. Una prova vi entra al primo gesto sullo schema.
    - La prova si chiude con «risolta», «soluzione mostrata» o con il passaggio a un altro schema; «Ricomincia» non la
      chiude. Ricaricando la pagina o cambiando app resta «interrotta».
-   Va caricato dopo progress.js, session.js, ladder.js, hashi-persistenza.js e hashi-sessione.js e PRIMA di
+   Va caricato dopo progress.js, session.js, ladder.js, hashi-persistenza.js, hashi-sessione.js, hashi-osservanza.js,
+   hashi-orientamento.js e PRIMA di
    actions-zone.js (nucleo), che ricava lo stato dei pulsanti da saveGame e deve avvolgere la versione che non salva.
    Le app chiamano prepara(), prova(), le funzioni delle azioni e fine().
    Funziona anche in Node (per i test):  node shared/js/hashi-annota.test.js */
@@ -143,6 +145,7 @@
     cur.righe.push(riga);
     scritte++;
     contaRicomincia(cur, tipo);
+    if (cur.orientamento && !cur.esito) L.hashiOrientamento.azione(cur.orientamento, tipo);
     const entra = !cur.entrata && S.gesto(tipo);
     if (entra) cur.entrata = true;
     salva(cur);
@@ -183,6 +186,8 @@
     return i < 0 ? [] : L.hashiOsservanza.indizi(tutte, i);
   }
 
+  const orientamentoDi = p => L.hashiOrientamento.indizi(p, L.hashiPersistenza.alDecimo);
+
   function mostraIndizi() {
     const r = provaVista();
     indizi.textContent = '';
@@ -194,6 +199,7 @@
       elenco.forEach(x => ul.append(indizio(x)));
       indizi.append(ul);
     };
+    blocco('Indizi di orientamento', orientamentoDi(r));
     blocco('Indizi di persistenza', indiziDi(r));
     blocco('Indizi di osservanza', osservanzaDi(r));
   }
@@ -256,6 +262,7 @@
       fatto: false, entrata: false, nuovo: null, standard: L.hashiPersistenza.standardDi(appId, puzzle.level, puzzle.codice) };
     azione = t;
     da = null;
+    if (appId === L.hashiOrientamento.APP) cur.orientamento = L.hashiOrientamento.nuovo();
     mostra(cur.id);
     nota('inizio', 'Nuovo schema ' + (puzzle.codice || '') + ', grado ' + nomeGrado + ', ' + puzzle.islands.length + ' isole.');
     root.setTimeout(aggiorna, 0);                    // dopo che l'app ha avviato la comparsa (se è spenta, è già comparso)
@@ -282,6 +289,12 @@
     const dl = el('dl', 'annota__indicatori');
     S.INDICATORI.forEach(([sigla, nome]) => {
       dl.append(el('dt', '', nome + ' (' + sigla + ')'));
+      if (sigla === 'ORI') {
+        const o = L.hashiOrientamento;
+        dl.append(el('dd', 'annota__perapp', nomeApp(o.APP) + ': ' + o.testo(o.conta(tutte))),
+          el('dd', 'annota__forse', 'Altre app Hashi: non ancora definito.'));
+        return;
+      }
       if (sigla === 'OSS') {
         const o = L.hashiOsservanza;
         dl.append(el('dd', 'annota__perapp', nomeApp(o.APP) + ': ' + o.testo(o.conta(tutte))),
@@ -312,6 +325,7 @@
       b.type = 'button';
       b.addEventListener('click', () => { apri('azioni'); mostra(p.id); linguette.azioni.focus(); });
       const ul = el('ul', 'annota__elenco');
+      orientamentoDi(p).forEach(x => ul.append(el('li', '', 'Orientamento: ' + x.fatto + (x.verso ? ' → ' + x.verso : ''))));
       indiziDi(p).forEach(x => ul.append(el('li', '', x.fatto + (x.verso ? ' → ' + x.verso : ''))));
       const oss = L.hashiOsservanza.indizi(tutte, i), conVerso = oss.filter(x => x.verso);
       conVerso.forEach(x => ul.append(el('li', '', 'Osservanza: ' + x.fatto + ' → ' + x.verso)));
@@ -358,7 +372,7 @@
   }
 
   function copia() {
-    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza, L.hashiOsservanza);
+    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza, L.hashiOsservanza, L.hashiOrientamento);
     const aMano = () => {
       const area = el('textarea', 'annota__area');
       area.value = testo;
@@ -639,7 +653,15 @@
 
   return {
     attiva: true, prepara: prepara, prova: prova, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
-    ponte: (p, k, from, drawn, nome) => { const x = letturaPonte(p, k, from, drawn, nome); nota('ponte', x.fatto, x.forse); },
+    ponte: (p, k, from, drawn, nome) => {
+      const x = letturaPonte(p, k, from, drawn, nome);
+      nota('ponte', x.fatto, x.forse);
+      if (!cur || cur.esito || !cur.orientamento) return;
+      const e = p.edges[k];
+      L.hashiOrientamento.ponte(cur.orientamento, k, drawn[k], p.certain, p.solution, 'tra ' + nome(e.a) + ' e ' + nome(e.b), cur.tempo);
+      salva(cur);
+      ridisegna();
+    },
     segno: (cosa, messo, sbagliato) => { const x = letturaSegno(cosa, messo, sbagliato); nota('segno', x.fatto, x.forse); },
     aiuto: testo => {
       if (cur) nota('aiuto', String(testo).replace(/<[^>]*>/g, ''), letturaAiuto(cur.righe));

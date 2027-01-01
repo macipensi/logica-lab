@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.80.0',
+      versione: '1.81.0',
       data: '2027-01-01',
       novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ],
       storia: [
+        { versione: '1.80.0', data: '2027-01-01', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.79.0', data: '2027-01-01', novita: [
         'In «Hashi (2 ponti): l\'apertura» un ponte che per ora non si deduce resta ben visibile, con un «?» accanto.'
         ] },

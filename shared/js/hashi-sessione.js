@@ -111,10 +111,11 @@
   }
   const nuovo = v => v === true ? 'sì' : v === false ? 'no' : 'non indicato';
 
-  /* L'intera sessione, da copiare. tempi = hashiPersistenza (durataDi, dopoDi); oss = hashiOsservanza. */
-  function testo(prove, indizi, nomeApp, tempi, oss) {
+  /* L'intera sessione, da copiare. tempi = hashiPersistenza (durataDi, dopoDi); oss = hashiOsservanza; ori = hashiOrientamento. */
+  function testo(prove, indizi, nomeApp, tempi, oss, ori) {
     const r = ['SESSIONE HASHI (pannello del docente)', '', 'RIEPILOGO', testoProve(conta(prove, indizi)),
-      'Orientamento, pianificazione: non ancora definito.',
+      'Orientamento, ' + (ori ? nomeApp(ori.APP) + ': ' + ori.testo(ori.conta(prove)) : 'non ancora definito.'),
+      'Pianificazione: non ancora definito.',
       'Osservanza, ' + (oss ? nomeApp(oss.APP) + ': ' + oss.testo(oss.conta(prove)) : 'non ancora definito.'),
       'Persistenza, serie: ' + testoPersistenza(conta(prove, indizi))];
     APP.forEach(a => r.push('Persistenza, ' + nomeApp(a) + ': ' + testoPersistenza(conta(prove.filter(p => p.app === a), indizi))));
@@ -126,6 +127,7 @@
         '   Schema nuovo: ' + nuovo(p.nuovo));
       const riga = (x, prima) => '   - ' + prima + x.fatto + (x.verso ? ' [' + x.verso + (x.daVerificare ? ', da verificare' : '') + ']' : '') +
         (x.alternativa ? ' Oppure: ' + x.alternativa : '');
+      if (ori) ori.indizi(p, tempi.alDecimo).forEach(x => r.push(riga(x, 'Orientamento. ')));
       indizi(p).forEach(x => r.push(riga(x, '')));
       if (oss) {
         if (p.app === oss.APP && p.osservanza) r.push('   Serve il collegamento: ' + p.osservanza.serve + '.');
