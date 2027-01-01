@@ -136,7 +136,6 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__simbolo { flex: 0 0 1.2rem; text-align: center; font-weight: 700; }
 .annota__ora { color: var(--text-soft); font-size: .75rem; font-variant-numeric: tabular-nums; }
 .annota__forse { color: var(--text-soft); font-style: italic; }
-.annota__indizi { flex: 0 1 auto; max-height: 45%; overflow-y: auto; border-top: 3px double var(--cell-line); }
 .annota__titolo { font-size: 1em; margin: .35rem 0; }
 .annota__elenco { margin: 0; padding: 0; list-style: none; }
 .annota__elenco li { padding: .35rem 0; border-top: 1px solid var(--cell-line); }
