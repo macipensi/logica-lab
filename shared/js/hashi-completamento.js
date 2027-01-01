@@ -168,6 +168,24 @@
       return found;
     }
 
+    /* Il collegamento serve? 'si' se i numeri, il massimo, gli incroci (e il totale, quando è detto) si possono rispettare
+       lasciando gruppi separati; 'no' se no; 'non noto' se la ricerca è troppo lunga. Per il pannello del docente. */
+    function serveCollegamento(p) {
+      const V = view(p), s = start(p);
+      let budget = 20000, separati = false;
+      (function search(lo, hi) {
+        if (separati || budget-- <= 0 || !run(V, lo, hi, 2)) return;
+        const e = lo.findIndex((v, k) => v < hi[k]);
+        if (e < 0) { separati = !connected(V, lo, -1); return; }
+        for (let v = lo[e]; v <= hi[e]; v++) {
+          const a = lo.slice(), b = hi.slice();
+          a[e] = b[e] = v;
+          search(a, b);
+        }
+      })(s.lo, s.hi);
+      return separati ? 'si' : budget > 0 ? 'no' : 'non noto';
+    }
+
     /* La deduzione più semplice che basta a risolvere: 1, 2 o 3 (0 = non basta); uses = volte in cui serve il collegamento. */
     function difficulty(p) {
       const V = view(p);
@@ -302,7 +320,7 @@
                island: level === 3 ? i : null, edge: level === 3 && i === null ? k : null };
     }
 
-    return { LEVELS, LEVEL_ORDER, maxBridges: MAXM, generate, solve, difficulty, missingTotal, check, deduce, explain, hint,
+    return { LEVELS, LEVEL_ORDER, maxBridges: MAXM, generate, solve, difficulty, serveCollegamento, missingTotal, check, deduce, explain, hint,
              crosses: geo.crosses, edgesOf: geo.edgesOf, pick: geo.pick, setNames };
   }
 
