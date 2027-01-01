@@ -3,7 +3,7 @@
    chiamata qui sotto non fa nulla.
    Quattro schede: «Riepilogo» della sessione (per serie, con i quattro indicatori: definiti sono orientamento,
    osservanza e persistenza),
-   «Prove» in ordine (app, grado, esito, indizi, che stanno solo qui), «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
+   «Prove» con la più recente in alto (app, grado, esito, indizi, che stanno solo qui), «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
    lettura da verificare, con il «?») e «Radar» (orientamento, osservanza e persistenza su tre assi, per ognuno la quota
    degli indizi a favore). Nessuna media fra indicatori.
    - La sessione è l'unica cosa che si salva (hashi-sessione.js): non si salvano partite, progressi, sessioni dei
@@ -231,7 +231,7 @@
 
   function aggiornaScelta() {
     scelta.textContent = '';
-    prove(true).forEach((r, i) => scelta.add(new Option(etichetta(r, i), r.id)));
+    prove(true).forEach((r, i) => scelta.prepend(new Option(etichetta(r, i), r.id)));       // la più recente in alto
     scelta.value = visto;
   }
 
@@ -299,12 +299,13 @@
   }
 
   function disegnaProve() {
-    const tutte = prove(false);
+    const tutte = prove(false), torna = segnaPosto();
     proveEl.textContent = '';
     if (!tutte.length) { proveEl.append(el('p', 'annota__nota', 'Ancora nessuna prova: entra al primo gesto sullo schema.')); return; }
     const ol = el('ol', 'annota__elenco');
     tutte.forEach((p, i) => {
       const li = el('li');
+      li.dataset.prova = p.id;
       const b = el('button', 'annota__prova', etichetta(p, i));
       b.type = 'button';
       b.addEventListener('click', () => { apri('azioni'); mostra(p.id); linguette.azioni.focus(); });
@@ -322,9 +323,24 @@
       const durata = L.hashiPersistenza.durataDi(p);
       li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
       if (poi) li.append(el('div', 'annota__forse', poi));
-      ol.append(li);
+      ol.prepend(li);                                    // la più recente in alto, con il suo numero
     });
     proveEl.append(ol);
+    torna();
+  }
+
+  /* Ridisegnando l'elenco, chi è in cima resta in cima (e vede la prova nuova); chi è più in basso
+     resta sulla prova che stava leggendo. */
+  function segnaPosto() {
+    const alto = () => proveEl.getBoundingClientRect().top;
+    const li = proveEl.scrollTop > 0 &&
+      [...proveEl.querySelectorAll('li[data-prova]')].find(x => x.getBoundingClientRect().bottom > alto());
+    if (!li) return () => { proveEl.scrollTop = 0; };
+    const id = li.dataset.prova, dove = li.getBoundingClientRect().top - alto();
+    return () => {
+      const nuovo = proveEl.querySelector('li[data-prova="' + id + '"]');
+      if (nuovo) proveEl.scrollTop += nuovo.getBoundingClientRect().top - alto() - dove;
+    };
   }
 
   /* Un elemento del disegno. */
