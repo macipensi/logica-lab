@@ -3,7 +3,7 @@
    chiamata qui sotto non fa nulla.
    Tre livelli: «Riepilogo» della sessione (per serie, con i quattro indicatori: definiti sono orientamento,
    osservanza e persistenza),
-   «Prove» in ordine (app, grado, esito, indizi) e «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
+   «Prove» in ordine (app, grado, esito, indizi, che stanno solo qui) e «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
    lettura da verificare, con il «?»). Nessun punteggio o media.
    - La sessione è l'unica cosa che si salva (hashi-sessione.js): non si salvano partite, progressi, sessioni dei
      ragazzi, passi né misure. Una prova vi entra al primo gesto sullo schema.
@@ -117,7 +117,7 @@
 
   /* ---------- Il registro ---------- */
 
-  let appId = '', azione = 0, da = null, indizi = null, cur = null;
+  let appId = '', azione = 0, da = null, cur = null;
   let visto = null, vista = 'azioni', scritte = 0, motivo = null;
   let pannello = null, lista = null, scelta = null, nuovoSel = null, riepilogoEl = null, proveEl = null, avviso = null;
   const linguette = {}, viste = {};
@@ -194,30 +194,7 @@
     return d;
   }
 
-  /* Gli indizi di osservanza guardano anche le prove prima («già capito»): si passa tutta la sessione. */
-  function osservanzaDi(p) {
-    const tutte = prove(p === cur);
-    const i = tutte.findIndex(x => x.id === p.id);
-    return i < 0 ? [] : L.hashiOsservanza.indizi(tutte, i);
-  }
-
   const orientamentoDi = p => L.hashiOrientamento.indizi(p, L.hashiPersistenza.alDecimo);
-
-  function mostraIndizi() {
-    const r = provaVista();
-    indizi.textContent = '';
-    if (!r) return;
-    const blocco = (titolo, elenco) => {
-      if (!elenco.length) return;
-      const q = riquadro(titolo), ul = el('ul', 'annota__elenco');
-      elenco.forEach(x => ul.append(indizio(x)));
-      q.append(ul);
-      indizi.append(q);
-    };
-    blocco('Orientamento (ORI)', orientamentoDi(r));
-    blocco('Persistenza (PER)', indiziDi(r));
-    blocco('Osservanza (OSS)', osservanzaDi(r));
-  }
 
   /* Solo «ponti e numeri»: se il collegamento serve, e lo schema intero a ogni «Controlla lo schema». */
   function serve(risposta) {
@@ -292,7 +269,6 @@
     if (r) r.righe.forEach(aggiungi);
     if (r && r.tagliata) lista.append(el('li', 'annota__forse', 'Azioni non più conservate (spazio esaurito).'));
     nuovoSel.value = !r || r.nuovo === null ? '' : r.nuovo ? 'si' : 'no';
-    mostraIndizi();
   }
 
   /* ---------- Riepilogo e prove ---------- */
@@ -335,16 +311,12 @@
       const gruppo = (titolo, elenco) => {
         if (!elenco.length) return;
         const q = riquadro(titolo), l = el('ul', 'annota__elenco');
-        elenco.forEach(x => { const r = el('li', 'annota__indizio annota__indizio--' + chiave(x)); r.append(verso(x), el('div', '', x.fatto)); l.append(r); });
+        elenco.forEach(x => l.append(indizio(x)));
         q.append(l); ul.append(q);
       };
       gruppo('Orientamento (ORI)', orientamentoDi(p));
       gruppo('Persistenza (PER)', indiziDi(p));
-      const oss = L.hashiOsservanza.indizi(tutte, i), conVerso = oss.filter(x => x.verso);
-      const n = p.osservanza ? p.osservanza.controlli.length : 0;
-      const riassunto = oss.length && !conVerso.length && [{ verso: null, fatto: n && p.osservanza.serve !== 'no'
-        ? (n === 1 ? '1 controllo' : n + ' controlli') + ', nessun verso.' : oss[0].fatto }];
-      gruppo('Osservanza (OSS)', riassunto || conVerso);
+      gruppo('Osservanza (OSS)', L.hashiOsservanza.indizi(tutte, i));   // serve tutta la sessione, per il «già capito»
       const poi = S.dopo(tutte, i, nomeApp);
       const durata = L.hashiPersistenza.durataDi(p);
       li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
@@ -358,7 +330,6 @@
     if (!pannello) return;
     if (vista === 'riepilogo') disegnaRiepilogo();
     else if (vista === 'prove') disegnaProve();
-    else mostraIndizi();
   }
 
   function apri(nome) {
@@ -554,11 +525,7 @@
     lista = el('ol', 'annota__lista');
     lista.tabIndex = 0;
     lista.setAttribute('aria-label', 'Annotazioni, la più recente in alto');
-    indizi = el('div', 'annota__indizi');
-    indizi.tabIndex = 0;
-    indizi.setAttribute('aria-label', 'Indizi di persistenza della prova');
-    indizi.setAttribute('role', 'region');
-    viste.azioni.append(scelta, etichettaNuovo, lista, indizi);
+    viste.azioni.append(scelta, etichettaNuovo, lista);
 
     pannello.append(testa, barra, viste.riepilogo, viste.prove, viste.azioni, comandi(),
       maniglia('destra', true, false), maniglia('basso', false, true), maniglia('angolo', true, true));
