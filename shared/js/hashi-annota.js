@@ -1,15 +1,16 @@
-/* Logica Lab – pannello di annotazione delle app Hashi, per il docente.
+/* Logica Lab – pannello di sessione delle app Hashi, per il docente.
    Si apre solo aggiungendo ?annota all'indirizzo di un'app Hashi (dalle app non ci sono collegamenti). Senza, ogni
    chiamata qui sotto non fa nulla.
-   - Un registro per ogni schema: ogni clic o azione con l'orario, il fatto e una lettura da verificare (con il «?»).
-     Si chiude con «risolta», «soluzione mostrata» o con il passaggio a un altro schema; «Ricomincia» non lo chiude.
-   - Sotto il registro, gli indizi di persistenza di quella prova (hashi-persistenza.js), con il tempo contato qui
-     perché le misure del nucleo sono spente.
-   - I registri restano solo finché la pagina è aperta. Nessun indicatore calcolato.
-   - Con il pannello aperto non si salvano partite, progressi, sessioni, passi né misure.
-   Va caricato dopo progress.js, session.js, ladder.js e hashi-persistenza.js e PRIMA di actions-zone.js (nucleo), che ricava lo stato dei
-   pulsanti da saveGame e deve avvolgere la versione che non salva. Le app chiamano prepara(), prova(), le funzioni
-   delle azioni e fine().
+   Tre livelli: «Riepilogo» della sessione (per serie, con i quattro indicatori: definita è solo la persistenza),
+   «Prove» in ordine (app, grado, esito, indizi) e «Azioni» della singola prova (ogni clic con l'orario, il fatto e una
+   lettura da verificare, con il «?»). Nessun punteggio o media.
+   - La sessione è l'unica cosa che si salva (hashi-sessione.js): non si salvano partite, progressi, sessioni dei
+     ragazzi, passi né misure. Una prova vi entra al primo gesto sullo schema.
+   - La prova si chiude con «risolta», «soluzione mostrata» o con il passaggio a un altro schema; «Ricomincia» non la
+     chiude. Ricaricando la pagina o cambiando app resta «interrotta».
+   Va caricato dopo progress.js, session.js, ladder.js, hashi-persistenza.js e hashi-sessione.js e PRIMA di
+   actions-zone.js (nucleo), che ricava lo stato dei pulsanti da saveGame e deve avvolgere la versione che non salva.
+   Le app chiamano prepara(), prova(), le funzioni delle azioni e fine().
    Funziona anche in Node (per i test):  node shared/js/hashi-annota.test.js */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(root);
@@ -68,7 +69,7 @@
 
   const SIMBOLI = {
     inizio: ['◆', 'Inizio'], ponte: ['═', 'Ponte'], segno: ['●', 'Segno'], isola: ['◎', 'Isola'], respinta: ['⊘', 'Azione respinta'],
-    vuoto: ['·', 'Clic a vuoto'], annulla: ['↶', 'Annulla'], ricomincia: ['↺', 'Ricomincia'], aiuto: ['?', 'Aiuto'],
+    appunto: ['✎', 'Appunto'], vuoto: ['·', 'Clic a vuoto'], annulla: ['↶', 'Annulla'], ricomincia: ['↺', 'Ricomincia'], aiuto: ['?', 'Aiuto'],
     giusta: ['✓', 'Risposta giusta'], sbagliata: ['✗', 'Risposta da rivedere'], soluzione: ['◉', 'Soluzione'],
     comando: ['▸', 'Comando'], fine: ['■', 'Fine della prova']
   };
@@ -81,7 +82,7 @@
     };
   }
 
-  /* ---------- Niente si salva ---------- */
+  /* ---------- Niente di ciò che è dei ragazzi si salva ---------- */
 
   const L = root.LogicaLab, doc = root.document;
   L.progress.saveGame = spento;
@@ -98,23 +99,40 @@
 
   /* ---------- Il registro ---------- */
 
-  const registri = [];
   const FERMO_MS = 2 * 60 * 1000;               // come nelle misure del nucleo: dopo questo silenzio il tempo non si conta
-  let appId = '', azione = 0, indizi = null;
-  let visto = 0, scritte = 0, motivo = null, pannello = null, lista = null, scelta = null;
-  const corrente = () => registri[registri.length - 1];
+  let appId = '', azione = 0, indizi = null, cur = null;
+  let visto = null, vista = 'azioni', scritte = 0, motivo = null;
+  let pannello = null, lista = null, scelta = null, nuovoSel = null, riepilogoEl = null, proveEl = null, avviso = null;
+  const linguette = {}, viste = {};
+  let S, memoria;
   const due = n => (n < 10 ? '0' : '') + n;
   const ora = t => { const d = new Date(t); return due(d.getHours()) + ':' + due(d.getMinutes()) + ':' + due(d.getSeconds()); };
+  const nomeApp = id => { const a = (L.apps || []).find(x => x.id === id); return a ? a.breve || a.title : id; };
+  const indiziDi = p => L.hashiPersistenza.indizi(p);
+  /* Le prove della sessione; quella aperta qui c'è solo se è già entrata (o se serve per il registro). */
+  const prove = conAperta => S.elenco(memoria, cur && !cur.scartata && (cur.entrata || conAperta) ? cur : null);
+  const provaVista = () => visto === (cur && cur.id) ? cur : prove(true).find(p => p.id === visto) || null;
+
+  function salva(p) {
+    if (!p.entrata || p.scartata) return;
+    const x = S.salva(memoria, p);
+    if (!x.salvata) avvisa('Non riesco a salvare: lo spazio del browser è pieno. Copia la sessione.');
+    else if (x.tagliate) avvisa('Spazio quasi pieno: tolte le azioni delle prove più vecchie, il riepilogo resta.');
+  }
 
   function nota(tipo, fatto, forse) {
-    const r = corrente();
-    if (!r) return;
-    const t = Date.now(), ultima = r.righe[r.righe.length - 1];
-    r.righe.push({ tipo: tipo, fatto: fatto, forse: forse || '', t: t, dopo: ultima ? Math.round((t - ultima.t) / 1000) : null });
+    if (!cur) return;
+    const t = Date.now(), ultima = cur.righe[cur.righe.length - 1];
+    const riga = { tipo: tipo, fatto: fatto, forse: forse || '', t: t, dopo: ultima ? Math.round((t - ultima.t) / 1000) : null };
+    cur.righe.push(riga);
     scritte++;
-    contaRicomincia(r, tipo);
-    if (visto === registri.length - 1) aggiungi(r.righe[r.righe.length - 1]);
-    mostraIndizi();
+    contaRicomincia(cur, tipo);
+    const entra = !cur.entrata && S.gesto(tipo);
+    if (entra) cur.entrata = true;
+    salva(cur);
+    if (visto === cur.id) aggiungi(riga);
+    if (entra) aggiornaScelta();
+    ridisegna();
   }
 
   /* «Ricomincia» conta solo a prova aperta e se dall'inizio, o dal «Ricomincia» prima, si è fatto qualcosa. */
@@ -126,67 +144,200 @@
 
   /* Errori e aiuti della prova in corso: le app lo chiamano a ogni salvataggio. */
   function conto(tally) {
-    const r = corrente();
-    if (!r || r.esito) return;
-    if (tally.errors > r.errori) r.fatto = true;
-    r.errori = tally.errors || 0;
-    r.aiuti = tally.hints || 0;
-    mostraIndizi();
+    if (!cur || cur.esito) return;
+    if (tally.errors > cur.errori) cur.fatto = true;
+    cur.errori = tally.errors || 0;
+    cur.aiuti = tally.hints || 0;
+    salva(cur);
+    ridisegna();
+  }
+
+  function indizio(x) {
+    const li = el('li');
+    li.append(el('div', '', x.fatto));
+    if (x.verso) li.append(el('div', 'annota__verso', x.verso.charAt(0).toUpperCase() + x.verso.slice(1) + (x.daVerificare ? ', da verificare' : '')));
+    if (x.alternativa) li.append(el('div', 'annota__forse', 'Oppure: ' + x.alternativa));
+    return li;
   }
 
   function mostraIndizi() {
-    const r = registri[visto];
-    if (!indizi || !r) return;
-    const P = L.hashiPersistenza;
+    const r = provaVista();
     indizi.textContent = '';
+    if (!r) return;
     indizi.append(el('h2', 'annota__titolo', 'Indizi di persistenza'));
     const ul = el('ul', 'annota__elenco');
-    P.indizi({ errori: r.errori, aiuti: r.aiuti, esito: r.esito, ricomincia: r.ricomincia, standard: r.standard }).forEach(x => {
-      const li = el('li');
-      li.append(el('div', '', x.fatto));
-      if (x.verso) li.append(el('div', 'annota__verso', x.verso.charAt(0).toUpperCase() + x.verso.slice(1) + (x.daVerificare ? ', da verificare' : '')));
-      if (x.alternativa) li.append(el('div', 'annota__forse', 'Oppure: ' + x.alternativa));
-      ul.append(li);
-    });
+    indiziDi(r).forEach(x => ul.append(indizio(x)));
     indizi.append(ul);
   }
 
   /* Il tempo della prova: fermo a pagina nascosta, tra due schemi, mentre lo schema compare, con una finestra aperta
      e dopo 2 minuti senza gesti. «Ricomincia» non lo azzera. */
   function conta() {
-    const r = corrente();
+    const r = cur;
     if (!r || r.esito || doc.hidden || doc.querySelector('dialog[open]')) return;
     if ((L.pausa && L.pausa.inCorso()) || (L.comparsa && L.comparsa.inCorso())) { azione = Date.now(); return; }
     if (Date.now() - azione <= FERMO_MS) r.tempo++;
   }
 
-  function etichetta(r, i) { return 'Prova ' + (i + 1) + ' · ' + r.titolo + ' · ' + (r.esito || 'in corso'); }
+  const etichetta = (r, i) => 'Prova ' + (i + 1) + ' · ' + nomeApp(r.app) + ' · ' + r.grado + ' · ' + r.codice + ' · ' + (r.esito || 'in corso');
+
   function aggiornaScelta() {
     scelta.textContent = '';
-    registri.forEach((r, i) => scelta.add(new Option(etichetta(r, i), i)));
+    prove(true).forEach((r, i) => scelta.add(new Option(etichetta(r, i), r.id)));
     scelta.value = visto;
   }
 
   function fine(esito, fatto) {
-    const r = corrente();
-    if (!r || r.esito) return;
+    if (!cur || cur.esito) return;
     nota('fine', fatto || 'Prova conclusa: ' + esito + '.');
-    r.esito = esito;
+    cur.esito = esito;
+    salva(cur);
     aggiornaScelta();
-    mostraIndizi();
+    ridisegna();
   }
 
   /* Un nuovo schema: chiude come abbandonata la prova ancora aperta. */
   function prova(puzzle, nomeGrado) {
-    if (corrente()) fine('abbandonata', 'Prova abbandonata: ' + (motivo === 'grado' ? 'ha cambiato grado.' : 'ha cambiato schema.'));
+    if (cur) fine('abbandonata', 'Prova abbandonata: ' + (motivo === 'grado' ? 'ha cambiato grado.' : 'ha cambiato schema.'));
     motivo = null;
-    registri.push({ titolo: (puzzle.codice || 'schema') + ' (' + nomeGrado + ')', esito: null, righe: [],
-      errori: 0, aiuti: 0, tempo: 0, ricomincia: [], fatto: false, standard: L.hashiPersistenza.standardDi(appId, puzzle.level, puzzle.codice) });
-    azione = Date.now();
-    visto = registri.length - 1;
-    lista.textContent = '';
-    aggiornaScelta();
+    const t = Date.now();
+    cur = { id: t.toString(36) + Math.random().toString(36).slice(2, 7), app: appId, grado: nomeGrado,
+      codice: puzzle.codice || 'schema', inizio: t, esito: null, righe: [], errori: 0, aiuti: 0, tempo: 0, ricomincia: [],
+      fatto: false, entrata: false, nuovo: null, standard: L.hashiPersistenza.standardDi(appId, puzzle.level, puzzle.codice) };
+    azione = t;
+    mostra(cur.id);
     nota('inizio', 'Nuovo schema ' + (puzzle.codice || '') + ', grado ' + nomeGrado + ', ' + puzzle.islands.length + ' isole.');
+  }
+
+  /* Il registro di una prova nel livello «Azioni». */
+  function mostra(id) {
+    visto = id;
+    aggiornaScelta();
+    const r = provaVista();
+    lista.textContent = '';
+    if (r) r.righe.forEach(aggiungi);
+    if (r && r.tagliata) lista.append(el('li', 'annota__forse', 'Azioni non più conservate (spazio esaurito).'));
+    nuovoSel.value = !r || r.nuovo === null ? '' : r.nuovo ? 'si' : 'no';
+    mostraIndizi();
+  }
+
+  /* ---------- Riepilogo e prove ---------- */
+
+  function disegnaRiepilogo() {
+    const tutte = prove(false), c = S.conta(tutte, indiziDi);
+    riepilogoEl.textContent = '';
+    riepilogoEl.append(el('h2', 'annota__titolo', 'Serie Hashi'), el('p', 'annota__nota', S.testoProve(c)));
+    const dl = el('dl', 'annota__indicatori');
+    S.INDICATORI.forEach(([sigla, nome]) => {
+      dl.append(el('dt', '', nome + ' (' + sigla + ')'));
+      if (sigla !== 'PER') { dl.append(el('dd', 'annota__forse', 'Non ancora definito.')); return; }
+      dl.append(el('dd', '', 'Serie: ' + S.testoPersistenza(c)));
+      S.APP.forEach(a => dl.append(el('dd', 'annota__perapp', nomeApp(a) + ': ' + S.testoPersistenza(S.conta(tutte.filter(p => p.app === a), indiziDi)))));
+    });
+    riepilogoEl.append(dl);
+    ['Star Battle', 'Sudoku'].forEach(serie => {
+      riepilogoEl.append(el('h2', 'annota__titolo', 'Serie ' + serie));
+      const ul = el('ul', 'annota__elenco');
+      S.INDICATORI.forEach(([sigla, nome]) => ul.append(el('li', 'annota__forse', nome + ' (' + sigla + '): non ancora definito.')));
+      riepilogoEl.append(ul);
+    });
+  }
+
+  function disegnaProve() {
+    const tutte = prove(false);
+    proveEl.textContent = '';
+    if (!tutte.length) { proveEl.append(el('p', 'annota__nota', 'Ancora nessuna prova: entra al primo gesto sullo schema.')); return; }
+    const ol = el('ol', 'annota__elenco');
+    tutte.forEach((p, i) => {
+      const li = el('li');
+      const b = el('button', 'annota__prova', etichetta(p, i));
+      b.type = 'button';
+      b.addEventListener('click', () => { apri('azioni'); mostra(p.id); linguette.azioni.focus(); });
+      const ul = el('ul', 'annota__elenco');
+      indiziDi(p).forEach(x => ul.append(el('li', '', x.fatto + (x.verso ? ' → ' + x.verso : ''))));
+      const poi = S.dopo(tutte, i, nomeApp);
+      li.append(b, el('div', 'annota__ora', S.orario(p.inizio)), ul);
+      if (poi) li.append(el('div', 'annota__forse', poi));
+      ol.append(li);
+    });
+    proveEl.append(ol);
+  }
+
+  function ridisegna() {
+    if (!pannello) return;
+    if (vista === 'riepilogo') disegnaRiepilogo();
+    else if (vista === 'prove') disegnaProve();
+    else mostraIndizi();
+  }
+
+  function apri(nome) {
+    vista = nome;
+    Object.keys(viste).forEach(k => {
+      viste[k].hidden = k !== nome;
+      linguette[k].setAttribute('aria-selected', String(k === nome));
+      linguette[k].tabIndex = k === nome ? 0 : -1;
+    });
+    if (nome === 'azioni') mostra(visto); else ridisegna();
+  }
+
+  function avvisa(testo) { if (avviso) avviso.textContent = testo; }
+
+  /* ---------- I comandi della sessione ---------- */
+
+  function pulsante(testo, fa) {
+    const b = el('button', 'annota__comando', testo);
+    b.type = 'button';
+    b.addEventListener('click', fa);
+    return b;
+  }
+
+  function copia() {
+    const testo = S.testo(prove(false), indiziDi, nomeApp);
+    const aMano = () => {
+      const area = el('textarea', 'annota__area');
+      area.value = testo;
+      pannello.append(area);
+      area.select();
+      let fatto = false;
+      try { fatto = doc.execCommand('copy'); } catch (e) { /* ignora */ }
+      area.remove();
+      avvisa(fatto ? 'Sessione copiata.' : 'Non riesco a copiare da questo browser.');
+    };
+    if (root.navigator.clipboard) root.navigator.clipboard.writeText(testo).then(() => avvisa('Sessione copiata.'), aMano);
+    else aMano();
+  }
+
+  function comandi() {
+    const piede = el('div', 'annota__piede');
+    const riga = el('div', 'annota__bottoni');
+    const conferma = el('div', 'annota__bottoni');
+    conferma.hidden = true;
+    const nuova = pulsante('Nuova sessione', () => { riga.hidden = true; conferma.hidden = false; no.focus(); });
+    const no = pulsante('Annulla', () => { conferma.hidden = true; riga.hidden = false; nuova.focus(); });
+    const si = pulsante('Cancella tutto', () => {
+      S.svuota(memoria);
+      if (cur) cur.scartata = true;
+      conferma.hidden = true; riga.hidden = false;
+      visto = cur && cur.id;
+      lista.textContent = '';
+      aggiornaScelta();
+      apri('riepilogo');
+      avvisa('Sessione vuota. La prova in corso non ne fa parte: la prossima parte con «Cambia schema».');
+    });
+    riga.append(pulsante('Copia la sessione', copia), nuova);
+    conferma.append(el('span', '', 'Cancellare tutte le prove?'), si, no);
+    const app = el('nav', 'annota__app');
+    app.setAttribute('aria-label', 'Apri un\'altra app Hashi con il pannello');
+    S.APP.forEach(id => {
+      if (id === appId) { app.append(el('span', '', nomeApp(id))); return; }
+      const a = el('a', '', nomeApp(id));
+      a.href = '../' + id + '/index.html?annota';
+      app.append(a);
+    });
+    avviso = el('div', 'annota__avviso');
+    avviso.setAttribute('role', 'status');
+    piede.append(riga, conferma, app, avviso);
+    return piede;
   }
 
   /* ---------- Il pannello ---------- */
@@ -261,17 +412,53 @@
   function costruisci() {
     pannello = el('section', 'annota');
     pannello.setAttribute('role', 'dialog');                  // non modale: la prova resta usabile
-    pannello.setAttribute('aria-label', 'Annotazioni per il docente');
+    pannello.setAttribute('aria-label', 'Sessione Hashi, per il docente');
     const testa = el('div', 'annota__testa');
-    const presa = el('button', 'annota__presa', '⠿ Annotazioni · non si salva nulla');
+    const presa = el('button', 'annota__presa', '⠿ Sessione Hashi · si salva solo questo pannello');
     presa.type = 'button';
     presa.title = 'Trascina per spostare (da tastiera: frecce)';
     const riduci = el('button', 'annota__riduci', 'Riduci');
     riduci.type = 'button';
     riduci.setAttribute('aria-expanded', 'true');
     testa.append(presa, riduci);
+
+    const barra = el('div', 'annota__linguette');
+    barra.setAttribute('role', 'tablist');
+    const nomi = { riepilogo: 'Riepilogo', prove: 'Prove', azioni: 'Azioni' };
+    Object.keys(nomi).forEach(k => {
+      const b = el('button', 'annota__linguetta', nomi[k]);
+      b.type = 'button';
+      b.id = 'annota-tab-' + k;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', 'annota-vista-' + k);
+      b.addEventListener('click', () => apri(k));
+      linguette[k] = b;
+      barra.append(b);
+      const v = el('div', 'annota__vista annota__vista--' + k);
+      v.id = 'annota-vista-' + k;
+      v.setAttribute('role', 'tabpanel');
+      v.setAttribute('aria-labelledby', b.id);
+      viste[k] = v;
+    });
+    barra.addEventListener('keydown', e => {
+      const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const k = Object.keys(nomi), n = k[(k.indexOf(vista) + d + k.length) % k.length];
+      apri(n);
+      linguette[n].focus();
+    });
+
+    riepilogoEl = viste.riepilogo;
+    proveEl = viste.prove;
+    riepilogoEl.tabIndex = proveEl.tabIndex = 0;
+
     scelta = el('select', 'annota__scelta');
     scelta.setAttribute('aria-label', 'Registro della prova');
+    const etichettaNuovo = el('label', 'annota__nuovo', 'Lo schema era nuovo? ');
+    nuovoSel = el('select');
+    [['', 'non indicato'], ['si', 'sì'], ['no', 'no']].forEach(([v, t]) => nuovoSel.add(new Option(t, v)));
+    etichettaNuovo.append(nuovoSel);
     lista = el('ol', 'annota__lista');
     lista.tabIndex = 0;
     lista.setAttribute('aria-label', 'Annotazioni, la più recente in alto');
@@ -279,17 +466,29 @@
     indizi.tabIndex = 0;
     indizi.setAttribute('aria-label', 'Indizi di persistenza della prova');
     indizi.setAttribute('role', 'region');
-    pannello.append(testa, scelta, lista, indizi,
+    viste.azioni.append(scelta, etichettaNuovo, lista, indizi);
+
+    pannello.append(testa, barra, viste.riepilogo, viste.prove, viste.azioni, comandi(),
       maniglia('destra', true, false), maniglia('basso', false, true), maniglia('angolo', true, true));
     doc.body.append(pannello);
+    Object.keys(viste).forEach(k => {
+      viste[k].hidden = k !== vista;
+      linguette[k].setAttribute('aria-selected', String(k === vista));
+      linguette[k].tabIndex = k === vista ? 0 : -1;
+    });
     sposta(12, 132);
 
-    scelta.addEventListener('change', () => {
-      visto = Number(scelta.value);
-      lista.textContent = '';
-      registri[visto].righe.forEach(aggiungi);
-      mostraIndizi();
+    scelta.addEventListener('change', () => mostra(scelta.value));
+    nuovoSel.addEventListener('change', () => {
+      const r = provaVista();
+      if (!r) return;
+      r.nuovo = nuovoSel.value === '' ? null : nuovoSel.value === 'si';
+      if (r === cur) { salva(r); return; }
+      const vera = S.leggi(memoria).prove.find(p => p.id === r.id);       // senza toccare l'esito salvato
+      if (vera) { vera.nuovo = r.nuovo; S.salva(memoria, vera); }
     });
+    root.addEventListener('storage', e => { if (e.key === S.CHIAVE) { aggiornaScelta(); ridisegna(); } });
+    root.addEventListener('pagehide', () => { if (cur) salva(cur); });
     riduci.addEventListener('click', () => {
       const chiuso = pannello.classList.toggle('annota--ridotto');
       riduci.textContent = chiuso ? 'Apri' : 'Riduci';
@@ -321,7 +520,7 @@
   function generico(t, spentoPrima, soluzione) {
     if (soluzione.startsWith('#board')) {
       if (L.comparsa && L.comparsa.inCorso()) nota('respinta', 'Ha toccato lo schema mentre stava comparendo.', 'Ha fretta di cominciare?');
-      else if (corrente() && corrente().esito) nota('respinta', 'Ha toccato lo schema a prova conclusa.', 'Vuole ancora provare qualcosa?');
+      else if (cur && cur.esito) nota('respinta', 'Ha toccato lo schema a prova conclusa.', 'Vuole ancora provare qualcosa?');
       else nota('vuoto', 'Ha toccato lo schema in un punto vuoto.', 'Mira imprecisa, o pensa che lì si possa fare qualcosa?');
       return;
     }
@@ -357,6 +556,9 @@
   /* Da chiamare all'avvio dell'app, prima del primo schema. */
   function prepara(id) {
     appId = id;
+    S = L.hashiSessione;
+    try { memoria = root.localStorage; memoria.getItem(S.CHIAVE); }
+    catch (e) { memoria = { getItem: () => null, setItem: () => { throw e; }, removeItem: () => {} }; }
     nienteSessioni();
     doc.documentElement.setAttribute('data-annota', '');
     const C = L.coords, vero = C.styleOf;                 // le coordinate si vedono sempre: il registro nomina le isole così
@@ -372,8 +574,7 @@
     ponte: (p, k, from, drawn, nome) => { const x = letturaPonte(p, k, from, drawn, nome); nota('ponte', x.fatto, x.forse); },
     segno: (cosa, messo, sbagliato) => { const x = letturaSegno(cosa, messo, sbagliato); nota('segno', x.fatto, x.forse); },
     aiuto: testo => {
-      const r = corrente();
-      if (r) nota('aiuto', String(testo).replace(/<[^>]*>/g, ''), letturaAiuto(r.righe));
+      if (cur) nota('aiuto', String(testo).replace(/<[^>]*>/g, ''), letturaAiuto(cur.righe));
     },
     letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI
   };
