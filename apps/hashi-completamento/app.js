@@ -66,6 +66,7 @@ window.LogicaLab = window.LogicaLab || {};
 
     function saveState() {
       LogicaLab.misure.conto(tally);
+      Annota.conto(tally);
       if (history.length) tally.moved = true;
       LogicaLab.progress.saveGame(APP_ID, {
         level: levelEl.value, puzzle: puzzle, drawn: drawn, history: history,

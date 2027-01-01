@@ -3,9 +3,11 @@
    chiamata qui sotto non fa nulla.
    - Un registro per ogni schema: ogni clic o azione con l'orario, il fatto e una lettura da verificare (con il «?»).
      Si chiude con «risolta», «soluzione mostrata» o con il passaggio a un altro schema; «Ricomincia» non lo chiude.
+   - Sotto il registro, gli indizi di persistenza di quella prova (hashi-persistenza.js), con il tempo contato qui
+     perché le misure del nucleo sono spente.
    - I registri restano solo finché la pagina è aperta. Nessun indicatore calcolato.
    - Con il pannello aperto non si salvano partite, progressi, sessioni, passi né misure.
-   Va caricato dopo progress.js, session.js e ladder.js e PRIMA di actions-zone.js (nucleo), che ricava lo stato dei
+   Va caricato dopo progress.js, session.js, ladder.js e hashi-persistenza.js e PRIMA di actions-zone.js (nucleo), che ricava lo stato dei
    pulsanti da saveGame e deve avvolgere la versione che non salva. Le app chiamano prepara(), prova(), le funzioni
    delle azioni e fine().
    Funziona anche in Node (per i test):  node shared/js/hashi-annota.test.js */
@@ -74,7 +76,7 @@
   const spento = () => {};
   if (!attiva || !root.document) {
     return {
-      attiva: false, prepara: spento, prova: spento, nota: spento, ponte: spento, segno: spento, aiuto: spento, fine: spento,
+      attiva: false, prepara: spento, prova: spento, nota: spento, ponte: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
       letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI
     };
   }
@@ -97,6 +99,8 @@
   /* ---------- Il registro ---------- */
 
   const registri = [];
+  const FERMO_MS = 2 * 60 * 1000;               // come nelle misure del nucleo: dopo questo silenzio il tempo non si conta
+  let appId = '', azione = 0, indizi = null;
   let visto = 0, scritte = 0, motivo = null, pannello = null, lista = null, scelta = null;
   const corrente = () => registri[registri.length - 1];
   const due = n => (n < 10 ? '0' : '') + n;
@@ -108,7 +112,52 @@
     const t = Date.now(), ultima = r.righe[r.righe.length - 1];
     r.righe.push({ tipo: tipo, fatto: fatto, forse: forse || '', t: t, dopo: ultima ? Math.round((t - ultima.t) / 1000) : null });
     scritte++;
+    contaRicomincia(r, tipo);
     if (visto === registri.length - 1) aggiungi(r.righe[r.righe.length - 1]);
+    mostraIndizi();
+  }
+
+  /* «Ricomincia» conta solo a prova aperta e se dall'inizio, o dal «Ricomincia» prima, si è fatto qualcosa. */
+  function contaRicomincia(r, tipo) {
+    if (r.esito) return;
+    if (['ponte', 'segno', 'annulla', 'aiuto'].includes(tipo)) r.fatto = true;
+    else if (tipo === 'ricomincia' && r.fatto) { r.ricomincia.push(r.tempo); r.fatto = false; }
+  }
+
+  /* Errori e aiuti della prova in corso: le app lo chiamano a ogni salvataggio. */
+  function conto(tally) {
+    const r = corrente();
+    if (!r || r.esito) return;
+    if (tally.errors > r.errori) r.fatto = true;
+    r.errori = tally.errors || 0;
+    r.aiuti = tally.hints || 0;
+    mostraIndizi();
+  }
+
+  function mostraIndizi() {
+    const r = registri[visto];
+    if (!indizi || !r) return;
+    const P = L.hashiPersistenza;
+    indizi.textContent = '';
+    indizi.append(el('h2', 'annota__titolo', 'Indizi di persistenza'));
+    const ul = el('ul', 'annota__elenco');
+    P.indizi({ errori: r.errori, aiuti: r.aiuti, esito: r.esito, ricomincia: r.ricomincia, standard: r.standard }).forEach(x => {
+      const li = el('li');
+      li.append(el('div', '', x.fatto));
+      if (x.verso) li.append(el('div', 'annota__verso', x.verso.charAt(0).toUpperCase() + x.verso.slice(1) + (x.daVerificare ? ', da verificare' : '')));
+      if (x.alternativa) li.append(el('div', 'annota__forse', 'Oppure: ' + x.alternativa));
+      ul.append(li);
+    });
+    indizi.append(ul);
+  }
+
+  /* Il tempo della prova: fermo a pagina nascosta, tra due schemi, mentre lo schema compare, con una finestra aperta
+     e dopo 2 minuti senza gesti. «Ricomincia» non lo azzera. */
+  function conta() {
+    const r = corrente();
+    if (!r || r.esito || doc.hidden || doc.querySelector('dialog[open]')) return;
+    if ((L.pausa && L.pausa.inCorso()) || (L.comparsa && L.comparsa.inCorso())) { azione = Date.now(); return; }
+    if (Date.now() - azione <= FERMO_MS) r.tempo++;
   }
 
   function etichetta(r, i) { return 'Prova ' + (i + 1) + ' · ' + r.titolo + ' · ' + (r.esito || 'in corso'); }
@@ -124,13 +173,16 @@
     nota('fine', fatto || 'Prova conclusa: ' + esito + '.');
     r.esito = esito;
     aggiornaScelta();
+    mostraIndizi();
   }
 
   /* Un nuovo schema: chiude come abbandonata la prova ancora aperta. */
   function prova(puzzle, nomeGrado) {
     if (corrente()) fine('abbandonata', 'Prova abbandonata: ' + (motivo === 'grado' ? 'ha cambiato grado.' : 'ha cambiato schema.'));
     motivo = null;
-    registri.push({ titolo: (puzzle.codice || 'schema') + ' (' + nomeGrado + ')', esito: null, righe: [] });
+    registri.push({ titolo: (puzzle.codice || 'schema') + ' (' + nomeGrado + ')', esito: null, righe: [],
+      errori: 0, aiuti: 0, tempo: 0, ricomincia: [], fatto: false, standard: L.hashiPersistenza.standardDi(appId, puzzle.level, puzzle.codice) });
+    azione = Date.now();
     visto = registri.length - 1;
     lista.textContent = '';
     aggiornaScelta();
@@ -167,6 +219,45 @@
     pannello.style.top = Math.max(0, Math.min(y, h - pannello.offsetHeight)) + 'px';
   }
 
+  /* Larghezza e altezza: si trascinano il lato destro, il lato in basso o l'angolo, sempre dentro la finestra. */
+  function misura(larga, alta) {
+    const r = pannello.getBoundingClientRect();
+    const limita = (v, max) => Math.max(0, Math.min(v, max)) + 'px';           // il minimo è nel CSS
+    if (larga !== null) pannello.style.width = limita(larga, doc.documentElement.clientWidth - r.left);
+    if (alta !== null) pannello.style.height = limita(alta, root.innerHeight - r.top);
+  }
+
+  function maniglia(dove, inX, inY) {
+    const m = el(inX && inY ? 'button' : 'div', 'annota__maniglia annota__maniglia--' + dove);
+    if (inX && inY) {                                          // solo l'angolo è raggiungibile da tastiera
+      m.type = 'button';
+      m.setAttribute('aria-label', 'Ridimensiona il pannello (frecce)');
+      m.title = 'Trascina per allargare o allungare (da tastiera: frecce)';
+    } else m.setAttribute('aria-hidden', 'true');
+    let presaA = null;
+    m.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      const r = pannello.getBoundingClientRect();
+      presaA = { dx: r.right - e.clientX, dy: r.bottom - e.clientY };
+      m.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    m.addEventListener('pointermove', e => {
+      if (!presaA) return;
+      const r = pannello.getBoundingClientRect();
+      misura(inX ? e.clientX + presaA.dx - r.left : null, inY ? e.clientY + presaA.dy - r.top : null);
+    });
+    ['pointerup', 'pointercancel'].forEach(n => m.addEventListener(n, () => { presaA = null; }));
+    m.addEventListener('keydown', e => {
+      const passo = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
+      if (!passo) return;
+      e.preventDefault();
+      const r = pannello.getBoundingClientRect();
+      misura(passo[0] ? r.width + passo[0] : null, passo[1] ? r.height + passo[1] : null);
+    });
+    return m;
+  }
+
   function costruisci() {
     pannello = el('section', 'annota');
     pannello.setAttribute('role', 'dialog');                  // non modale: la prova resta usabile
@@ -184,7 +275,12 @@
     lista = el('ol', 'annota__lista');
     lista.tabIndex = 0;
     lista.setAttribute('aria-label', 'Annotazioni, la più recente in alto');
-    pannello.append(testa, scelta, lista);
+    indizi = el('div', 'annota__indizi');
+    indizi.tabIndex = 0;
+    indizi.setAttribute('aria-label', 'Indizi di persistenza della prova');
+    indizi.setAttribute('role', 'region');
+    pannello.append(testa, scelta, lista, indizi,
+      maniglia('destra', true, false), maniglia('basso', false, true), maniglia('angolo', true, true));
     doc.body.append(pannello);
     sposta(12, 132);
 
@@ -192,6 +288,7 @@
       visto = Number(scelta.value);
       lista.textContent = '';
       registri[visto].righe.forEach(aggiungi);
+      mostraIndizi();
     });
     riduci.addEventListener('click', () => {
       const chiuso = pannello.classList.toggle('annota--ridotto');
@@ -258,17 +355,20 @@
   }
 
   /* Da chiamare all'avvio dell'app, prima del primo schema. */
-  function prepara(appId) {
+  function prepara(id) {
+    appId = id;
     nienteSessioni();
     doc.documentElement.setAttribute('data-annota', '');
     const C = L.coords, vero = C.styleOf;                 // le coordinate si vedono sempre: il registro nomina le isole così
-    C.styleOf = id => id === appId ? C.textStyle(appId) : vero(id);
+    C.styleOf = x => x === id ? C.textStyle(id) : vero(x);
     costruisci();
     ascolta();
+    ['pointerdown', 'keydown'].forEach(n => root.addEventListener(n, () => { azione = Date.now(); }, true));
+    root.setInterval(conta, 1000);
   }
 
   return {
-    attiva: true, prepara: prepara, prova: prova, nota: nota, fine: fine,
+    attiva: true, prepara: prepara, prova: prova, nota: nota, fine: fine, conto: conto,
     ponte: (p, k, from, drawn, nome) => { const x = letturaPonte(p, k, from, drawn, nome); nota('ponte', x.fatto, x.forse); },
     segno: (cosa, messo, sbagliato) => { const x = letturaSegno(cosa, messo, sbagliato); nota('segno', x.fatto, x.forse); },
     aiuto: testo => {

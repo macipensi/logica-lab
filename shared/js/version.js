@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.75.0',
+      versione: '1.76.0',
       data: '2027-01-01',
       novita: [
-        'In «Hashi (2 ponti): trova gli errori» lo schema si corregge: si segnano numeri sbagliati e ponti di troppo, e i ponti mancanti si disegnano.'
+        'Miglioramenti interni: nell\'uso non cambia niente.'
       ],
       storia: [
+        { versione: '1.75.0', data: '2027-01-01', novita: [
+        'In «Hashi (2 ponti): trova gli errori» lo schema si corregge: si segnano numeri sbagliati e ponti di troppo, e i ponti mancanti si disegnano.'
+        ] },
         { versione: '1.74.1', data: '2026-12-31', novita: [
         'La crocetta sugli incroci è più grande e si vede meglio.'
         ] },

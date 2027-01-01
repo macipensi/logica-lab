@@ -135,6 +135,7 @@ LogicaLab.hashiApp = (function () {
     /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
     function saveState() {
       LogicaLab.misure.conto(tally);
+      Annota.conto(tally);
       if (history.length) tally.moved = true;
       LogicaLab.progress.saveGame(APP_ID, {
         level: levelEl.value, puzzle: puzzle, marks: [...marks], history: history, appunti: [...appunti],
