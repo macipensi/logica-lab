@@ -133,7 +133,7 @@
   const nuovo = v => v === true ? 'sì' : v === false ? 'no' : 'non indicato';
 
   /* L'intera sessione, da copiare. tempi = hashiPersistenza (durataDi, dopoDi); oss = hashiOsservanza; ori = hashiOrientamento. */
-  function testo(prove, indizi, nomeApp, tempi, oss, ori, sb) {
+  function testo(prove, indizi, nomeApp, tempi, oss, ori, sb, sd) {
     const hashi = prove.filter(p => APP.includes(p.app));
     const r = ['SESSIONE (pannello del docente)', '', 'RIEPILOGO', 'Serie Hashi', testoProve(conta(hashi, indizi)),
       'Orientamento, ' + (ori ? nomeApp(ori.APP) + ': ' + ori.testo(ori.conta(prove)) : 'non ancora definito.'),
@@ -144,6 +144,11 @@
     if (sb) {
       r.push('', 'Serie Star Battle', testoProve(conta(prove.filter(p => p.app === sb.APP), indizi)),
         'Osservanza, ' + nomeApp(sb.APP) + ': ' + sb.testo(sb.conta(prove)),
+        'Orientamento, pianificazione e persistenza: non ancora definiti.');
+    }
+    if (sd) {
+      r.push('', 'Serie Sudoku', testoProve(conta(prove.filter(p => p.app === sd.APP), indizi)),
+        'Osservanza, ' + nomeApp(sd.APP) + ': ' + sd.testo(sd.conta(prove)),
         'Orientamento, pianificazione e persistenza: non ancora definiti.');
     }
     r.push('', 'PROVE');
@@ -163,6 +168,13 @@
       if (sb) {
         if (p.app === sb.APP && p.osservanza) r.push('   Regole richieste: ' + sb.testoServe(p.osservanza.serve) + '.');
         sb.indizi(prove, i).forEach(x => r.push(riga(x, 'Osservanza. ')));
+      }
+      if (sd) {
+        if (p.app === sd.APP && p.osservanza) {
+          r.push('   Regole richieste: ' + sd.testoServe(p.osservanza.serve) + '.',
+            '   Aiuti visivi: ' + (p.osservanza.visivi.join(', ') || 'nessuno') + '.');
+        }
+        sd.indizi(prove, i).forEach(x => r.push(riga(x, 'Osservanza. ')));
       }
       if (dopo(prove, i, nomeApp)) r.push('   ' + dopo(prove, i, nomeApp));
       if (p.tagliata) r.push('   Azioni non più conservate (spazio esaurito).');

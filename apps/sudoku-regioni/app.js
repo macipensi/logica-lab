@@ -119,6 +119,7 @@
 
   /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
   function saveState() {
+    if (Annota) Annota.conto(tally);
     LogicaLab.misure.conto(tally);
     if (history.length) tally.moved = true;
     LogicaLab.progress.saveGame(APP_ID, {
@@ -262,6 +263,47 @@
 
   /* Annulla senza mosse e a schema concluso i pulsanti non sono «disponibili»: lo gestisce shared/js/actions-zone.js. */
 
+  /* ---------- Annotazioni per il docente (solo con ?annota) ---------- */
+
+  const Osservanza = LogicaLab.sudokuOsservanza;
+  const Annota = LogicaLab.hashiAnnota && LogicaLab.hashiAnnota.attiva ? LogicaLab.hashiAnnota : null;
+
+  const letter = piece => Regioni.pieceLetter(puzzle, piece);
+  const posto = s => 'nel ' + Regioni.slotName(s);
+  const quantiPezzi = () => placedPieces().length;
+
+  function nomiAnnota() {
+    const nm = LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), GEO.n);
+    return { riga: r => nm.rowText(r), colonna: c => nm.colText(c), cella: i => nm.cellText(GEO.rowOf[i], GEO.colOf[i]) };
+  }
+  const contrasti = () => Osservanza.contrasti(Regioni, puzzle, slots, nomiAnnota());
+
+  function annotaEvento(tipo, cosa, risolto) {
+    const lista = contrasti();
+    Annota.evento({ tipo: tipo, pezzi: quantiPezzi(), contrasti: lista, cosa: cosa, risolto: !!risolto });
+    return lista;
+  }
+
+  /* Una mossa, già fatta: `cosa` la racconta; le regole violate sono quelle dello schema com'è adesso. */
+  function annotaMossa(cosa, tipo) {
+    if (!Annota) return;
+    const lista = annotaEvento(tipo || 'mossa', cosa);
+    Annota.nota(tipo === 'annulla' ? 'annulla' : 'pezzo',
+      cosa + (lista.length ? ' Contrasti: ' + Osservanza.racconta(lista) + '.' : ' Nessun contrasto.'),
+      tipo === 'annulla' ? 'Ci ha ripensato?' : lista.length ? 'Ha guardato righe, colonne e numeri dati?' : 'Sta ragionando o tentando?');
+  }
+
+  function annotaSchema() {
+    if (!Annota) return;
+    const lvl = levelOf(puzzle.level);
+    const visivi = [];
+    if (stepCfg().guides) visivi.push('righe e colonne del posto');
+    const tinta = LogicaLab.settings.getLocal(APP_ID, 'aiuto');
+    if (tinta && tinta !== 'nessuno') visivi.push(tinta === 'parita' ? 'tinte per pari e dispari' : 'un colore per numero');
+    Annota.prova(puzzle, lvl.name, lvl.pieces + ' pezzi da sistemare');
+    Annota.regole(Osservanza.nuovo(Osservanza.serve(Regioni, puzzle), puzzle.level === LEVELS[0].id, visivi));
+  }
+
   /* ---------- Mosse ---------- */
 
   function snapshot() { history.push(JSON.stringify(slots)); if (history.length > 200) history.shift(); }
@@ -286,6 +328,11 @@
       if (other !== undefined && other !== null) slots[from] = other; else delete slots[from];
     }
     slots[slot] = piece;
+    const altro = other !== undefined && other !== null;
+    annotaMossa(from === undefined
+      ? 'Ha messo il pezzo ' + letter(piece) + ' ' + posto(slot) + (altro ? ', al posto del pezzo ' + letter(other) + ', tornato nel vassoio' : '') + '.'
+      : altro ? 'Ha scambiato il pezzo ' + letter(piece) + ' (ora ' + posto(slot) + ') con il pezzo ' + letter(other) + '.'
+        : 'Ha spostato il pezzo ' + letter(piece) + ' ' + posto(slot) + '.');
     afterMove();
   }
 
@@ -295,14 +342,16 @@
     snapshot();
     LogicaLab.misure.mossa();
     delete slots[from];
+    annotaMossa('Ha tolto il pezzo ' + letter(piece) + '.');
     afterMove();
   }
 
   /* Tocco o clic su un pezzo del vassoio (from = null) o su un pezzo già sullo schema (from = posto). */
   function tapPiece(piece, from) {
-    if (finished || inComparsa()) return;
+    if (finished || inComparsa()) { if (Annota && finished) Annota.nota('respinta', 'Ha toccato un pezzo a prova conclusa.', 'Vuole ancora provare qualcosa?'); return; }
     if (from === null) {
       selected = selected === piece ? null : piece;
+      if (Annota) Annota.nota('comando', (selected === null ? 'Ha lasciato il pezzo ' : 'Ha scelto il pezzo ') + letter(piece) + '.');
       hinted = null;
       LogicaLab.misure.utile();
       paint();
@@ -313,6 +362,7 @@
     snapshot();
     LogicaLab.misure.mossa();
     delete slots[from];
+    annotaMossa('Ha tolto il pezzo ' + letter(piece) + ' (ora è scelto).');
     wrongCells = []; hinted = null; selected = piece;
     paint();
     saveState();
@@ -324,6 +374,7 @@
     if (piece !== undefined && piece !== null) { tapPiece(piece, s); return; }
     if (selected === null) {
       LogicaLab.misure.utile();
+      if (Annota) Annota.nota('respinta', 'Ha toccato un posto vuoto senza aver scelto un pezzo.', 'Sa come si mettono i pezzi?');
       setFeedback('info', 'Scegli prima un pezzo dal vassoio, poi tocca il posto dove vuoi metterlo.');
       return;
     }
@@ -335,6 +386,7 @@
     LogicaLab.misure.annulla();
     slots = JSON.parse(history.pop());
     wrongCells = []; hinted = null; selected = null;
+    annotaMossa('Ha annullato l\'ultima mossa.', 'annulla');
     paint();
     saveState();
   }
@@ -342,9 +394,14 @@
   /* Ricomincia lo stesso schema da capo. */
   function restart() {
     LogicaLab.misure.ricomincia();
+    const via = quantiPezzi();
     slots = {}; history = []; selected = null; wrongCells = []; hinted = null;
     hintStep = 0; hintFor = null; elapsed = 0; finished = false;
     clearFeedback();
+    if (Annota) {
+      Annota.nota('ricomincia', 'Ha premuto «Ricomincia»: via ' + (via === 1 ? '1 pezzo' : via + ' pezzi') + '.', 'Vuole ripartire da capo?');
+      annotaEvento('azzera', 'Ha ricominciato.');
+    }
     paint();
     updateTimer();
     saveState();
@@ -456,7 +513,10 @@
     if (!d.moving) { tapPiece(d.piece, d.from); return; }          // un tocco
     if (target !== null) moveTo(d.piece, target);
     else if (d.from !== null) toDock(d.piece);                     // lasciato fuori dai posti: torna nel vassoio
-    else { selected = null; paint(); }
+    else {
+      if (Annota) Annota.nota('vuoto', 'Ha trascinato il pezzo ' + letter(d.piece) + ' e lo ha lasciato fuori dai posti.', 'Ci ha ripensato, o ha mancato il posto?');
+      selected = null; paint();
+    }
   }
 
   function onPointerCancel(e) { if (drag && e.pointerId === drag.id) endDrag(); }
@@ -526,6 +586,11 @@
     hinted = null;
     if (ev.solved) {
       wrongCells = [];
+      if (Annota) {
+        annotaEvento('controllo', 'Controllo.', true);
+        Annota.nota('giusta', 'Controllo: schema giusto.');
+        Annota.fine('risolta');
+      }
       const nb = finish(true);
       setFeedback('ok', '<strong>Ottimo lavoro!</strong> Tutti i pezzi sono al posto giusto: in ogni riga e in ogni colonna i numeri non si ripetono, e gli indizi tornano.' +
                         recordNote(nb) + advanceLadder() + pauseNote());
@@ -533,6 +598,12 @@
     }
     const left = ev.total - ev.placed;
     const why = Regioni.explain(puzzle, ev);
+    if (Annota) {
+      const lista = annotaEvento('controllo', 'Controllo.');
+      Annota.nota(lista.length ? 'sbagliata' : 'comando', lista.length
+        ? 'Controllo: qualcosa non torna. Contrasti: ' + Osservanza.racconta(lista) + '.'
+        : 'Controllo con ' + (left === 1 ? '1 pezzo mancante' : left + ' pezzi mancanti') + ', senza contrasti.');
+    }
     if (ev.complete || why.length) wrongAnswer();   // pezzi mancanti senza contrasti non è un errore
     if (!ev.complete && !why.length) {
       setFeedback('hint', 'Finora i pezzi che hai messo vanno d\'accordo tra loro, ma ' +
@@ -567,6 +638,7 @@
       const where = slotOf(h.piece);
       hinted = { slots: where === undefined ? [h.slot] : [h.slot, where], piece: h.piece };
     }
+    if (Annota) Annota.aiuto(h.text);
     setFeedback('info', h.text);
     paint();
     saveState();
@@ -596,6 +668,10 @@
     slots = {};
     empties().forEach(s => { slots[s] = s; });
     wrongCells = [];
+    if (Annota) {
+      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Rinuncia, o vuole capire?');
+      Annota.fine('soluzione mostrata');
+    }
     finish(false);
     setFeedback('info feedback--fine', '<strong>Ecco la soluzione.</strong> Ogni pezzo è nel suo posto: le lettere sui pezzi ti dicono quali erano. Se vuoi, prova con un nuovo schema.');
   }
@@ -638,6 +714,7 @@
     paint();
     updateTimer();
     LogicaLab.misure.prova(APP_ID, puzzle, tally);
+    annotaSchema();
     saveState();
     comparsa(!!byUser);      // il suono parte solo dopo un clic dell'utente
   }
@@ -782,6 +859,7 @@
   }, 1000);
 
   updateProgress();
+  if (Annota) Annota.prepara(APP_ID);
   codice.avvia();                  // la partita salvata, o lo schema del link
 
   /* «Rifai questa prova» (shared/js/replay.js): lo stesso schema, da capo. recorded = true: non conta di nuovo. */
