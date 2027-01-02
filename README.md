@@ -264,7 +264,7 @@ In tutte le app ogni schema ha un codice, scritto sotto lo schema: `g3-4321`, ci
 
 L'app non cambia comportamento. **Un riepilogo per tentativo**, in `localStorage` (`palestra.misure.v1`, comune alle suite che usano la lezione comune), aggiornato mentre si lavora. Niente nomi, testi, avatar, identificativi di sessione; nessun invio in rete.
 
-- **Consegna:** «Copia i dati della lezione» nel passo 2 di «Concludi lezione»; il testo si incolla nel modulo del docente. Formato `LLD2`: [`docs/formato-dati.md`](https://github.com/macipensi/nucleo/blob/main/docs/formato-dati.md) nel nucleo.
+- **Consegna:** «Copia i dati della lezione» nella scheda «Dati per le app» di «Concludi lezione»; il testo si incolla nel modulo del docente. Formato `LLD2`: [`docs/formato-dati.md`](https://github.com/macipensi/nucleo/blob/main/docs/formato-dati.md) nel nucleo.
 - **Lettura:** `docente/dati.html` unisce le risposte del modulo in un CSV (e scarica anche i dati del solo computer), di tutte le suite; legge `LLD1` e `LLD2`.
 - **Durata:** i dati sono di una lezione sola. Si cancellano con «Concludi e cancella»; se la lezione scade da sola restano, leggibili da `docente/dati.html`, finché non inizia la successiva (con o senza chiave, o dopo 2 ore di silenzio) e comunque dopo 7 giorni.
 - **Test:** nel nucleo, `test/misure.test.js` e `test/consegna.test.js`.
@@ -340,7 +340,7 @@ Dalla suite 1.64.0 la lezione è quella **comune a tutte le suite**, nel nucleo:
 - **Rientro:** ricaricare o cambiare app non è una chiusura. Dopo una chiusura, senza chiave si riprende; con la chiave va riscritta. Se il browser ripristina le schede, la chiave potrebbe non essere richiesta.
 - **Scadenza:** chi lavora non viene interrotto. La lezione si cancella alla riapertura, con una chiave nuova, o se si torna dopo più di 10 minuti fermi o in un altro giorno.
 - **Chiave a lezione cominciata:** si chiede «È tuo questo allenamento?». Con sì le sessioni passano nella lezione con la chiave, con no si cancellano.
-- **«Concludi lezione»:** quattro passi: percorso, dati per migliorare le app, resoconto di lezione, conferma. Poi si cancella tutto, in tutte le suite che usano la lezione comune, anche le partite iniziate prima della chiave. Dentro una lezione non c'è «Cancella ora» sulle singole sessioni, così il percorso resta intero.
+- **«Concludi lezione»:** quattro schede, in qualsiasi ordine: Sessioni, Lezione, Dati per le app, Conferma (`concludiSchede: true` in `suite.js`). I resoconti, di sessione e di lezione, sono un'immagine a striscia, senza PDF né QR ([README del nucleo](https://github.com/macipensi/nucleo#concludi-lezione-a-schede-e-resoconto-a-striscia)). Si cancella solo da «Conferma», e si cancella tutto, in tutte le suite che usano la lezione comune, anche le partite iniziate prima della chiave. Dentro una lezione non c'è «Cancella ora» sulle singole sessioni, così il percorso resta intero.
 
 **Chi aggiunge un'app** carica in `index.html` gli stessi script delle altre. La sigla di due caratteri va in `suite-elenco.js`, nel nucleo, **prima** di pubblicare l'app: `sigle.test.js` lo controlla.
 
