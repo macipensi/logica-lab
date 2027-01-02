@@ -1,6 +1,6 @@
 /* Logica Lab – la sessione del pannello del docente (?annota): memoria, conteggi e testo da copiare.
    È la sola cosa che il pannello salva, sotto una chiave sua: non legge né scrive partite, progressi e sessioni dei ragazzi.
-   Resta al cambio di schema, di app Hashi e dopo aver ricaricato; la svuota solo «Nuova sessione».
+   Resta al cambio di schema, di app e dopo aver ricaricato; la svuota solo «Nuova sessione».
    Nessuna media fra indicatori e nessun confronto tra serie diverse. La scheda «Radar» mostra, per indicatore, la sola
    quota degli indizi a favore tra quelli con un verso: è una misura sperimentale, non una valutazione.
    Funziona anche in Node (per i test):  node shared/js/hashi-sessione.test.js */
@@ -133,13 +133,19 @@
   const nuovo = v => v === true ? 'sì' : v === false ? 'no' : 'non indicato';
 
   /* L'intera sessione, da copiare. tempi = hashiPersistenza (durataDi, dopoDi); oss = hashiOsservanza; ori = hashiOrientamento. */
-  function testo(prove, indizi, nomeApp, tempi, oss, ori) {
-    const r = ['SESSIONE HASHI (pannello del docente)', '', 'RIEPILOGO', testoProve(conta(prove, indizi)),
+  function testo(prove, indizi, nomeApp, tempi, oss, ori, sb) {
+    const hashi = prove.filter(p => APP.includes(p.app));
+    const r = ['SESSIONE (pannello del docente)', '', 'RIEPILOGO', 'Serie Hashi', testoProve(conta(hashi, indizi)),
       'Orientamento, ' + (ori ? nomeApp(ori.APP) + ': ' + ori.testo(ori.conta(prove)) : 'non ancora definito.'),
       'Pianificazione: non ancora definito.',
       'Osservanza, ' + (oss ? nomeApp(oss.APP) + ': ' + oss.testo(oss.conta(prove)) : 'non ancora definito.'),
-      'Persistenza, serie: ' + testoPersistenza(conta(prove, indizi))];
+      'Persistenza, serie: ' + testoPersistenza(conta(hashi, indizi))];
     APP.forEach(a => r.push('Persistenza, ' + nomeApp(a) + ': ' + testoPersistenza(conta(prove.filter(p => p.app === a), indizi))));
+    if (sb) {
+      r.push('', 'Serie Star Battle', testoProve(conta(prove.filter(p => p.app === sb.APP), indizi)),
+        'Osservanza, ' + nomeApp(sb.APP) + ': ' + sb.testo(sb.conta(prove)),
+        'Orientamento, pianificazione e persistenza: non ancora definiti.');
+    }
     r.push('', 'PROVE');
     prove.forEach((p, i) => {
       const durata = tempi.durataDi(p);
@@ -153,6 +159,10 @@
       if (oss) {
         if (p.app === oss.APP && p.osservanza) r.push('   Serve il collegamento: ' + p.osservanza.serve + '.');
         oss.indizi(prove, i).forEach(x => r.push(riga(x, 'Osservanza. ')));
+      }
+      if (sb) {
+        if (p.app === sb.APP && p.osservanza) r.push('   Regole richieste: ' + sb.testoServe(p.osservanza.serve) + '.');
+        sb.indizi(prove, i).forEach(x => r.push(riga(x, 'Osservanza. ')));
       }
       if (dopo(prove, i, nomeApp)) r.push('   ' + dopo(prove, i, nomeApp));
       if (p.tagliata) r.push('   Azioni non più conservate (spazio esaurito).');

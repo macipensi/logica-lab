@@ -37,8 +37,14 @@
       'Con il pulsante «Segno» puoi ricordarti le celle escluse.</p>' +
       '<p>In questo allenamento lo schema è quasi finito: mancano solo le ultime stelle e tocca a te trovarle.',
     azzera: () => { marks = new Array(st.puzzle.n * st.puzzle.n).fill(0); resetView(); },
-    nuovoSchema: () => { focusIdx = 0; },
+    nuovoSchema: () => { focusIdx = 0; annotaSchema(); },
     disegna: () => render(),
+    ricomincia: () => {
+      if (!Annota) return;
+      const via = playerStars().length;
+      Annota.nota('ricomincia', 'Ha premuto «Ricomincia»: via ' + (via === 1 ? '1 stella' : via + ' stelle') + '.', 'Vuole ripartire da capo?');
+      Annota.stella({ tipo: 'azzera', viola: [], pulito: true, segnala: segnalati() });
+    },
     salva: () => ({ marks: marks, history: st.history.slice(-200) }),
     valida: partita => {
       const p = partita.puzzle;
@@ -46,7 +52,10 @@
     },
     riprendi: partita => { marks = partita.marks; resetView(); render(); },
     annulla: h => {
+      const prima = marks[h.i];
+      const violava = violate(h.i);
       marks[h.i] = h.from;
+      if (Annota) annotaAnnulla(h.i, prima, violava);
       resetView();
       S.clearFeedback();
       render();
@@ -61,6 +70,61 @@
   const boardEl = S.boardEl;
   const $ = sel => document.querySelector(sel);
   const modeBtn = $('#btn-mode');
+  const Annota = S.annota;                 // pannello del docente (?annota): null senza
+  const Osservanza = LogicaLab.starBattleOsservanza;
+
+  /* ---------- Annotazioni per il docente ---------- */
+
+  const stelle = () => st.puzzle.given.concat(playerStars());
+  const violate = i => Annota && marks[i] === 2 ? Osservanza.violazioni(st.puzzle, stelle(), i) : [];
+  const nomeCella = i => {
+    const n = st.puzzle.n;
+    return LogicaLab.coords.names(LogicaLab.coords.textStyle(APP_ID), n).cellText((i / n) | 0, i % n);
+  };
+  const segnalati = () => !!LogicaLab.settings.getLocal(APP_ID, 'autoCheck');
+  const pulito = () => !StarBattle.findConflicts(st.puzzle, stelle()).length;
+
+  function annotaSchema() {
+    if (!Annota) return;
+    const p = st.puzzle, mancano = p.n - p.given.length;
+    Annota.prova(p, S.levelOf(p.level).name, p.n + '×' + p.n + ', ' + (mancano === 1 ? 'manca 1 stella' : 'mancano ' + mancano + ' stelle'));
+    Annota.schema(p);
+  }
+
+  /* tipo = 'messa' | 'tolta' | 'rimessa'; viola = le regole violate da quella stella (prima di toglierla, se tolta). */
+  function annotaStella(tipo, i, viola) {
+    Annota.stella({ tipo: tipo, i: i, cella: nomeCella(i), viola: viola, pulito: pulito(),
+      restano: StarBattle.findConflicts(st.puzzle, stelle()).flatMap(c => c.cells), segnala: segnalati() });
+  }
+  const regoleViolate = v => v.length ? ' Viola: ' + v.join(', ') + '.' : '';
+
+  function annotaMossa(i, from, violava) {
+    const cella = nomeCella(i);
+    if (marks[i] === 2) {
+      const v = violate(i);
+      Annota.nota('stella', 'Ha messo una stella in ' + cella + '.' + regoleViolate(v),
+        v.length ? 'Ha guardato tutte le regole?'
+          : st.puzzle.solution.includes(i) ? 'È nella soluzione: l\'ha dedotta?' : 'Per ora non viola nulla, ma non è nella soluzione: un tentativo?');
+      annotaStella('messa', i, v);
+    } else if (from === 2) {
+      Annota.nota('stella', 'Ha tolto la stella in ' + cella + '.' + (violava.length ? ' Violava: ' + violava.join(', ') + '.' : ''),
+        violava.length ? 'Ha notato che non andava?' : 'Un dubbio, o ha cambiato idea?');
+      annotaStella('tolta', i, violava);
+    } else {
+      Annota.nota('segno', (marks[i] === 1 ? 'Ha messo un segno in ' : 'Ha tolto il segno in ') + cella + '.', 'Sta escludendo delle celle?');
+    }
+  }
+
+  function annotaAnnulla(i, prima, violava) {
+    const cella = nomeCella(i);
+    if (prima === 2) {
+      Annota.nota('annulla', 'Ha annullato: via la stella in ' + cella + '.', 'Ci ha ripensato?');
+      annotaStella('tolta', i, violava);
+    } else if (marks[i] === 2) {
+      Annota.nota('annulla', 'Ha annullato: torna la stella in ' + cella + '.', 'Ci ha ripensato?');
+      annotaStella('rimessa', i, violate(i));
+    } else Annota.nota('annulla', 'Ha annullato un segno in ' + cella + '.', 'Ci ha ripensato?');
+  }
 
   function emptyView() { return { wrong: new Set(), unit: new Set(), target: null, revealed: new Set() }; }
   const playerStars = () => marks.reduce((a, m, i) => (m === 2 ? (a.push(i), a) : a), []);
@@ -137,9 +201,11 @@
     if (st.finished || S.inComparsa()) return;
     const from = marks[i];
     if (from === to) return;
+    const violava = violate(i);
     marks[i] = to;
     if (record !== false) st.history.push({ i: i, from: from, to: to });
     LogicaLab.misure.mossa();
+    if (Annota) annotaMossa(i, from, violava);
     resetView();
     S.clearFeedback();
     render();
@@ -151,6 +217,7 @@
   function onCell(i, forcedMode) {
     if (st.finished || S.inComparsa()) return;
     if (st.puzzle.given.includes(i)) {
+      if (Annota) Annota.nota('respinta', 'Ha toccato la stella già messa in ' + nomeCella(i) + '.', 'Voleva spostarla?');
       S.setFeedback('info', 'Questa stella era già al suo posto e non si sposta.');
       return;
     }
@@ -163,6 +230,10 @@
 
   function complete() {
     const nb = S.finish(true);
+    if (Annota) {
+      Annota.stella({ tipo: 'risolto', viola: [], pulito: true, segnala: segnalati() });
+      Annota.fine('risolta');
+    }
     resetView();
     render();
     const k = st.puzzle.k;
@@ -175,6 +246,11 @@
     const res = StarBattle.check(st.puzzle, playerStars());
     resetView();
     if (res.status === 'solved') { complete(); return; }
+    if (Annota) {
+      Annota.nota(res.status === 'ok' ? 'giusta' : 'sbagliata', 'Controllo: ' + res.text.replace(/<[^>]*>/g, ''),
+        res.status === 'ok' ? 'Vuole una conferma prima di andare avanti?' : 'Pensava di essere a posto?');
+      Annota.stella({ tipo: 'controllo', viola: [], pulito: pulito(), segnala: segnalati() });
+    }
     if (res.status === 'conflict' || res.status === 'deadend') S.wrongAnswer();   // «ok» = fin qui va bene, solo incompleto
     if (res.status === 'conflict') view.wrong = new Set(res.cells);
     if (res.status === 'deadend') view.unit = new Set(res.cells);
@@ -189,6 +265,7 @@
     if (st.finished || S.inComparsa()) return;
     const step = S.contaAiuto();
     const h = StarBattle.hint(st.puzzle, playerStars(), step);
+    if (Annota) Annota.aiuto(h.text);
     view = emptyView();
     if (step < 3) view.unit = new Set(h.cells);      // aiuti 1 e 2: la riga/colonna/regione da guardare
     else {                                               // aiuto 3: la cella della mossa
@@ -207,6 +284,10 @@
     view = emptyView();
     view.revealed = new Set(st.puzzle.missing);
     render();
+    if (Annota) {
+      Annota.nota('soluzione', 'Ha chiesto di vedere la soluzione.', 'Rinuncia, o vuole capire?');
+      Annota.fine('soluzione mostrata');
+    }
     S.setFeedback('info feedback--fine', '<strong>Ecco la soluzione</strong>: le stelle mancanti sono quelle cerchiate in arancione. ' +
       'Prova a capire con quale regola si trovano; se vuoi, passa a un nuovo schema.');
   }
@@ -221,7 +302,10 @@
 
   $('#btn-check').addEventListener('click', checkPuzzle);
   $('#btn-hint').addEventListener('click', giveHint);
-  modeBtn.addEventListener('click', () => setMode(mode === 'star' ? 'mark' : 'star'));
+  modeBtn.addEventListener('click', () => {
+    setMode(mode === 'star' ? 'mark' : 'star');
+    if (Annota) Annota.nota('comando', 'Ha scelto il modo «' + (mode === 'star' ? 'Stella' : 'Segno') + '».');
+  });
 
   // Schema: tocco/clic e tastiera (frecce per muoversi, Invio/Spazio per mettere, S = stella, M = segno)
   boardEl.addEventListener('click', e => {

@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.85.0',
-      data: '2027-01-01',
+      versione: '1.86.0',
+      data: '2027-01-02',
       novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ],
       storia: [
+        { versione: '1.85.0', data: '2027-01-01', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.84.0', data: '2027-01-01', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -729,12 +732,15 @@ LogicaLab.version = (function () {
         ]
       },
       'star-battle-ultime-stelle': {
-        versione: '1.17.1',
-        data: '2026-12-31',
+        versione: '1.18.0',
+        data: '2027-01-02',
         novita: [
           'Miglioramenti interni: nell\'uso non cambia niente.'
         ],
         storia: [
+          { versione: '1.17.1', data: '2026-12-31', novita: [
+            'Miglioramenti interni: nell\'uso non cambia niente.'
+          ] },
           { versione: '1.17.0', data: '2026-12-31', novita: [
           'Il pulsante «★ Stella» ora è nella colonna di destra.'
         ] },
