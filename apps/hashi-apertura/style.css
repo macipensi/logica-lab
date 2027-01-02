@@ -4,3 +4,13 @@
    L'anello del focus da tastiera resta quello comune. */
 .island.is-touched .disc { fill: var(--brand-soft); stroke: var(--brand); stroke-width: .1; }
 .island.is-starter:not(:focus-visible) .ring { stroke: var(--brand); stroke-width: .06; }
+
+/* Gli schemi della guida «Come si usa» (guida.js). */
+.gd-schema { margin: 0; max-width: 100%; }
+.gd-grande { width: min(21rem, 100%, 48vh); }
+.gd-medio { width: min(15rem, 42%); min-width: 9rem; }
+.gd-piccolo { width: min(11rem, 30%); min-width: 6rem; }
+.gd-schema figcaption { margin-top: .5rem; }
+.gd-freccia { font-size: 2.2rem; }
+.gd-comandi { flex-basis: 100%; max-width: 36rem; margin: 0; padding: 0; list-style: none; text-align: left; }
+.gd-comandi li { margin: 0 0 .35rem; }
