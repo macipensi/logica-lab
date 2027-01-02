@@ -23,6 +23,7 @@
      valida(partita)                facoltativa: la partita salvata si può riprendere?
      riprendi(partita)              rimette i segni e disegna
      annulla(mossa)                 disfa la mossa tolta da history
+     ricomincia()                   facoltativa: prima di azzerare, con «Ricomincia»
      soluzione()                    scrive la soluzione sullo schema e il messaggio
      impostazione(id)               un'impostazione è cambiata */
 window.LogicaLab = window.LogicaLab || {};
@@ -46,6 +47,9 @@ LogicaLab.starBattleApp = (function () {
         options: [['si', 'Dissolvenza'], ['no', 'Nessun effetto']] },
       { id: 'sounds', label: 'Suono leggero durante l\'effetto', type: 'checkbox', default: false }
     ]);
+
+    /* Pannello del docente (?annota): solo nelle app che lo caricano; altrimenti null. */
+    const Annota = LogicaLab.hashiAnnota && LogicaLab.hashiAnnota.attiva ? LogicaLab.hashiAnnota : null;
 
     const $ = sel => document.querySelector(sel);
     const boardEl = $('#board');
@@ -102,6 +106,7 @@ LogicaLab.starBattleApp = (function () {
     /* Salvataggio continuo: si può chiudere la pagina e riprendere dopo. */
     function saveState() {
       LogicaLab.misure.conto(stato.tally);
+      if (Annota) Annota.conto(stato.tally);
       if (stato.history.length) stato.tally.moved = true;
       LogicaLab.progress.saveGame(APP_ID, Object.assign({ level: levelEl.value, puzzle: stato.puzzle }, cfg.salva(), {
         finished: stato.finished, recorded: stato.recorded, helped: stato.helped, tally: stato.tally,
@@ -190,6 +195,7 @@ LogicaLab.starBattleApp = (function () {
     function restart() {
       if (inComparsa()) return;
       LogicaLab.misure.ricomincia();
+      if (cfg.ricomincia) cfg.ricomincia();
       stato.history = []; stato.hintStep = 0; stato.elapsed = 0;
       stato.finished = false;
       cfg.azzera();
@@ -404,12 +410,13 @@ LogicaLab.starBattleApp = (function () {
 
     /* Da chiamare per ultimo: la partita salvata, o lo schema del link. */
     function avvia() {
+      if (Annota) Annota.prepara(APP_ID);
       updateProgress();
       codice.avvia();
     }
 
     return {
-      stato: stato, boardEl: boardEl, levelOf: levelOf, avvia: avvia,
+      annota: Annota, stato: stato, boardEl: boardEl, levelOf: levelOf, avvia: avvia,
       setFeedback: setFeedback, clearFeedback: clearFeedback, applyNames: applyNames,
       griglia: griglia, starSpan: starSpan, inComparsa: inComparsa,
       saveState: saveState, wrongAnswer: wrongAnswer, contaAiuto: contaAiuto, finish: finish, note: note

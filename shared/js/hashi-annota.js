@@ -1,5 +1,5 @@
-/* Logica Lab – pannello di sessione delle app Hashi, per il docente.
-   Si apre solo aggiungendo ?annota all'indirizzo di un'app Hashi (dalle app non ci sono collegamenti). Senza, ogni
+/* Logica Lab – pannello di sessione per il docente: app Hashi e «Star Battle: le ultime stelle».
+   Si apre solo aggiungendo ?annota all'indirizzo di una di queste app (dalle app non ci sono collegamenti). Senza, ogni
    chiamata qui sotto non fa nulla.
    Quattro schede: «Riepilogo» della sessione (per serie, con i quattro indicatori: definiti sono orientamento,
    osservanza e persistenza),
@@ -11,7 +11,7 @@
    - La prova si chiude con «risolta», «soluzione mostrata» o con il passaggio a un altro schema; «Ricomincia» non la
      chiude. Ricaricando la pagina o cambiando app resta «interrotta».
    Va caricato dopo progress.js, session.js, ladder.js, hashi-persistenza.js, hashi-sessione.js, hashi-osservanza.js,
-   hashi-orientamento.js e PRIMA di
+   hashi-orientamento.js, star-battle-osservanza.js e PRIMA di
    actions-zone.js (nucleo), che ricava lo stato dei pulsanti da saveGame e deve avvolgere la versione che non salva.
    Le app chiamano prepara(), prova(), le funzioni delle azioni e fine().
    Funziona anche in Node (per i test):  node shared/js/hashi-annota.test.js */
@@ -66,12 +66,12 @@
   function letturaAiuto(prima) {          // prima = le righe del registro, la più recente in fondo
     const ultima = prima[prima.length - 1];
     if (ultima && ultima.tipo === 'aiuto' && Date.now() - ultima.t < 5000) return 'Scorre gli aiuti senza provare?';
-    if (!prima.some(r => r.tipo === 'ponte' || r.tipo === 'segno')) return 'Non sa da dove partire?';
+    if (!prima.some(r => r.tipo === 'ponte' || r.tipo === 'segno' || r.tipo === 'stella')) return 'Non sa da dove partire?';
     return 'Qui non sa come andare avanti?';
   }
 
   const SIMBOLI = {
-    inizio: ['◆', 'Inizio'], ponte: ['═', 'Ponte'], segno: ['●', 'Segno'], isola: ['◎', 'Isola'], respinta: ['⊘', 'Azione respinta'],
+    inizio: ['◆', 'Inizio'], ponte: ['═', 'Ponte'], stella: ['★', 'Stella'], segno: ['●', 'Segno'], isola: ['◎', 'Isola'], respinta: ['⊘', 'Azione respinta'],
     appunto: ['✎', 'Appunto'], vuoto: ['·', 'Clic a vuoto'], annulla: ['↶', 'Annulla'], ricomincia: ['↺', 'Ricomincia'], aiuto: ['?', 'Aiuto'],
     giusta: ['✓', 'Risposta giusta'], sbagliata: ['✗', 'Risposta da rivedere'], soluzione: ['◉', 'Soluzione'],
     comando: ['▸', 'Comando'], fine: ['■', 'Fine della prova']
@@ -95,7 +95,7 @@
   const spento = () => {};
   if (!attiva || !root.document) {
     return {
-      attiva: false, prepara: spento, prova: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
+      attiva: false, prepara: spento, prova: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, schema: spento, stella: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
       letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI,
       tratto: tratto, intervallo: intervallo
     };
@@ -125,8 +125,13 @@
   let S, memoria;
   const due = n => (n < 10 ? '0' : '') + n;
   const ora = t => { const d = new Date(t); return due(d.getHours()) + ':' + due(d.getMinutes()) + ':' + due(d.getSeconds()); };
-  const nomeApp = id => { const a = (L.apps || []).find(x => x.id === id); return a ? a.breve || a.title : id; };
-  const indiziDi = p => L.hashiPersistenza.indizi(p);
+  /* Il nome breve; per Star Battle il titolo intero, perché «Completa lo schema» c'è anche negli Hashi. */
+  const nomeApp = id => {
+    const a = (L.apps || []).find(x => x.id === id);
+    return !a ? id : L.starBattleOsservanza && id === L.starBattleOsservanza.APP ? a.title : a.breve || a.title;
+  };
+  const indiziDi = p => S.APP.includes(p.app) ? L.hashiPersistenza.indizi(p) : [];   // la persistenza è solo di Hashi
+  const diHashi = elenco => elenco.filter(p => S.APP.includes(p.app));
   /* Le prove della sessione; quella aperta qui c'è solo se è già entrata (o se serve per il registro). */
   const prove = conAperta => S.elenco(memoria, cur && !cur.scartata && (cur.entrata || conAperta) ? cur : null);
   const provaVista = () => visto === (cur && cur.id) ? cur : prove(true).find(p => p.id === visto) || null;
@@ -158,7 +163,7 @@
   /* «Ricomincia» conta solo a prova aperta e se dall'inizio, o dal «Ricomincia» prima, si è fatto qualcosa. */
   function contaRicomincia(r, tipo) {
     if (r.esito) return;
-    if (['ponte', 'segno', 'annulla', 'aiuto'].includes(tipo)) r.fatto = true;
+    if (['ponte', 'stella', 'segno', 'annulla', 'aiuto'].includes(tipo)) r.fatto = true;
     else if (tipo === 'ricomincia' && r.fatto) { r.ricomincia.push(r.tempo); r.fatto = false; }
   }
 
@@ -196,6 +201,21 @@
   }
 
   const orientamentoDi = p => L.hashiOrientamento.indizi(p, L.hashiPersistenza.alDecimo);
+
+  /* Solo «le ultime stelle»: le regole che lo schema richiede, poi ogni stella messa o tolta e ogni controllo. */
+  function schema(puzzle) {
+    if (!cur) return;
+    cur.osservanza = L.starBattleOsservanza.nuovo(L.starBattleOsservanza.serve(puzzle));
+    salva(cur);
+    ridisegna();
+  }
+
+  function stella(evento) {
+    if (!cur || cur.esito || !cur.osservanza) return;
+    cur.osservanza.eventi.push(Object.assign({ t: Date.now(), aiuti: cur.aiuti }, evento));
+    salva(cur);
+    ridisegna();
+  }
 
   /* Solo «ponti e numeri»: se il collegamento serve, e lo schema intero a ogni «Controlla lo schema». */
   function serve(risposta) {
@@ -246,7 +266,7 @@
   }
 
   /* Un nuovo schema: chiude come abbandonata la prova ancora aperta. */
-  function prova(puzzle, nomeGrado) {
+  function prova(puzzle, nomeGrado, com) {
     if (cur) fine('abbandonata', 'Prova abbandonata: ' + (motivo === 'grado' ? 'ha cambiato grado.' : 'ha cambiato schema.'));
     motivo = null;
     const t = Date.now();
@@ -257,7 +277,7 @@
     da = null;
     if (appId === L.hashiOrientamento.APP) cur.orientamento = L.hashiOrientamento.nuovo();
     mostra(cur.id);
-    nota('inizio', 'Nuovo schema ' + (puzzle.codice || '') + ', grado ' + nomeGrado + ', ' + puzzle.islands.length + ' isole.');
+    nota('inizio', 'Nuovo schema ' + (puzzle.codice || '') + ', grado ' + nomeGrado + ', ' + (com || puzzle.islands.length + ' isole') + '.');
     root.setTimeout(aggiorna, 0);                    // dopo che l'app ha avviato la comparsa (se è spenta, è già comparso)
   }
 
@@ -275,7 +295,7 @@
   /* ---------- Riepilogo e prove ---------- */
 
   function disegnaRiepilogo() {
-    const tutte = prove(false), c = S.conta(tutte, indiziDi);
+    const tutte = prove(false), c = S.conta(diHashi(tutte), indiziDi);
     riepilogoEl.textContent = '';
     riepilogoEl.append(el('h2', 'annota__titolo', 'Serie Hashi'), el('p', 'annota__nota', S.testoProve(c)));
     S.INDICATORI.forEach(([sigla, nome]) => {
@@ -290,7 +310,16 @@
       }
       riepilogoEl.append(q);
     });
-    ['Star Battle', 'Sudoku'].forEach(serie => {
+    const sb = L.starBattleOsservanza, stelle = tutte.filter(p => p.app === sb.APP);
+    riepilogoEl.append(el('h2', 'annota__titolo', 'Serie Star Battle'), el('p', 'annota__nota', S.testoProve(S.conta(stelle, indiziDi))));
+    S.INDICATORI.forEach(([sigla, nome]) => {
+      const q = riquadro(nome + ' (' + sigla + ')');
+      if (sigla === 'OSS') {
+        q.append(el('div', '', nomeApp(sb.APP) + ': ' + sb.testo(sb.conta(tutte))), el('div', 'annota__forse', 'Altre app Star Battle: non ancora definito.'));
+      } else q.append(el('div', 'annota__forse', 'Non ancora definito.'));
+      riepilogoEl.append(q);
+    });
+    ['Sudoku'].forEach(serie => {
       riepilogoEl.append(el('h2', 'annota__titolo', 'Serie ' + serie));
       const ul = el('ul', 'annota__elenco');
       S.INDICATORI.forEach(([sigla, nome]) => ul.append(el('li', 'annota__forse', nome + ' (' + sigla + '): non ancora definito.')));
@@ -319,6 +348,7 @@
       gruppo('Orientamento (ORI)', orientamentoDi(p));
       gruppo('Persistenza (PER)', indiziDi(p));
       gruppo('Osservanza (OSS)', L.hashiOsservanza.indizi(tutte, i));   // serve tutta la sessione, per il «già capito»
+      gruppo('Osservanza (OSS)', L.starBattleOsservanza.indizi(tutte, i));
       const poi = S.dopo(tutte, i, nomeApp);
       const durata = L.hashiPersistenza.durataDi(p);
       li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
@@ -381,7 +411,7 @@
   }
 
   function disegnaRadar() {
-    const assi = S.radar(prove(false), indiziDi, L.hashiOsservanza, L.hashiOrientamento);
+    const assi = S.radar(diHashi(prove(false)), indiziDi, L.hashiOsservanza, L.hashiOrientamento);
     radarEl.textContent = '';
     radarEl.append(el('h2', 'annota__titolo', 'Serie Hashi'),
       el('p', 'annota__forse', 'Misura sperimentale: indizi da verificare, non una valutazione.'), disegno(assi));
@@ -424,7 +454,7 @@
   }
 
   function copia() {
-    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza, L.hashiOsservanza, L.hashiOrientamento);
+    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza, L.hashiOsservanza, L.hashiOrientamento, L.starBattleOsservanza);
     const aMano = () => {
       const area = el('textarea', 'annota__area');
       area.value = testo;
@@ -459,8 +489,8 @@
     riga.append(pulsante('Copia la sessione', copia), nuova);
     conferma.append(el('span', '', 'Cancellare tutte le prove?'), si, no);
     const app = el('nav', 'annota__app');
-    app.setAttribute('aria-label', 'Apri un\'altra app Hashi con il pannello');
-    S.APP.forEach(id => {
+    app.setAttribute('aria-label', 'Apri un\'altra app con il pannello');
+    S.APP.concat(L.starBattleOsservanza.APP).forEach(id => {
       if (id === appId) { app.append(el('span', '', nomeApp(id))); return; }
       const a = el('a', '', nomeApp(id));
       a.href = '../' + id + '/index.html?annota';
@@ -545,9 +575,9 @@
   function costruisci() {
     pannello = el('section', 'annota');
     pannello.setAttribute('role', 'dialog');                  // non modale: la prova resta usabile
-    pannello.setAttribute('aria-label', 'Sessione Hashi, per il docente');
+    pannello.setAttribute('aria-label', 'Sessione, per il docente');
     const testa = el('div', 'annota__testa');
-    const presa = el('button', 'annota__presa', '⠿ Sessione Hashi · si salva solo questo pannello');
+    const presa = el('button', 'annota__presa', '⠿ Sessione · si salva solo questo pannello');
     presa.type = 'button';
     presa.title = 'Trascina per spostare (da tastiera: frecce)';
     const riduci = el('button', 'annota__riduci', 'Riduci');
@@ -701,7 +731,7 @@
   }
 
   return {
-    attiva: true, prepara: prepara, prova: prova, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
+    attiva: true, prepara: prepara, prova: prova, schema: schema, stella: stella, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
     ponte: (p, k, from, drawn, nome) => {
       const x = letturaPonte(p, k, from, drawn, nome);
       nota('ponte', x.fatto, x.forse);
