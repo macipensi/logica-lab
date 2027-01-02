@@ -14,13 +14,16 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.91.0',
+      versione: '1.92.0',
       data: '2027-01-02',
       novita: [
-        '«Concludi lezione» ora ha quattro schede, che puoi aprire nell\'ordine che vuoi: Sessioni, Lezione, Dati per le app e Conferma.',
-        'Il resoconto, di sessione e di lezione, è un\'immagine da copiare nella tua presentazione, con una frase tua se vuoi.'
+        'Per il docente: il piccolo indicatore delle lezioni con la chiave ora descrive a parole che cosa si è osservato, serie per serie.'
       ],
       storia: [
+        { versione: '1.91.0', data: '2027-01-02', novita: [
+        '«Concludi lezione» ora ha quattro schede, che puoi aprire nell\'ordine che vuoi: Sessioni, Lezione, Dati per le app e Conferma.',
+        'Il resoconto, di sessione e di lezione, è un\'immagine da copiare nella tua presentazione, con una frase tua se vuoi.'
+        ] },
         { versione: '1.90.0', data: '2027-01-02', novita: [
           'Nelle lezioni con la chiave, in alcune app, accanto a «Concludi lezione» c\'è un piccolo indicatore per il docente.'
         ] },

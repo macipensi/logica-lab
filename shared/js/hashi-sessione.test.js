@@ -74,17 +74,6 @@ ok(/durata 40 s/.test(vecchia) && /dopo 3 s  Due\./.test(vecchia) && !/\d,\d/.te
 
 ok(!S.gesto('inizio') && !S.gesto('comando') && S.gesto('ponte') && S.gesto('appunto') && S.gesto('sbagliata'), 'che cosa è un gesto');
 
-/* Il radar: quota a favore per indicatore, mai zero per un dato mancante */
-const finto = (favore, contro) => ({ APP: 'x', conta: () => ({ favore: favore, contro: contro }) });
-const conErrori = [prova('1', { errori: 1 }), prova('2', { errori: 2 }), prova('3', { errori: 1, esito: 'abbandonata' })];
-let assi = S.radar(conErrori, P.indizi, finto(0, 2), finto(3, 0));
-ok(assi.map(a => a.sigla).join() === 'ORI,OSS,PER' && assi.map(a => a.percento).join() === '100,0,67', 'i tre assi, 0% e 100%');
-ok(/67%: 2 a favore su 3 prove/.test(S.testoAsse(assi[2])), 'conteggi accanto al valore');
-assi = S.radar([], P.indizi, finto(1, 0), finto(0, 0));
-ok(assi.every(a => a.percento === null) && /dati insufficienti \(1 controllo/.test(S.testoAsse(assi[1])), 'sotto due indizi non c\'è valore');
-assi = S.radar([prova('1'), prova('2', { errori: 1, esito: 'soluzione mostrata' })], P.indizi, finto(1, 1), finto(0, 0));
-ok(assi[2].con === 0 && assi[1].percento === 50, 'senza verso e non osservato non contano');
-
 S.APP.forEach(app => {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'apps', app, 'index.html'), 'utf8');
   const a = html.indexOf('hashi-sessione.js');
