@@ -1,6 +1,6 @@
 /* Indizi nelle lezioni con la chiave (shared/js/indizi-lezione.js): il led da toccare e il dialog [finestra] del docente. */
 /* Il led è piccolo: la zona che si tocca è più grande, ma non si vede. */
-.lesson-box__led { position: relative; cursor: pointer; }
+.lesson-box__led { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lesson-box__led::after { content: ''; position: absolute; inset: -1rem -.6rem; }
 .indizi { background: var(--surface); color: var(--text); border: 1px solid var(--text-soft); border-radius: 12px; padding: 1rem;
   width: min(22rem, calc(100vw - 2rem)); box-sizing: border-box; }

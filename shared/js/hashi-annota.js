@@ -758,7 +758,7 @@
 
     let presaA = null;
     testa.addEventListener('pointerdown', e => {
-      if (e.target === riduci || e.button > 0) return;
+      if (e.target.matches('.annota__riduci') || e.button > 0) return;      // i pulsanti della testata non trascinano
       const r = pannello.getBoundingClientRect();
       presaA = { dx: e.clientX - r.left, dy: e.clientY - r.top };
       testa.setPointerCapture(e.pointerId);
