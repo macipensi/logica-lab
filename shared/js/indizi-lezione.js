@@ -5,9 +5,11 @@
      (logicalab.progress.v1:<id>), così «Concludi e cancella», da qualunque suite, lo toglie. Non entra nei dati consegnati.
    - Il tempo della prova non si misura: finché non c'è un tempo standard, «Ricomincia» non ha un verso.
    - Il led (nucleo, LogicaLab.lesson.registrazione) dice solo se si sta registrando. Toccandolo si apre, con la password,
-     il dialog [finestra] dei tasselli ORI, OSS, PER, PIA, calcolati al momento su tutta la lezione di questo computer.
+     il dialog [finestra] delle voci di osservanza e persistenza della serie dell'app, calcolate al momento sulla lezione di
+     questo computer. L'orientamento si continua a registrare e si vede in ?annota.
    - La password (8 lettere o cifre in 4 coppie diverse) è solo una barriera leggera: il codice è pubblico.
    Con ?annota il pannello ha un led di prova e il pulsante «Tasselli» (senza password), con gli stessi calcoli di qui.
+   In ogni prova si salva anche un sì/no: svolta in coppia.
    Va caricato subito dopo hashi-annota.js.
    Funziona anche in Node (per i test):  node shared/js/indizi-lezione.test.js */
 (function (root, factory) {
@@ -39,7 +41,7 @@
     return { tutto: tutto, prove: d && Array.isArray(d.prove) ? d.prove : [] };
   }
 
-  /* Il registratore. d = { memoria, chiave, sessione, osservanzaHashi, orientamento, valida(), rifacendo(), stato(s), ora() }.
+  /* Il registratore. d = { memoria, chiave, sessione, osservanzaHashi, orientamento, valida(), rifacendo(), stato(s), ora(), coppia() }.
      valida() = la lezione di questa pagina è ancora quella in corso; stato() = 'nessuna' | 'attiva' | 'guasta', per il led. */
   function registratore(d) {
     let app = '', cur = null, guasta = false;
@@ -79,6 +81,7 @@
       if (!cur || cur.esito || !attivo()) return;
       cur.entrata = true;
       cur.esito = esito;
+      if (d.coppia && d.coppia()) cur.coppia = true;
       salva();
     }
 
@@ -96,7 +99,7 @@
       const t = d.ora();
       cur = { id: t.toString(36) + Math.random().toString(36).slice(2, 7), app: app, grado: grado, codice: puzzle.codice || 'schema',
         inizio: t, esito: null, errori: 0, aiuti: 0, ms: true, tempo: 0, ricomincia: [], fatto: false, entrata: false,
-        nuovo: null, standard: null };
+        nuovo: null, standard: null, coppia: !!(d.coppia && d.coppia()) };
       if (app === d.orientamento.APP) cur.orientamento = d.orientamento.nuovo();
       salva();
     }
@@ -149,29 +152,65 @@
     };
   }
 
-  /* I quattro tasselli. m = { sessione, persistenza, orientamento, osservanza: [i tre moduli] }; aperta = id della prova in corso.
-     livello: 0 = non osservato (meno di 2 indizi con verso), 1–3 = quota degli indizi a favore. Nessuna media fra indicatori. */
-  function tasselli(prove, m, aperta) {
-    const S = m.sessione;
+  /* ---------- Le voci del livello (prototipo; regola in macipensi/livello, calcolo-livello.md) ----------
+     Per indicatore e serie, sugli schemi chiusi: uno schema vale a favore, contro, discorde (entrambi) o niente; rifatto, conta
+     una volta (si uniscono i tentativi). Nessuno schema con verso = «Non osservato»; meno di SOGLIA = «Primo segnale»;
+     da SOGLIA tutti concordi = «Si ripete»; uno discorde, o a favore e contro insieme = «Da guardare insieme».
+     Nessun punteggio né media, nessuna somma fra serie. */
+  const SOGLIA = 2;
+  const INDICATORI = [['OSS', 'Osservanza'], ['PER', 'Persistenza']];
+
+  /* schemi = [{ favore, contro }], uno per schema. → { voce: 'non'|'primo'|'ripete'|'guardare', verso: 'favore'|'contro'|null } */
+  function voce(schemi) {
+    const con = schemi.filter(s => s.favore || s.contro);
+    if (!con.length) return { voce: 'non', verso: null };
+    if (con.some(s => s.favore && s.contro) || (con.some(s => s.favore) && con.some(s => s.contro))) return { voce: 'guardare', verso: null };
+    return { voce: con.length < SOGLIA ? 'primo' : 'ripete', verso: con[0].favore ? 'favore' : 'contro' };
+  }
+
+  /* La serie di un'app. m = { sessione, persistenza, osservanza: [i tre moduli] }. */
+  function serieDi(app, m) {
+    const stelle = m.osservanza[1].APP, sudoku = m.osservanza[2].APP;
+    if (app === stelle) return { nome: 'Star Battle', app: [stelle] };
+    if (app === sudoku) return { nome: 'Sudoku', app: [sudoku] };
+    return { nome: 'Hashi', app: m.sessione.APP };
+  }
+
+  /* Le voci della serie dell'app. aperta = id della prova in corso, che non conta ancora.
+     → { serie, coppia, voci: [{ sigla, nome, voce, verso, indizi: [{ app, grado, fatto, verso, daVerificare, alternativa }] }] },
+     prima quelle che si ripetono, in fondo le non osservate. */
+  function voci(prove, m, app, aperta) {
+    const serie = serieDi(app, m);
     const elenco = prove.filter(p => p.entrata).sort((a, b) => a.inizio - b.inizio)
       .map(p => p.esito || p.id === aperta ? p : Object.assign({}, p, { esito: 'interrotta' }));
-    const livello = (favore, contro) => {
-      const con = favore + contro;
-      return con < S.MINIMO ? 0 : favore * 3 < con ? 1 : favore * 3 <= con * 2 ? 2 : 3;
-    };
-    const somma = campo => m.osservanza.reduce((s, o) => s + o.conta(elenco)[campo], 0);
-    const ori = m.orientamento.conta(elenco);
-    const per = S.conta(elenco.filter(p => S.APP.includes(p.app)), m.persistenza.indizi);      // la persistenza è solo di Hashi
-    const v = { ORI: livello(ori.favore, ori.contro), OSS: livello(somma('favore'), somma('contro')),
-      PER: livello(per.favore, per.contro), PIA: 0 };
-    return SIGLE.map(x => ({ sigla: x[0], nome: x[1], livello: v[x[0]] }));
+    const diSerie = elenco.map((p, i) => ({ p: p, i: i })).filter(x => serie.app.includes(x.p.app) && x.p.esito);
+    const indiziDi = { OSS: x => m.osservanza.reduce((v, o) => v.concat(o.indizi(elenco, x.i)), []),      // serve l'elenco intero
+      PER: x => m.persistenza.indizi(x.p) };
+    const lista = INDICATORI.map(([sigla, nome]) => {
+      const schemi = new Map(), indizi = [];
+      diSerie.forEach(x => {
+        const p = x.p, chiave = p.app + '|' + (p.codice === 'schema' ? p.id : p.codice);
+        const s = schemi.get(chiave) || { favore: false, contro: false };
+        indiziDi[sigla](x).forEach(y => {
+          if (y.verso === 'a favore') s.favore = true;
+          if (y.verso === 'contro') s.contro = true;
+          if (!/non osservat|non registrat/.test(y.fatto)) indizi.push(Object.assign({ app: p.app, grado: p.grado }, y));
+        });
+        schemi.set(chiave, s);
+      });
+      return Object.assign({ sigla: sigla, nome: nome, indizi: indizi }, voce([...schemi.values()]));
+    });
+    const posto = { ripete: 0, guardare: 1, primo: 1, non: 2 };
+    return { serie: serie.nome, coppia: diSerie.some(x => x.p.coppia), voci: lista.sort((a, b) => posto[a.voce] - posto[b.voce]) };
   }
+
+  const NOMI_VOCE = { non: 'Non osservato', primo: 'Primo segnale', ripete: 'Si ripete', guardare: 'Da guardare insieme' };
+  const NOMI_VERSO = { favore: '▲ a favore', contro: '▼ contro' };
+  const testoVoce = v => NOMI_VOCE[v.voce] + (v.verso ? ', ' + NOMI_VERSO[v.verso] : '');
 
   /* ---------- Nella pagina ---------- */
 
-  const PAROLE = ['non osservato', 'basso', 'medio', 'alto'];
-
-  /* Il dialog [finestra] del docente. dati() = { prove, aperta }, letti al momento; conPassword = prima la chiede. */
+  /* Il dialog [finestra] del docente. dati() = { prove, aperta, app }, letti al momento; conPassword = prima la chiede. */
   function dialogoDocente(root, dati, conPassword) {
     const L = root.LogicaLab, doc = root.document;
     if (doc.querySelector('dialog.indizi')) return;
@@ -186,18 +225,33 @@
     const chiudi = el('button', 'btn btn--ghost', 'Chiudi');
     chiudi.type = 'button';
     chiudi.addEventListener('click', () => dialogo.close());
+    const nomeApp = id => { const a = (L.apps || []).find(x => x.id === id); return a ? a.title : id; };
+    const riga = y => {
+      const li = el('li', 'indizi__indizio');
+      li.append(el('div', 'indizi__dove', nomeApp(y.app) + ' · ' + y.grado), el('div', '', y.fatto));
+      if (y.verso) li.append(el('div', 'indizi__verso', NOMI_VERSO[y.verso === 'contro' ? 'contro' : 'favore'] + (y.daVerificare ? ' · da verificare' : '')));
+      if (y.alternativa) li.append(el('div', 'indizi__alternativa', 'Oppure: ' + y.alternativa));
+      return li;
+    };
+    const elencoIndizi = indizi => { const ul = el('ul', 'indizi__indizi'); indizi.forEach(y => ul.append(riga(y))); return ul; };
     const lista = () => {
-      const ul = el('ul', 'indizi__tasselli'), d = dati();
-      tasselli(d.prove, { sessione: L.hashiSessione, persistenza: L.hashiPersistenza, orientamento: L.hashiOrientamento,
-        osservanza: [L.hashiOsservanza, L.starBattleOsservanza, L.sudokuOsservanza] }, d.aperta)
-        .forEach(t => {
-          const li = el('li', 'indizi__tassello indizi__tassello--' + t.livello);
-          li.setAttribute('aria-label', t.nome + ': ' + PAROLE[t.livello]);
-          li.title = t.nome + ': ' + PAROLE[t.livello];
-          li.append(el('strong', '', t.sigla), el('span', 'indizi__punti', '●'.repeat(t.livello)));
-          ul.append(li);
-        });
-      return ul;
+      const d = dati(), r = voci(d.prove, { sessione: L.hashiSessione, persistenza: L.hashiPersistenza,
+        osservanza: [L.hashiOsservanza, L.starBattleOsservanza, L.sudokuOsservanza] }, d.app, d.aperta);
+      const corpo = el('div', 'indizi__corpo');
+      corpo.append(el('h2', 'indizi__titolo', (r.coppia ? 'Voci della coppia' : 'Voci') + ' · ' + r.serie));
+      r.voci.filter(v => v.voce !== 'non').forEach(v => {
+        const q = el('section', 'indizi__voce indizi__voce--' + (v.verso || v.voce));
+        q.append(el('h3', '', v.nome), el('p', 'indizi__esito', testoVoce(v)), elencoIndizi(v.indizi));
+        corpo.append(q);
+      });
+      const non = r.voci.filter(v => v.voce === 'non');
+      if (non.length) corpo.append(el('p', 'indizi__non', 'Non osservati: ' + non.map(v => v.nome.toLowerCase()).join(', ') + '.'));
+      non.filter(v => v.indizi.length).forEach(v => {                    // gli indizi senza verso si vedono, ma non fanno la voce
+        const q = el('details', 'indizi__senza');
+        q.append(el('summary', '', v.nome + ': indizi senza verso'), elencoIndizi(v.indizi));
+        corpo.append(q);
+      });
+      return corpo;
     };
     let campo = null;
     if (!conPassword) dialogo.append(lista(), chiudi);
@@ -240,7 +294,8 @@
     const reg = registratore({
       memoria: root.localStorage, chiave: chiave, sessione: L.hashiSessione, osservanzaHashi: L.hashiOsservanza,
       orientamento: L.hashiOrientamento, stelle: L.starBattleOsservanza,
-      valida: valida, rifacendo: () => !!(L.replay && L.replay.active()), stato: mostra, ora: () => Date.now()
+      valida: valida, rifacendo: () => !!(L.replay && L.replay.active()), stato: mostra, ora: () => Date.now(),
+      coppia: () => !!(L.session && L.session.getWho && L.session.getWho().pair)
     });
 
     /* Al posto del pannello, con gli stessi nomi che le app usano. */
@@ -253,12 +308,13 @@
       segno: () => reg.nota('segno'), aiuto: () => reg.nota('aiuto')
     });
 
-    const apri = () => dialogoDocente(root, () => ({ prove: leggi(root.localStorage, chiave).prove, aperta: reg.aperta() }), true);
+    const apri = () => dialogoDocente(root, () => ({ prove: leggi(root.localStorage, chiave).prove, aperta: reg.aperta(), app: doc.body.dataset.app }), true);
     /* Il led lo disegna il nucleo (default-lesson-ui.js): se ne cambia la classe, va rivisto qui. */
     doc.addEventListener('click', e => { if (e.target.closest && e.target.closest('.lesson-box__led')) apri(); });
   }
 
   return { CAMPO: CAMPO, chiaveDati: chiaveDati, passwordGiusta: passwordGiusta, leggi: leggi, registratore: registratore,
-    tasselli: tasselli, mostraTasselli: (root, prove, aperta) => dialogoDocente(root, () => ({ prove: prove, aperta: aperta }), false),
+    SOGLIA: SOGLIA, voce: voce, voci: voci, testoVoce: testoVoce,
+    mostraTasselli: (root, prove, aperta) => dialogoDocente(root, () => ({ prove: prove, aperta: aperta, app: root.document.body.dataset.app }), false),
     avvia: avvia };
 });

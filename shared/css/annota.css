@@ -51,13 +51,6 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__avviso:empty { display: none; }
 .annota__area { position: absolute; opacity: 0; }
 
-.annota__radar { display: block; width: 100%; max-width: 24rem; margin: 0 auto .5rem; }
-.annota__griglia { fill: none; stroke: var(--control-line); stroke-width: 1; opacity: .55; }
-.annota__area-radar { fill: var(--brand); fill-opacity: .14; stroke: var(--brand); stroke-width: 1.5; }
-.annota__raggio { stroke: var(--brand); stroke-width: 3; }
-.annota__punto { fill: var(--brand); stroke: var(--surface); stroke-width: 1.5; }
-.annota__sigla { fill: var(--text); font-size: 12px; font-weight: 700; }
-.annota__scala { fill: var(--text-soft); font-size: 9px; }
 
 /* ---------- Colori del pannello: un colore, un significato, sempre con simbolo o parola ----------
    Verde (--ok*): giusto, a favore. Ambra (--hint*): da guardare. Blu (--annota-blu*): per orientarsi.
