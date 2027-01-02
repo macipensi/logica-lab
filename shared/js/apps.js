@@ -215,7 +215,7 @@ LogicaLab.apps = [
     gruppo: 'hashi',
     livello: 3,
     title: 'Hashi (2 ponti): l\'apertura',
-    breve: 'Trova prime mosse',
+    breve: 'Trova da dove partire',
     pubblicata: '2026-12-25',
     description: 'Parti dalle sole isole e traccia i ponti che sono già certi. Poi fermati: non serve risolvere tutto.',
     icon: '🧭',

@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.88.0',
+      versione: '1.89.0',
       data: '2027-01-02',
       novita: [
-        'Miglioramenti interni: nell\'uso non cambia niente.'
+        'In «Hashi (2 ponti): l\'apertura» il «Come si usa» è una guida a schede, con un esempio e una prova per ogni grado.'
       ],
       storia: [
+        { versione: '1.88.0', data: '2027-01-02', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.87.0', data: '2027-01-02', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -639,12 +642,15 @@ LogicaLab.version = (function () {
         ]
       },
       'hashi-apertura': {
-        versione: '1.10.0',
-        data: '2027-01-01',
+        versione: '1.11.0',
+        data: '2027-01-02',
         novita: [
-          'Un ponte che per ora non si deduce resta ben visibile, con un «?» accanto.'
+          'Il «Come si usa» è una guida a schede: a che cosa serve, i comandi e un esempio da provare per ogni grado.'
         ],
         storia: [
+          { versione: '1.10.0', data: '2027-01-01', novita: [
+          'Un ponte che per ora non si deduce resta ben visibile, con un «?» accanto.'
+          ] },
           { versione: '1.9.0', data: '2026-12-31', novita: [
           'Il grado di difficoltà si sceglie di nuovo da un menu, con la testa di vite di ogni grado.'
           ] },

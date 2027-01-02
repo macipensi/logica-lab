@@ -143,7 +143,9 @@ Se un testo indica un punto, per quel tempo l'app mostra come trovarlo, senza ca
 
 ## Progressione dentro il grado di difficoltà
 
-Nelle app Hashi il grado si sceglie da un menu con una testa di vite per grado (`shared/js/gradi-vite.js` e `shared/css/gradi-vite.css`, soluzione provvisoria): piatta, Phillips, Allen, Torx. La stessa vite sta nella scheda del grado. Il selettore `#level` resta nascosto nella pagina.
+Nelle app Hashi il grado si sceglie da un menu con una testa di vite per grado (`gradi-vite.js` e `gradi-vite.css` del nucleo, soluzione provvisoria): piatta, Phillips, Allen, Torx. La stessa vite sta nella scheda del grado. Il selettore `#level` resta nascosto nella pagina.
+
+In «Hashi (2 ponti): l'apertura» «Come si usa» è la guida a schede del nucleo (`guida.js`); testi, schemi di esempio e «Prova tu» stanno in `apps/hashi-apertura/guida.js`.
 
 Il **grado** (Passeggiata, Sfida, Impresa, Leggenda) lo sceglie chi si allena e decide quanto si chiede (errori, stelle mancanti, pezzi). Il **passo**, invisibile, decide su che schema, e si regola da solo con `shared/js/ladder.js` (test: `node shared/js/ladder.test.js`):
 
