@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.86.0',
+      versione: '1.87.0',
       data: '2027-01-02',
       novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
       ],
       storia: [
+        { versione: '1.86.0', data: '2027-01-02', novita: [
+        'Miglioramenti interni: nell\'uso non cambia niente.'
+        ] },
         { versione: '1.85.0', data: '2027-01-01', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
@@ -431,12 +434,15 @@ LogicaLab.version = (function () {
     },
     apps: {
       'sudoku-regioni': {
-        versione: '1.7.0',
-        data: '2026-12-31',
+        versione: '1.8.0',
+        data: '2027-01-02',
         novita: [
-          'I pezzi ora stanno nella colonna di destra, più piccoli e tre per riga.'
+          'Miglioramenti interni: nell\'uso non cambia niente.'
         ],
         storia: [
+          { versione: '1.7.0', data: '2026-12-31', novita: [
+          'I pezzi ora stanno nella colonna di destra, più piccoli e tre per riga.'
+        ] },
           { versione: '1.6.0', data: '2026-12-30', novita: [
           'Lo schema nuovo appare in due momenti: prima vuoto, poi con tutti i suoi elementi insieme.'
         ] },

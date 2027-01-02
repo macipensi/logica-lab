@@ -1,4 +1,5 @@
-/* Logica Lab – pannello di sessione per il docente: app Hashi e «Star Battle: le ultime stelle».
+/* Logica Lab – pannello di sessione per il docente: app Hashi, «Star Battle: le ultime stelle»
+   e «Sudoku: puzzle delle regioni».
    Si apre solo aggiungendo ?annota all'indirizzo di una di queste app (dalle app non ci sono collegamenti). Senza, ogni
    chiamata qui sotto non fa nulla.
    Quattro schede: «Riepilogo» della sessione (per serie, con i quattro indicatori: definiti sono orientamento,
@@ -11,7 +12,7 @@
    - La prova si chiude con «risolta», «soluzione mostrata» o con il passaggio a un altro schema; «Ricomincia» non la
      chiude. Ricaricando la pagina o cambiando app resta «interrotta».
    Va caricato dopo progress.js, session.js, ladder.js, hashi-persistenza.js, hashi-sessione.js, hashi-osservanza.js,
-   hashi-orientamento.js, star-battle-osservanza.js e PRIMA di
+   hashi-orientamento.js, star-battle-osservanza.js, sudoku-osservanza.js e PRIMA di
    actions-zone.js (nucleo), che ricava lo stato dei pulsanti da saveGame e deve avvolgere la versione che non salva.
    Le app chiamano prepara(), prova(), le funzioni delle azioni e fine().
    Funziona anche in Node (per i test):  node shared/js/hashi-annota.test.js */
@@ -66,12 +67,12 @@
   function letturaAiuto(prima) {          // prima = le righe del registro, la più recente in fondo
     const ultima = prima[prima.length - 1];
     if (ultima && ultima.tipo === 'aiuto' && Date.now() - ultima.t < 5000) return 'Scorre gli aiuti senza provare?';
-    if (!prima.some(r => r.tipo === 'ponte' || r.tipo === 'segno' || r.tipo === 'stella')) return 'Non sa da dove partire?';
+    if (!prima.some(r => r.tipo === 'ponte' || r.tipo === 'segno' || r.tipo === 'stella' || r.tipo === 'pezzo')) return 'Non sa da dove partire?';
     return 'Qui non sa come andare avanti?';
   }
 
   const SIMBOLI = {
-    inizio: ['◆', 'Inizio'], ponte: ['═', 'Ponte'], stella: ['★', 'Stella'], segno: ['●', 'Segno'], isola: ['◎', 'Isola'], respinta: ['⊘', 'Azione respinta'],
+    inizio: ['◆', 'Inizio'], ponte: ['═', 'Ponte'], stella: ['★', 'Stella'], pezzo: ['▦', 'Pezzo'], segno: ['●', 'Segno'], isola: ['◎', 'Isola'], respinta: ['⊘', 'Azione respinta'],
     appunto: ['✎', 'Appunto'], vuoto: ['·', 'Clic a vuoto'], annulla: ['↶', 'Annulla'], ricomincia: ['↺', 'Ricomincia'], aiuto: ['?', 'Aiuto'],
     giusta: ['✓', 'Risposta giusta'], sbagliata: ['✗', 'Risposta da rivedere'], soluzione: ['◉', 'Soluzione'],
     comando: ['▸', 'Comando'], fine: ['■', 'Fine della prova']
@@ -95,7 +96,7 @@
   const spento = () => {};
   if (!attiva || !root.document) {
     return {
-      attiva: false, prepara: spento, prova: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, schema: spento, stella: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
+      attiva: false, prepara: spento, prova: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, schema: spento, stella: spento, regole: spento, evento: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
       letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI,
       tratto: tratto, intervallo: intervallo
     };
@@ -128,7 +129,8 @@
   /* Il nome breve; per Star Battle il titolo intero, perché «Completa lo schema» c'è anche negli Hashi. */
   const nomeApp = id => {
     const a = (L.apps || []).find(x => x.id === id);
-    return !a ? id : L.starBattleOsservanza && id === L.starBattleOsservanza.APP ? a.title : a.breve || a.title;
+    const intero = [L.starBattleOsservanza, L.sudokuOsservanza].some(o => o && id === o.APP);
+    return !a ? id : intero ? a.title : a.breve || a.title;
   };
   const indiziDi = p => S.APP.includes(p.app) ? L.hashiPersistenza.indizi(p) : [];   // la persistenza è solo di Hashi
   const diHashi = elenco => elenco.filter(p => S.APP.includes(p.app));
@@ -163,7 +165,7 @@
   /* «Ricomincia» conta solo a prova aperta e se dall'inizio, o dal «Ricomincia» prima, si è fatto qualcosa. */
   function contaRicomincia(r, tipo) {
     if (r.esito) return;
-    if (['ponte', 'stella', 'segno', 'annulla', 'aiuto'].includes(tipo)) r.fatto = true;
+    if (['ponte', 'stella', 'pezzo', 'segno', 'annulla', 'aiuto'].includes(tipo)) r.fatto = true;
     else if (tipo === 'ricomincia' && r.fatto) { r.ricomincia.push(r.tempo); r.fatto = false; }
   }
 
@@ -213,6 +215,14 @@
   function stella(evento) {
     if (!cur || cur.esito || !cur.osservanza) return;
     cur.osservanza.eventi.push(Object.assign({ t: Date.now(), aiuti: cur.aiuti }, evento));
+    salva(cur);
+    ridisegna();
+  }
+
+  /* Solo «puzzle delle regioni»: le regole richieste e gli aiuti visivi; gli eventi passano da stella(). */
+  function regole(osservanza) {
+    if (!cur) return;
+    cur.osservanza = osservanza;
     salva(cur);
     ridisegna();
   }
@@ -319,11 +329,14 @@
       } else q.append(el('div', 'annota__forse', 'Non ancora definito.'));
       riepilogoEl.append(q);
     });
-    ['Sudoku'].forEach(serie => {
-      riepilogoEl.append(el('h2', 'annota__titolo', 'Serie ' + serie));
-      const ul = el('ul', 'annota__elenco');
-      S.INDICATORI.forEach(([sigla, nome]) => ul.append(el('li', 'annota__forse', nome + ' (' + sigla + '): non ancora definito.')));
-      riepilogoEl.append(ul);
+    const sd = L.sudokuOsservanza, regioni = tutte.filter(p => p.app === sd.APP);
+    riepilogoEl.append(el('h2', 'annota__titolo', 'Serie Sudoku'), el('p', 'annota__nota', S.testoProve(S.conta(regioni, indiziDi))));
+    S.INDICATORI.forEach(([sigla, nome]) => {
+      const q = riquadro(nome + ' (' + sigla + ')');
+      if (sigla === 'OSS') {
+        q.append(el('div', '', nomeApp(sd.APP) + ': ' + sd.testo(sd.conta(tutte))), el('div', 'annota__forse', 'Altre app Sudoku: non ancora definito.'));
+      } else q.append(el('div', 'annota__forse', 'Non ancora definito.'));
+      riepilogoEl.append(q);
     });
   }
 
@@ -349,6 +362,7 @@
       gruppo('Persistenza (PER)', indiziDi(p));
       gruppo('Osservanza (OSS)', L.hashiOsservanza.indizi(tutte, i));   // serve tutta la sessione, per il «già capito»
       gruppo('Osservanza (OSS)', L.starBattleOsservanza.indizi(tutte, i));
+      gruppo('Osservanza (OSS)', L.sudokuOsservanza.indizi(tutte, i));
       const poi = S.dopo(tutte, i, nomeApp);
       const durata = L.hashiPersistenza.durataDi(p);
       li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
@@ -454,7 +468,7 @@
   }
 
   function copia() {
-    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza, L.hashiOsservanza, L.hashiOrientamento, L.starBattleOsservanza);
+    const testo = S.testo(prove(false), indiziDi, nomeApp, L.hashiPersistenza, L.hashiOsservanza, L.hashiOrientamento, L.starBattleOsservanza, L.sudokuOsservanza);
     const aMano = () => {
       const area = el('textarea', 'annota__area');
       area.value = testo;
@@ -490,7 +504,7 @@
     conferma.append(el('span', '', 'Cancellare tutte le prove?'), si, no);
     const app = el('nav', 'annota__app');
     app.setAttribute('aria-label', 'Apri un\'altra app con il pannello');
-    S.APP.concat(L.starBattleOsservanza.APP).forEach(id => {
+    S.APP.concat(L.starBattleOsservanza.APP, L.sudokuOsservanza.APP).forEach(id => {
       if (id === appId) { app.append(el('span', '', nomeApp(id))); return; }
       const a = el('a', '', nomeApp(id));
       a.href = '../' + id + '/index.html?annota';
@@ -685,6 +699,7 @@
       else nota('vuoto', 'Ha toccato lo schema in un punto vuoto.', 'Mira imprecisa, o pensa che lì si possa fare qualcosa?');
       return;
     }
+    if (t.closest('.slot, .piece')) return;            // pezzi e posti del Sudoku: li racconta l'app (eventi pointer)
     const b = t.closest('button, a, summary, select, input, label');
     if (!b) { nota('vuoto', 'Ha cliccato dove non c\'è niente da premere.', 'Sta indicando, esitando o cercando un comando?'); return; }
     if (b.tagName === 'SELECT') { nota('comando', b.id === 'level' ? 'Ha aperto l\'elenco dei gradi.' : 'Ha aperto un elenco.'); return; }
@@ -731,7 +746,7 @@
   }
 
   return {
-    attiva: true, prepara: prepara, prova: prova, schema: schema, stella: stella, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
+    attiva: true, prepara: prepara, prova: prova, schema: schema, stella: stella, regole: regole, evento: stella, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
     ponte: (p, k, from, drawn, nome) => {
       const x = letturaPonte(p, k, from, drawn, nome);
       nota('ponte', x.fatto, x.forse);
