@@ -289,7 +289,7 @@
     if (!Annota) return;
     const lista = annotaEvento(tipo || 'mossa', cosa);
     Annota.nota(tipo === 'annulla' ? 'annulla' : 'pezzo',
-      cosa + (lista.length ? ' Contrasti: ' + lista.map(c => c.t).join('; ') + '.' : ' Nessun contrasto.'),
+      cosa + (lista.length ? ' Contrasti: ' + Osservanza.racconta(lista) + '.' : ' Nessun contrasto.'),
       tipo === 'annulla' ? 'Ci ha ripensato?' : lista.length ? 'Ha guardato righe, colonne e numeri dati?' : 'Sta ragionando o tentando?');
   }
 
@@ -601,7 +601,7 @@
     if (Annota) {
       const lista = annotaEvento('controllo', 'Controllo.');
       Annota.nota(lista.length ? 'sbagliata' : 'comando', lista.length
-        ? 'Controllo: qualcosa non torna. ' + lista.map(c => c.t).join('; ') + '.'
+        ? 'Controllo: qualcosa non torna. Contrasti: ' + Osservanza.racconta(lista) + '.'
         : 'Controllo con ' + (left === 1 ? '1 pezzo mancante' : left + ' pezzi mancanti') + ', senza contrasti.');
     }
     if (ev.complete || why.length) wrongAnswer();   // pezzi mancanti senza contrasti non è un errore

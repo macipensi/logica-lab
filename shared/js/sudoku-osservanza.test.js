@@ -21,7 +21,8 @@ for (let seme = 1; seme <= 30; seme++) {
   visti = visti.concat(O.contrasti(M, q, s, nomi));
 }
 ok(['riga', 'colonna', 'numero'].every(r => visti.some(c => c.r === r)), 'le tre regole');
-ok(visti.every(c => /pezzo|riquadro/.test(c.t)), 'dicono con quale pezzo');
+ok(visti.every(c => /pezzo|riquadro/.test(c.con)), 'dicono con quale pezzo');
+ok(O.racconta([{ con: 'A con B', dove: 'x' }, { con: 'A con B', dove: 'y' }]) === 'A con B: x, y', 'raggruppati');
 
 /* Regole richieste */
 const s = O.serve(M, p);
@@ -29,8 +30,8 @@ ok(s.riga && s.colonna && !s.numero, 'Sfida senza indizi: righe e colonne');
 ok(/riga, colonna/.test(O.testoServe(s)), 'testo');
 
 const SERVE = { riga: true, colonna: true, numero: true };
-const R = { k: 'r1', r: 'riga', t: 'riga' }, R2 = { k: 'r2', r: 'riga', t: 'riga 2' };
-const C = { k: 'c1', r: 'colonna', t: 'colonna' };
+const R = { k: 'r1', r: 'riga', con: 'a', dove: 'b' }, R2 = { k: 'r2', r: 'riga', con: 'a', dove: 'c' };
+const C = { k: 'c1', r: 'colonna', con: 'd', dove: 'e' };
 const ev = (tipo, pezzi, contrasti, x) => Object.assign({ tipo: tipo, pezzi: pezzi, contrasti: contrasti || [], cosa: 'Mossa.', risolto: false, aiuti: 0 }, x);
 const mossa = (n, c, x) => ev('mossa', n, c, x);
 const vinto = n => ev('controllo', n, [], { risolto: true });

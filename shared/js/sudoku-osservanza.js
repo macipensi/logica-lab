@@ -22,33 +22,39 @@
   const NOMI = { riga: 'riga', colonna: 'colonna', numero: 'numero dato' };
   const REGOLE = Object.keys(NOMI);
 
-  /* I contrasti sullo schema. M = il motore delle regioni (Regioni); nomi = { riga(r), colonna(c), cella(i) }.
-     → [{ k (chiave), r (regola), t (dove e con quale pezzo) }] */
+  /* I contrasti sullo schema. M = il motore delle regioni (Regioni); nomi = { colonna(c), riga(r), cella(i) }.
+     → [{ k (chiave), r (regola), con (chi è coinvolto), dove (numero e posto) }] */
   function contrasti(M, p, slots, nomi) {
     const G = M.geo, grid = M.gridOf(p, slots);
     const chi = i => {
       const s = G.boxOf[i];
       return p.fixed.includes(s)
-        ? { k: 'f' + s, t: 'il riquadro già fisso (' + M.slotName(s) + ')' }
+        ? { k: 'f' + s, t: 'il riquadro fisso ' + M.slotName(s).replace(/^riquadro /, '') }
         : { k: slots[s] + '@' + s, t: 'il pezzo ' + M.pieceLetter(p, slots[s]) };
     };
-    const nel = x => x.t.replace(/^il /, 'nel ');
     const lista = [];
     [['riga', G.rows], ['colonna', G.cols]].forEach(([regola, unita]) => unita.forEach((celle, u) => {
       celle.forEach((a, x) => celle.slice(x + 1).forEach(b => {
         if (!grid[a] || grid[a] !== grid[b]) return;
         const A = chi(a), B = chi(b);
-        lista.push({ k: [regola, u, grid[a], A.k, B.k].join(':'), r: regola,
-          t: nomi[regola](u) + ': il ' + grid[a] + ' è ' + nel(A) + ' e ' + nel(B) });
+        lista.push({ k: [regola, u, grid[a], A.k, B.k].join(':'), r: regola, con: A.t + ' con ' + B.t,
+          dove: 'il ' + grid[a] + ' in ' + nomi[regola](u) });
       }));
     }));
     p.anchors.forEach(c => {
       if (!grid[c] || grid[c] === p.sol[c]) return;
       const A = chi(c);
-      lista.push({ k: 'numero:' + c + ':' + A.k, r: 'numero',
-        t: 'il ' + p.sol[c] + ' dato in ' + nomi.cella(c) + ' è coperto dal ' + grid[c] + ' ' + A.t.replace(/^il /, 'del ') });
+      lista.push({ k: 'numero:' + c + ':' + A.k, r: 'numero', con: A.t + ' su un numero dato',
+        dove: 'il ' + p.sol[c] + ' in ' + nomi.cella(c) + ' coperto da un ' + grid[c] });
     });
     return lista;
+  }
+
+  /* I contrasti a parole, raggruppati per chi è coinvolto. */
+  function racconta(lista) {
+    const gruppi = new Map();
+    lista.forEach(c => gruppi.set(c.con, (gruppi.get(c.con) || []).concat(c.dove)));
+    return [...gruppi].map(([con, dove]) => con + ': ' + dove.join(', ')).join('; ');
   }
 
   /* Quanti modi ci sono di finire lo schema senza guardare la regola «senza» (si ferma a 2). */
@@ -111,8 +117,7 @@
   const chiavi = lista => new Set(lista.map(c => c.k));
   const regoleDi = lista => REGOLE.filter(r => lista.some(c => c.r === r));
   const elenco = v => v.map(r => NOMI[r]).join(', ');
-  const dettagli = lista => lista.map(c => c.t).join('; ');
-
+  
   /* Gli eventi di una prova, in ordine: { tipo, pezzi, contrasti, cosa, risolto, aiuti }
        tipo     'mossa' · 'annulla' · 'controllo' · 'azzera' («Ricomincia»)
        pezzi    quanti pezzi sono sullo schema dopo l'evento
@@ -161,10 +166,10 @@
         violato = true;
         sbagliato = null;
         const nuove = regoleDi(creati), vecchie = regoleDi(tolti);
-        const x = indizio(e.cosa + ' Viola ' + elenco(nuove) + ' (' + dettagli(creati) + ').');
+        const x = indizio(e.cosa + ' Viola ' + elenco(nuove) + ' (' + racconta(creati) + ').');
         lista.push(x);
         if (tolti.length && nuove.some(r => !vecchie.includes(r))) {
-          x.fatto = 'Correzione: tolto un contrasto di ' + elenco(vecchie) + ', ne crea uno di ' + elenco(nuove) + ' (' + dettagli(creati) + ').';
+          x.fatto = 'Correzione: tolto un contrasto di ' + elenco(vecchie) + ', ne crea uno di ' + elenco(nuove) + ' (' + racconta(creati) + ').';
           if (nuove.length === 1) {
             x.verso = 'contro';
             x.daVerificare = true;
@@ -238,6 +243,6 @@
       ' · contro: ' + c.contro + ' · senza verso: ' + c.senzaVerso + '.' + non;
   }
 
-  return { APP: APP, contrasti: contrasti, serve: serve, testoServe: testoServe, nuovo: nuovo, capita: capita,
+  return { APP: APP, contrasti: contrasti, racconta: racconta, serve: serve, testoServe: testoServe, nuovo: nuovo, capita: capita,
     indizi: indizi, conta: conta, testo: testo };
 });
