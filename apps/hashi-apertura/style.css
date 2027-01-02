@@ -14,3 +14,18 @@
 .gd-freccia { font-size: 2.2rem; }
 .gd-comandi { flex-basis: 100%; max-width: 36rem; margin: 0; padding: 0; list-style: none; text-align: left; }
 .gd-comandi li { margin: 0 0 .35rem; }
+
+/* Perché il testo e lo schema stiano nella finestra: a 1366 × 768 e sul telefono. */
+@media (min-width: 861px) and (max-height: 800px) {
+  .ll-guida .ll-libro__testo { padding-top: 1rem; padding-bottom: .5rem; }
+  .ll-guida .ll-libro__spiega p { font-size: 1rem; line-height: 1.4; margin-bottom: .5rem; }
+  .ll-guida__sopra { margin-bottom: .35rem; }
+  .ll-guida__scheda { min-height: 36px; }
+  .ll-guida .ll-libro__passi { padding: .5rem 0 .75rem; }
+}
+@media (max-width: 860px) {
+  .ll-guida.ll-libro .ll-libro__sx { max-height: 42vh; }
+  .ll-guida .gd-grande { width: min(100%, 34vh); }
+  .ll-guida .ll-libro__corpo { padding-inline: 1rem; }
+  .ll-guida .ll-libro__piede { padding: .5rem 1rem; gap: .5rem; }
+}
