@@ -438,6 +438,7 @@ LogicaLab.hashiApp = (function () {
       if (!s || !s.puzzle || s.puzzle.v !== VERSIONE || !s.puzzle.islands || !LEVELS.some(l => l.id === s.level) || s.puzzle.level !== s.level) return false;
       levelEl.value = s.level;
       puzzle = s.puzzle;
+      Annota.riprendi(puzzle);
       applyNames();
       result = Hashi.evaluate(puzzle);
       marks = new Set(s.marks || []);

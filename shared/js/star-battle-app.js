@@ -316,6 +316,7 @@ LogicaLab.starBattleApp = (function () {
       if (cfg.valida && !cfg.valida(s)) return false;
       levelEl.value = s.level;
       stato.puzzle = s.puzzle;
+      if (Annota) Annota.riprendi(s.puzzle);
       applyNames();
       stato.history = s.history || [];
       stato.finished = !!s.finished;

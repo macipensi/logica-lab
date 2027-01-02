@@ -733,6 +733,7 @@
         !LEVELS.some(l => l.id === s.level) || s.puzzle.level !== s.level) return false;
     levelEl.value = s.level;
     puzzle = s.puzzle;
+    if (Annota) Annota.riprendi(puzzle);
     applyNames();
     slots = {};
     empties().forEach(sl => { const v = s.slots && s.slots[sl]; if (v !== undefined && v !== null && puzzle.order.indexOf(v) >= 0) slots[sl] = v; });

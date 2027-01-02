@@ -116,7 +116,7 @@
   const spento = () => {};
   if (!attiva || !root.document) {
     return {
-      attiva: false, prepara: spento, prova: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, schema: spento, stella: spento, regole: spento, evento: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
+      attiva: false, prepara: spento, prova: spento, riprendi: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, schema: spento, stella: spento, regole: spento, evento: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
       letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI,
       tratto: tratto, intervallo: intervallo, daSegnare: daSegnare, etichettaEsito: etichettaEsito
     };
@@ -139,7 +139,7 @@
 
   /* ---------- Il registro ---------- */
 
-  let appId = '', azione = 0, da = null, cur = null;
+  let appId = '', azione = 0, da = null, cur = null, led = null, guasta = false;
   let visto = null, vista = 'azioni', scritte = 0, motivo = null;
   let pannello = null, lista = null, scelta = null, nuovoSel = null, riepilogoEl = null, proveEl = null, radarEl = null, avviso = null;
   const linguette = {}, viste = {};
@@ -161,6 +161,7 @@
   function salva(p) {
     if (!p.entrata || p.scartata) return;
     const x = S.salva(memoria, p);
+    guasta = !x.salvata;
     if (!x.salvata) avvisa('Non riesco a salvare: lo spazio del browser è pieno. Copia la sessione.');
     else if (x.tagliate) avvisa('Spazio quasi pieno: tolte le azioni delle prove più vecchie, il riepilogo resta.');
   }
@@ -507,8 +508,18 @@
     radarEl.append(ul);
   }
 
+  /* Il led di prova: gli stessi stati e colori di quello nel riquadro «Lezione» (indizi-lezione.js), che c'è solo con la chiave. */
+  function disegnaLed() {
+    if (!led) return;
+    const stato = guasta ? 'guasta' : cur && cur.entrata && !cur.esito ? 'attiva' : 'nessuna';
+    led.dataset.stato = stato;
+    led.setAttribute('aria-label', 'Led di prova: ' + { nessuna: 'spento', attiva: 'acceso', guasta: 'errore' }[stato]);
+    led.title = led.getAttribute('aria-label');
+  }
+
   function ridisegna() {
     if (!pannello) return;
+    disegnaLed();
     if (vista === 'riepilogo') disegnaRiepilogo();
     else if (vista === 'prove') disegnaProve();
     else if (vista === 'radar') disegnaRadar();
@@ -666,7 +677,13 @@
     const riduci = el('button', 'annota__riduci', 'Riduci');
     riduci.type = 'button';
     riduci.setAttribute('aria-expanded', 'true');
-    testa.append(presa, riduci);
+    led = el('span', 'annota__led');
+    led.setAttribute('role', 'img');
+    const tasti = el('button', 'annota__riduci', 'Tasselli');
+    tasti.type = 'button';
+    tasti.addEventListener('click', () => L.indiziLezione.mostraTasselli(root, prove(false), cur && !cur.esito ? cur.id : null));
+    testa.append(presa, led, tasti, riduci);
+    disegnaLed();
 
     const barra = el('div', 'annota__linguette');
     barra.setAttribute('role', 'tablist');
@@ -815,7 +832,7 @@
   }
 
   return {
-    attiva: true, prepara: prepara, prova: prova, schema: schema, stella: stella, regole: regole, evento: stella, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
+    attiva: true, prepara: prepara, prova: prova, riprendi: () => {}, schema: schema, stella: stella, regole: regole, evento: stella, serve: serve, controllo: controllo, nota: nota, fine: fine, conto: conto,
     ponte: (p, k, from, drawn, nome) => {
       const x = letturaPonte(p, k, from, drawn, nome);
       nota('ponte', x.fatto, x.forse);

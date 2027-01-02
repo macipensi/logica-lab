@@ -14,12 +14,15 @@ LogicaLab.version = (function () {
   const DATI = {
     suite: {
       nome: 'Logica Lab',
-      versione: '1.89.0',
+      versione: '1.90.0',
       data: '2027-01-02',
       novita: [
-        'In «Hashi (2 ponti): l\'apertura» il «Come si usa» è una guida a schede, con un esempio e una prova per ogni grado.'
+        'Nelle lezioni con la chiave, in alcune app, accanto a «Concludi lezione» c\'è un piccolo indicatore per il docente.'
       ],
       storia: [
+        { versione: '1.89.0', data: '2027-01-02', novita: [
+          'In «Hashi (2 ponti): l\'apertura» il «Come si usa» è una guida a schede, con un esempio e una prova per ogni grado.'
+        ] },
         { versione: '1.88.0', data: '2027-01-02', novita: [
         'Miglioramenti interni: nell\'uso non cambia niente.'
         ] },
