@@ -167,9 +167,11 @@
         sbagliato = null;
         const nuove = regoleDi(creati), vecchie = regoleDi(tolti);
         const x = indizio(e.cosa + ' Viola ' + elenco(nuove) + ' (' + racconta(creati) + ').');
+        x.evidenzia = 'Viola ' + elenco(nuove);                    // ciò che il pannello mette in ambra con ✗
         lista.push(x);
         if (tolti.length && nuove.some(r => !vecchie.includes(r))) {
           x.fatto = 'Correzione: tolto un contrasto di ' + elenco(vecchie) + ', ne crea uno di ' + elenco(nuove) + ' (' + racconta(creati) + ').';
+          x.evidenzia = 'ne crea uno di ' + elenco(nuove);
           if (nuove.length === 1) {
             x.verso = 'contro';
             x.daVerificare = true;

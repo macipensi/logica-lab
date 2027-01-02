@@ -145,6 +145,7 @@
       if (e.viola.length) {
         violato = true;
         x = indizio(dove + ': viola ' + elenco(e.viola) + (e.segnala ? ' (segnalato dall\'app)' : '') + '.');
+        x.evidenzia = 'viola ' + elenco(e.viola);                  // ciò che il pannello mette in ambra con ✗
         aperte.set(e.i, { x: x, regole: e.viola });
         lista.push(x);
       }

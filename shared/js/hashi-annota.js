@@ -78,6 +78,26 @@
     comando: ['▸', 'Comando'], fine: ['■', 'Fine della prova']
   };
 
+  /* Nel testo di un'azione, le parti con una regola violata o un numero superato: vanno in ambra.
+     croce = con il ✗ davanti (Star Battle e Sudoku). */
+  const VIOLAZIONI = [
+    [/[^\s.;,]+ \([^)]*\) ne ha ora \d+, il numero è \d+\./g, false],     // Hashi
+    [/Viola: [^.]+\./g, true],                                             // Star Battle
+    [/Contrasti: .+$/g, true]                                              // Sudoku
+  ];
+  function daSegnare(fatto) {
+    const trovate = [];
+    VIOLAZIONI.forEach(([re, croce]) => (fatto.match(re) || []).forEach(t => trovate.push({ testo: t, croce: croce })));
+    return trovate;
+  }
+
+  /* L'etichetta dell'esito in «Prove»: simbolo e colore. Verde giusto, ambra soluzione mostrata, neutre le altre. */
+  const ESITI = { 'risolta': ['✓', 'risolta'], 'soluzione mostrata': ['◉', 'soluzione'], 'abbandonata': ['■', 'neutro'] };
+  const etichettaEsito = esito => {
+    const e = ESITI[esito] || ['…', 'neutro'];
+    return { simbolo: e[0], tipo: e[1], testo: esito || 'in corso' };
+  };
+
   /* ---------- Il tempo ---------- */
 
   const FERMO_MS = 2 * 60 * 1000;               // come nelle misure del nucleo: dopo questo silenzio il tempo non si conta
@@ -98,7 +118,7 @@
     return {
       attiva: false, prepara: spento, prova: spento, nota: spento, serve: spento, controllo: spento, ponte: spento, schema: spento, stella: spento, regole: spento, evento: spento, segno: spento, aiuto: spento, fine: spento, conto: spento,
       letturaPonte: letturaPonte, letturaSegno: letturaSegno, letturaAiuto: letturaAiuto, ponti: ponti, oraCe: oraCe, SIMBOLI: SIMBOLI,
-      tratto: tratto, intervallo: intervallo
+      tratto: tratto, intervallo: intervallo, daSegnare: daSegnare, etichettaEsito: etichettaEsito
     };
   }
 
@@ -190,15 +210,59 @@
     if (x.daVerificare) d.append(el('span', 'annota__daver', ', da verificare'));
     return d;
   }
+  /* Un testo con le violazioni in ambra. parti = [{ testo, croce }], tutte contenute nel testo. */
+  function violata(testo, croce) {
+    const m = el('span', 'annota__viola');
+    if (croce) { const s = el('span', '', '✗ '); s.setAttribute('aria-hidden', 'true'); m.append(s); }
+    m.append(doc.createTextNode(testo));
+    return m;
+  }
+  function conViolazioni(cls, testo, parti) {
+    const d = el('div', cls);
+    let resto = testo;
+    parti.forEach(p => {
+      const i = resto.indexOf(p.testo);
+      if (i < 0) return;
+      d.append(doc.createTextNode(resto.slice(0, i)), violata(p.testo, p.croce));
+      resto = resto.slice(i + p.testo.length);
+    });
+    d.append(doc.createTextNode(resto));
+    return d;
+  }
+  /* Un controllo degli Hashi: una regola per riga, ✓ rispettata o ✗ violata. */
+  function controlloARighe(c) {
+    const d = el('div');
+    d.append(el('div', '', c.testa));
+    c.regole.forEach((r, i) => {
+      const riga = el('div');
+      if (r.ok) {
+        const s = el('span', '', '✓ '); s.setAttribute('aria-hidden', 'true');
+        const ok = el('span', 'annota__rispettata'); ok.append(s, doc.createTextNode(r.nome));
+        riga.append(ok);
+      } else riga.append(violata(r.nome, true));
+      riga.append(doc.createTextNode(r.dettaglio + (i === c.regole.length - 1 ? c.coda : '')));
+      d.append(riga);
+    });
+    return d;
+  }
   function indizio(x) {
     const li = el('li', 'annota__indizio annota__indizio--' + chiave(x));
-    li.append(verso(x), el('div', '', x.fatto));
+    li.append(verso(x), x.controllo ? controlloARighe(x.controllo)
+      : conViolazioni('', x.fatto, x.evidenzia ? [{ testo: x.evidenzia, croce: true }] : []));
     if (x.alternativa) li.append(el('div', 'annota__forse', 'Oppure: ' + x.alternativa));
     return li;
   }
   function riquadro(titolo) {
     const d = el('section', 'annota__riquadro');
     d.append(el('h3', 'annota__indicatore', titolo));
+    return d;
+  }
+
+  /* Il riquadro di un indicatore in «Prove»: la sigla in una targhetta. */
+  function riquadroProva(sigla, nome) {
+    const d = el('section', 'annota__riquadro annota__riquadro--prova'), h = el('h3', 'annota__indicatore');
+    h.append(el('span', 'annota__targa', sigla), doc.createTextNode(' ' + nome));
+    d.append(h);
     return d;
   }
 
@@ -257,7 +321,8 @@
     da = r.esito || doc.hidden || pausa || compare || doc.querySelector('dialog[open]') ? null : t;
   }
 
-  const etichetta = (r, i) => 'Prova ' + (i + 1) + ' · ' + nomeApp(r.app) + ' · ' + r.grado + ' · ' + r.codice + ' · ' + (r.esito || 'in corso');
+  const titolo = (r, i) => 'Prova ' + (i + 1) + ' · ' + nomeApp(r.app) + ' · ' + r.grado + ' · ' + r.codice;
+  const etichetta = (r, i) => titolo(r, i) + ' · ' + (r.esito || 'in corso');
 
   function aggiornaScelta() {
     scelta.textContent = '';
@@ -348,24 +413,27 @@
     tutte.forEach((p, i) => {
       const li = el('li');
       li.dataset.prova = p.id;
-      const b = el('button', 'annota__prova', etichetta(p, i));
+      const b = el('button', 'annota__prova', titolo(p, i));
       b.type = 'button';
       b.addEventListener('click', () => { apri('azioni'); mostra(p.id); linguette.azioni.focus(); });
       const ul = el('div');
-      const gruppo = (titolo, elenco) => {
+      const gruppo = (sigla, nome, elenco) => {
         if (!elenco.length) return;
-        const q = riquadro(titolo), l = el('ul', 'annota__elenco');
+        const q = riquadroProva(sigla, nome), l = el('ul', 'annota__elenco');
         elenco.forEach(x => l.append(indizio(x)));
         q.append(l); ul.append(q);
       };
-      gruppo('Orientamento (ORI)', orientamentoDi(p));
-      gruppo('Persistenza (PER)', indiziDi(p));
-      gruppo('Osservanza (OSS)', L.hashiOsservanza.indizi(tutte, i));   // serve tutta la sessione, per il «già capito»
-      gruppo('Osservanza (OSS)', L.starBattleOsservanza.indizi(tutte, i));
-      gruppo('Osservanza (OSS)', L.sudokuOsservanza.indizi(tutte, i));
+      gruppo('ORI', 'Orientamento', orientamentoDi(p));
+      gruppo('PER', 'Persistenza', indiziDi(p));
+      gruppo('OSS', 'Osservanza', L.hashiOsservanza.indizi(tutte, i));   // serve tutta la sessione, per il «già capito»
+      gruppo('OSS', 'Osservanza', L.starBattleOsservanza.indizi(tutte, i));
+      gruppo('OSS', 'Osservanza', L.sudokuOsservanza.indizi(tutte, i));
       const poi = S.dopo(tutte, i, nomeApp);
       const durata = L.hashiPersistenza.durataDi(p);
-      li.append(b, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
+      const e = etichettaEsito(p.esito), esito = el('span', 'annota__esito annota__esito--' + e.tipo);
+      const segno = el('span', '', e.simbolo + ' '); segno.setAttribute('aria-hidden', 'true');
+      esito.append(segno, doc.createTextNode(e.testo));
+      li.append(b, esito, el('div', 'annota__ora', S.orario(p.inizio) + (durata ? ' · durata ' + durata : '')), ul);
       if (poi) li.append(el('div', 'annota__forse', poi));
       ol.prepend(li);                                    // la più recente in alto, con il suo numero
     });
@@ -534,7 +602,8 @@
     simbolo.setAttribute('aria-label', s[1]);
     const corpo = el('div');
     const dopo = L.hashiPersistenza.dopoDi(riga);
-    corpo.append(el('div', 'annota__ora', ora(riga.t) + (dopo ? ' · ' + dopo : '')), el('div', '', riga.fatto));
+    corpo.append(el('div', 'annota__ora', ora(riga.t) + (dopo ? ' · ' + dopo : '')),
+      conViolazioni('annota__fatto', riga.fatto, daSegnare(riga.fatto)));
     if (riga.forse) corpo.append(el('div', 'annota__forse', riga.forse));
     li.append(simbolo, corpo);
     lista.prepend(li);

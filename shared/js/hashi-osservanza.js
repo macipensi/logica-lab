@@ -55,9 +55,13 @@
     return trovata;
   }
 
-  const regole = s => 'numero ' + (s.numero ? 'rispettato' : 'violato (' + s.errate.join('; ') + ')') +
-    ', collegamento ' + (s.collegamento ? 'rispettato' : 'violato (' + s.gruppi + ' gruppi)') +
-    ', massimo ' + (s.massimo ? 'rispettato' : 'violato');
+  /* Le tre regole di un controllo: il pannello le mette una per riga, il testo le mette in fila. */
+  const elencoRegole = s => [
+    { ok: s.numero, nome: 'numero ' + (s.numero ? 'rispettato' : 'violato'), dettaglio: s.numero ? '' : ' (' + s.errate.join('; ') + ')' },
+    { ok: s.collegamento, nome: 'collegamento ' + (s.collegamento ? 'rispettato' : 'violato'), dettaglio: s.collegamento ? '' : ' (' + s.gruppi + ' gruppi)' },
+    { ok: s.massimo, nome: 'massimo ' + (s.massimo ? 'rispettato' : 'violato'), dettaglio: '' }
+  ];
+  const regole = s => elencoRegole(s).map(r => r.nome + r.dettaglio).join(', ');
   const indizio = (fatto, verso, alternativa) => ({
     fatto: fatto, verso: verso || null, daVerificare: !!verso, alternativa: alternativa || ''
   });
@@ -73,7 +77,8 @@
     const noto = o.serve === 'si', gia = capito(prove, i);
     let sospeso = false, arancione = false;                          // sospeso = c'è stato «numeri giusti, gruppi separati»
     return o.controlli.map((c, n) => {
-      const fatto = 'Controllo ' + (n + 1) + (c.aiuti ? ' (dopo un aiuto)' : '') + ': ' + regole(c) + (c.giusto ? '. Schema risolto.' : '.');
+      const testa = 'Controllo ' + (n + 1) + (c.aiuti ? ' (dopo un aiuto)' : '') + ':';
+      const fatto = testa + ' ' + regole(c) + (c.giusto ? '. Schema risolto.' : '.');
       let x = indizio(fatto);
       if (!noto) x = indizio(fatto + ' Non si sa se il collegamento serve.');
       else if (c.numero && c.massimo && !c.collegamento) {
@@ -89,6 +94,7 @@
         sospeso = false;
       }
       if (c.arancione) arancione = true;
+      x.controllo = { testa: testa, regole: elencoRegole(c), coda: x.fatto.slice((testa + ' ' + regole(c)).length) };
       return x;
     });
   }
