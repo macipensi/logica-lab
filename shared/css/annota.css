@@ -59,7 +59,16 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__sigla { fill: var(--text); font-size: 12px; font-weight: 700; }
 .annota__scala { fill: var(--text-soft); font-size: 9px; }
 
-/* Colori del pannello: solo per il verso degli indizi e l'esito dei controlli, sempre con simbolo e parole. */
+/* ---------- Colori del pannello: un colore, un significato, sempre con simbolo o parola ----------
+   Verde (--ok*): giusto, a favore. Ambra (--hint*): da guardare. Blu (--annota-blu*): per orientarsi.
+   Grigio corsivo: ipotesi da verificare, mai colorate.
+   Il blu è del pannello: --brand non è blu in tutti i temi (mattone in Caldo, giallo in alto contrasto). */
+.annota { --annota-blu: #1f5fad; --annota-blu-fondo: #e3edf8; --annota-blu-scritta: #174a85; --annota-blu-su: #ffffff; }
+:root[data-tema="scuro"] .annota { --annota-blu: #7fb2f0; --annota-blu-fondo: #1c2e48; --annota-blu-scritta: #b3d1f7; --annota-blu-su: #10151c; }
+:root[data-tema="contrasto"] .annota { --annota-blu: #6fb8ff; --annota-blu-fondo: #001c38; --annota-blu-scritta: #9fd0ff; --annota-blu-su: #000000; }
+/* Daltonici: il «giusto» è già blu, quindi l'orientamento diventa neutro, con il ◆. */
+:root[data-stati="daltonici"] .annota { --annota-blu: var(--text); --annota-blu-fondo: var(--surface-2); --annota-blu-scritta: var(--text); --annota-blu-su: var(--surface); }
+:root[data-stati="daltonici"] .annota__prova::before, :root[data-stati="daltonici"] .annota__targa::before { content: '◆ '; }
 .annota__riquadro { border: 1px solid var(--line); border-radius: 8px; padding: .4rem .5rem; margin: .5rem 0; background: var(--surface-2); }
 .annota__indicatore { font-size: 1em; font-weight: 700; margin: 0 0 .25rem; }
 .annota .annota__elenco li.annota__indizio { border: 0; border-left: 5px solid var(--control-line); padding: .25rem 0 .25rem .55rem; margin-top: .45rem; line-height: 1.5; }
@@ -76,11 +85,26 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__perapp { padding-left: .8rem; color: var(--text-soft); }
 .annota__riga { padding: .55rem 0; line-height: 1.5; }
 .annota__ora { font-size: .72rem; }
+.annota__riga--giusta, .annota__riga--sbagliata, .annota__riga--inizio, .annota__riga--ricomincia, .annota__riga--fine { border-left: 5px solid; padding-left: .4rem; padding-right: .3rem; }
+.annota__riga--giusta { background: var(--ok-soft); border-left-color: var(--ok); }
+.annota__riga--sbagliata { background: var(--hint-soft); border-left-color: var(--hint); }
+.annota__riga--inizio, .annota__riga--ricomincia, .annota__riga--fine { background: var(--annota-blu-fondo); border-left-color: var(--annota-blu); }
 .annota__riga--giusta .annota__simbolo { color: var(--ok-text); }
 .annota__riga--sbagliata .annota__simbolo { color: var(--hint-text); }
-.annota__riga--giusta > div > div:nth-child(2) { align-self: flex-start; display: inline; background: var(--ok-line); color: var(--ok-text); }
-.annota__riga--sbagliata > div > div:nth-child(2) { display: inline; background: var(--hint-line); color: var(--hint-text); }
-.annota__riga--ricomincia { border-left: 5px solid var(--brand); padding-left: .4rem; }
-.annota__riga--ricomincia .annota__simbolo { color: var(--brand); }
-:root[data-tema="contrasto"] .annota__riga--giusta > div > div:nth-child(2) { background: var(--ok); color: #000; }
-:root[data-tema="contrasto"] .annota__riga--sbagliata > div > div:nth-child(2) { background: var(--hint); color: #000; }
+.annota__riga--inizio .annota__simbolo, .annota__riga--ricomincia .annota__simbolo, .annota__riga--fine .annota__simbolo { color: var(--annota-blu-scritta); }
+.annota__riga--giusta .annota__fatto, .annota__riga--sbagliata .annota__fatto { font-weight: 700; }
+.annota__riga--aiuto .annota__simbolo, .annota__riga--soluzione .annota__simbolo { align-self: flex-start; border-radius: 4px; background: var(--hint-line); color: var(--hint-text); }
+:root[data-tema="contrasto"] .annota__riga--aiuto .annota__simbolo, :root[data-tema="contrasto"] .annota__riga--soluzione .annota__simbolo { background: var(--hint); color: #000; }
+
+.annota__viola { font-weight: 700; padding: 0 .15rem; border-radius: 3px; background: var(--hint-soft); color: var(--hint-text); text-decoration: underline; text-decoration-color: var(--hint); text-underline-offset: 2px; box-decoration-break: clone; }
+.annota__rispettata { font-weight: 700; color: var(--ok-text); }
+
+/* Solo in «Prove»: fascia di inizio prova, esito, targhetta dell'indicatore e fondo leggero degli indizi. */
+.annota__prova { display: block; width: 100%; box-sizing: border-box; padding: .35rem .5rem; border-left: 5px solid var(--annota-blu); border-radius: 4px; background: var(--annota-blu-fondo); color: var(--annota-blu-scritta); }
+.annota__esito { display: inline-block; margin: .3rem 0 .1rem; padding: 0 .5rem; border: 1px solid var(--control-line); border-radius: 99px; font-weight: 700; }
+.annota__esito--risolta { background: var(--ok-soft); border-color: var(--ok); color: var(--ok-text); }
+.annota__esito--soluzione { background: var(--hint-soft); border-color: var(--hint); color: var(--hint-text); }
+.annota__riquadro--prova { background: var(--surface); }
+.annota__targa { display: inline-block; padding: 0 .35rem; margin-right: .1rem; border-radius: 4px; background: var(--annota-blu); color: var(--annota-blu-su); font-size: .78rem; }
+.annota .annota__elenco li.annota__indizio--favore { background: var(--ok-soft); }
+.annota .annota__elenco li.annota__indizio--contro { background: var(--hint-soft); }

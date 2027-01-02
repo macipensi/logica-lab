@@ -30,6 +30,15 @@ ok(/regole sono rispettate/.test(A.letturaSegno('x', true, false).forse), 'segno
 ok(/da dove partire/.test(A.letturaAiuto([{ tipo: 'inizio', t: 0 }])), 'aiuto senza mosse');
 ok(/andare avanti/.test(A.letturaAiuto([{ tipo: 'ponte', t: 0 }])), 'aiuto dopo una mossa');
 
+/* Colori: le parti che vanno in ambra e l'etichetta dell'esito */
+const segna = t => A.daSegnare(t).map(p => p.testo + (p.croce ? ' ✗' : '')).join('|');
+ok(segna('Ha raddoppiato il ponte tra B3 (1) e G3 (?). B3 (1) ne ha ora 3, il numero è 1.') === 'B3 (1) ne ha ora 3, il numero è 1.', 'numero superato');
+ok(segna('Ha messo una stella in B2. Viola: riga, contatto.') === 'Viola: riga, contatto. ✗', 'stella che viola');
+ok(/^Contrasti: .* ✗$/.test(segna('Ha messo il pezzo A. Contrasti: due 3 nella riga B.')), 'contrasti del Sudoku');
+ok(segna('Ha messo il pezzo A. Nessun contrasto.') === '' && segna('Ha tolto la stella in B2. Violava: riga.') === '', 'niente da segnare');
+ok(A.etichettaEsito('risolta').tipo === 'risolta' && A.etichettaEsito('soluzione mostrata').tipo === 'soluzione', 'esiti colorati');
+ok(A.etichettaEsito('interrotta').tipo === 'neutro' && A.etichettaEsito(null).testo === 'in corso', 'esiti neutri');
+
 /* Il tempo: dagli istanti, senza inattività e senza buchi */
 ok(A.tratto(null, 500, 0) === 0, 'fermo');
 ok(A.tratto(1000, 1640, 0) === 640, 'meno di un secondo');
