@@ -269,6 +269,7 @@ window.LogicaLab = window.LogicaLab || {};
       if (!s || !s.puzzle || s.puzzle.v !== 1 || !s.puzzle.edges || !s.puzzle.given || !s.puzzle.hidden || !LEVELS.some(l => l.id === s.level) || s.puzzle.level !== s.level) return false;
       levelEl.value = s.level;
       puzzle = s.puzzle;
+      Annota.riprendi(puzzle);
       applyNames();
       drawn = puzzle.edges.map((_, k) => puzzle.given[k] || (s.drawn || [])[k] || 0);
       history = s.history || [];

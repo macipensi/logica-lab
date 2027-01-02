@@ -108,3 +108,8 @@ html[data-annota] .ses-details, html[data-annota] .tiles-col { visibility: hidde
 .annota__targa { display: inline-block; padding: 0 .35rem; margin-right: .1rem; border-radius: 4px; background: var(--annota-blu); color: var(--annota-blu-su); font-size: .78rem; }
 .annota .annota__elenco li.annota__indizio--favore { background: var(--ok-soft); }
 .annota .annota__elenco li.annota__indizio--contro { background: var(--hint-soft); }
+/* Il led di prova: gli stessi colori e forme di quello nel riquadro «Lezione» (nucleo, avatar.css). */
+.annota__led { flex: none; box-sizing: border-box; width: .6rem; height: .6rem; border-radius: 50%; forced-color-adjust: none; }
+.annota__led[data-stato="nessuna"] { border: 2px solid var(--led-nessuna); }
+.annota__led[data-stato="attiva"] { background: var(--led-attiva); }
+.annota__led[data-stato="guasta"] { background: var(--led-guasta); border-radius: 1px; }
