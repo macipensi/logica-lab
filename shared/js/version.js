@@ -17,7 +17,7 @@ LogicaLab.version = (function () {
       versione: '1.92.0',
       data: '2027-01-02',
       novita: [
-        'Per il docente: nelle lezioni con la chiave i riquadri del piccolo indicatore ora descrivono a parole che cosa si è visto, serie per serie.'
+        'Per il docente: il piccolo indicatore delle lezioni con la chiave ora descrive a parole che cosa si è osservato, serie per serie.'
       ],
       storia: [
         { versione: '1.91.0', data: '2027-01-02', novita: [

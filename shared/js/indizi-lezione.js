@@ -253,6 +253,8 @@
       });
       return corpo;
     };
+    /* L'elenco può essere lungo: si dà il fuoco senza scorrere, così si legge dalla prima voce. */
+    const inCima = n => { n.focus({ preventScroll: true }); dialogo.scrollTop = 0; };
     let campo = null;
     if (!conPassword) dialogo.append(lista(), chiudi);
     else {
@@ -270,14 +272,14 @@
         e.preventDefault();
         if (!passwordGiusta(campo.value)) { errore.textContent = 'Password errata.'; campo.value = ''; campo.focus(); return; }
         modulo.replaceWith(lista());
-        chiudi.focus();
+        inCima(chiudi);
       });
       dialogo.append(modulo, chiudi);
     }
     dialogo.addEventListener('close', () => dialogo.remove());
     doc.body.append(dialogo);
     dialogo.showModal();
-    (campo || chiudi).focus();
+    inCima(campo || chiudi);
   }
 
   function avvia(root) {
